@@ -36,30 +36,9 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("t_sf", false)
         set(v) { sp.edit().putBoolean("t_sf", v).apply() }
 
-        get() = sp.getBoolean("lip_panel", false)
-        set(v) { sp.edit().putBoolean("lip_panel", v).apply() }
-        get() = sp.getInt("lip_mode", 1)
-        set(v) { sp.edit().putInt("lip_mode", v).apply() }
-        get() = sp.getInt("lip_px", 0)
-        set(v) { sp.edit().putInt("lip_px", v).apply() }
-        get() = sp.getInt("lip_py", 80)
-        set(v) { sp.edit().putInt("lip_py", v).apply() }
-
     var targetHz: Int
         get() = sp.getInt("target_hz", 60)
         set(v) { sp.edit().putInt("target_hz", v).apply() }
-    var autoBoost: Boolean
-        get() = sp.getBoolean("auto_boost", false)
-        set(v) { sp.edit().putBoolean("auto_boost", v).apply() }
-    var masterTouch: Boolean
-        get() = sp.getBoolean("master_touch", false)
-        set(v) { sp.edit().putBoolean("master_touch", v).apply() }
-    var floatingDisplay: Boolean
-        get() = sp.getBoolean("float_disp", false)
-        set(v) { sp.edit().putBoolean("float_disp", v).apply() }
-    var networkOpt: Boolean
-        get() = sp.getBoolean("net_opt", false)
-        set(v) { sp.edit().putBoolean("net_opt", v).apply() }
 
     var crosshairOn: Boolean
         get() = sp.getBoolean("ch_on", false)
@@ -80,6 +59,12 @@ class Prefs(ctx: Context) {
     var rogMonitor: Boolean
         get() = sp.getBoolean("v_rog", false)
         set(v) { sp.edit().putBoolean("v_rog", v).apply() }
+    var rogPosX: Int
+        get() = sp.getInt("rog_px", 30)
+        set(v) { sp.edit().putInt("rog_px", v).apply() }
+    var rogPosY: Int
+        get() = sp.getInt("rog_py", 180)
+        set(v) { sp.edit().putInt("rog_py", v).apply() }
     var monCpu: Boolean
         get() = sp.getBoolean("m_cpu", true)
         set(v) { sp.edit().putBoolean("m_cpu", v).apply() }
@@ -102,19 +87,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("m_time", false)
         set(v) { sp.edit().putBoolean("m_time", v).apply() }
 
-    var fakeFps: Boolean
-        get() = sp.getBoolean("v_fps", false)
-        set(v) { sp.edit().putBoolean("v_fps", v).apply() }
-    var fakeFpsSize: Int
-        get() = sp.getInt("v_fps_size", 10)
-        set(v) { sp.edit().putInt("v_fps_size", v).apply() }
-    var fakeFpsTarget: Int
-        get() = sp.getInt("v_fps_target", 180)
-        set(v) { sp.edit().putInt("v_fps_target", v).apply() }
-
+    // Library persist — immutable HashSet biar aman
     var libraryPackages: Set<String>
-        get() = sp.getStringSet("lib_pkgs", setOf("com.dts.freefireth", "com.dts.freefiremax"))!!
-        set(v) { sp.edit().putStringSet("lib_pkgs", v).apply() }
+        get() = HashSet(sp.getStringSet("lib_pkgs", setOf("com.dts.freefireth", "com.dts.freefiremax")) ?: emptySet())
+        set(v) { sp.edit().putStringSet("lib_pkgs", HashSet(v)).apply() }
+
     fun toggleLibrary(pkg: String): Boolean {
         val cur = libraryPackages.toMutableSet()
         val added = !cur.contains(pkg)
@@ -122,6 +99,7 @@ class Prefs(ctx: Context) {
         libraryPackages = cur
         return added
     }
+
     fun playTimeMinutes(pkg: String): Int = sp.getInt("pt_$pkg", 0)
     fun addPlayTime(pkg: String, mins: Int) {
         sp.edit().putInt("pt_$pkg", playTimeMinutes(pkg) + mins).apply()

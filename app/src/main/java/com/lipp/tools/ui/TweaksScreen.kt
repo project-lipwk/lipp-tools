@@ -44,7 +44,7 @@ fun TweaksScreen() {
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
 
-    fun applyShizuku(action: () -> Unit) {
+    fun gate(action: () -> Unit) {
         if (!ShizukuManager.isGranted()) {
             ShizukuManager.requestPermission()
             Toast.makeText(ctx, "Minta izin Shizuku...", Toast.LENGTH_SHORT).show()
@@ -56,30 +56,24 @@ fun TweaksScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
 
-        TweakCard(
-            checked = mouse,
-            onChecked = {
-                mouse = it; prefs.mouseTweaks = it
-                if (it) applyShizuku { AdbTweaks.setMouseLevel(mouseLvl) }
-            }
+        ExpandCard(
+            "Mouse Tweaks",
+            "Terapkan konfigurasi sensitivitas dan responsivitas secara instan untuk mengoptimalkan kontrol player.",
+            Icons.Default.Mouse, mouse,
+            { mouse = it; prefs.mouseTweaks = it; if (it) gate { AdbTweaks.setMouseLevel(mouseLvl) } }
         ) {
             Text("Config Mouse:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            LevelSlider(mouseLvl) {
-                mouseLvl = it; prefs.mouseLevel = it
-                applyShizuku { AdbTweaks.setMouseLevel(it) }
+            LevelSlider(mouseLvl) { lvl ->
+                mouseLvl = lvl; prefs.mouseLevel = lvl; gate { AdbTweaks.setMouseLevel(lvl) }
             }
         }
 
         ExpandCard(
-            title = "Sensitivity Definition",
-            desc = "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
-            icon = Icons.Default.DirectionsRun,
-            checked = sens,
-            onChecked = {
-                sens = it; prefs.sensitivityDef = it
-                if (it) applyShizuku { AdbTweaks.setSensitivityLevel(sensLvl) }
-            }
+            "Sensitivity Definition",
+            "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
+            Icons.Default.DirectionsRun, sens,
+            { sens = it; prefs.sensitivityDef = it; if (it) gate { AdbTweaks.setSensitivityLevel(sensLvl) } }
         ) {
             Text("Sensitivity Level:", color = LippRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text("Jika game mengalami layar hitam, atau keluar sendiri(FC). Coba gunakan level 2/3.", color = LippDim, fontSize = 10.sp)
@@ -91,84 +85,57 @@ fun TweaksScreen() {
                         Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(10.dp))
                             .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
                             .border(1.5.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(10.dp))
-                            .clickable {
-                                sensLvl = lvl; prefs.sensitivityLevel = lvl
-                                applyShizuku { AdbTweaks.setSensitivityLevel(lvl) }
-                            },
+                            .clickable { sensLvl = lvl; prefs.sensitivityLevel = lvl; gate { AdbTweaks.setSensitivityLevel(lvl) } },
                         contentAlignment = Alignment.Center
-                    ) {
-                        Text("$lvl", color = if (sel) LippRed else LippText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    }
+                    ) { Text("$lvl", color = if (sel) LippRed else LippText, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
                 }
             }
         }
 
         ExpandCard(
-            title = "Rendering Graphics",
-            desc = "Mengoptimalkan rendering grafis via ANGLE dengan preset Grafik Mirip PC dan Grafik Mirip ROG.",
-            icon = Icons.Default.FormatPaint,
-            checked = gfx,
-            onChecked = {
-                gfx = it; prefs.renderingGfx = it
-                if (it) applyShizuku { AdbTweaks.applyRendering(gfxPreset) }
-            }
+            "Rendering Graphics",
+            "Mengoptimalkan rendering grafis via ANGLE dengan preset Grafik Mirip PC dan Grafik Mirip ROG.",
+            Icons.Default.FormatPaint, gfx,
+            { gfx = it; prefs.renderingGfx = it; if (it) gate { AdbTweaks.applyRendering(gfxPreset) } }
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PresetTile("Low Texture", 0, gfxPreset, Modifier.weight(1f)) {
-                    gfxPreset = 0; prefs.renderingPreset = 0
-                    applyShizuku { AdbTweaks.applyRendering(0) }
+                    gfxPreset = 0; prefs.renderingPreset = 0; gate { AdbTweaks.applyRendering(0) }
                 }
                 PresetTile("Low Pixel", 1, gfxPreset, Modifier.weight(1f)) {
-                    gfxPreset = 1; prefs.renderingPreset = 1
-                    applyShizuku { AdbTweaks.applyRendering(1) }
+                    gfxPreset = 1; prefs.renderingPreset = 1; gate { AdbTweaks.applyRendering(1) }
                 }
             }
         }
 
         ExpandCard(
-            title = "Touch Manager",
-            desc = "Fitur optimasi non-root untuk menghilangkan delay sentuhan dan memaksimalkan respon layar.",
-            icon = Icons.Default.TouchApp,
-            checked = touch,
-            onChecked = {
-                touch = it; prefs.touchManager = it
-                if (it) applyShizuku { AdbTweaks.setTouchLevel(touchS, touchM) }
-            }
+            "Touch Manager",
+            "Fitur optimasi non-root untuk menghilangkan delay sentuhan dan memaksimalkan respon layar.",
+            Icons.Default.TouchApp, touch,
+            { touch = it; prefs.touchManager = it; if (it) gate { AdbTweaks.setTouchLevel(touchS, touchM) } }
         ) {
             Text("Single Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
-            LevelSlider(touchS) {
-                touchS = it; prefs.touchSingle = it
-                applyShizuku { AdbTweaks.setTouchLevel(it, touchM) }
-            }
+            LevelSlider(touchS) { v -> touchS = v; prefs.touchSingle = v; gate { AdbTweaks.setTouchLevel(v, touchM) } }
             Spacer(Modifier.height(12.dp))
             Text("Multi Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
-            LevelSlider(touchM) {
-                touchM = it; prefs.touchMulti = it
-                applyShizuku { AdbTweaks.setTouchLevel(touchS, it) }
-            }
+            LevelSlider(touchM) { v -> touchM = v; prefs.touchMulti = v; gate { AdbTweaks.setTouchLevel(touchS, v) } }
         }
 
         TweakCard(
             "SurfaceFlinger Improvement",
             "Optimalkan SurfaceFlinger bagian menerima buffer, menyusun buffer, dan mengirimkan buffer ke layar.",
-            Icons.Default.Layers,
-            sf
-        ) {
-            sf = it; prefs.surfaceFlinger = it
-            applyShizuku { AdbTweaks.applySurfaceFlinger(it) }
-        }
+            Icons.Default.Layers, sf
+        ) { sf = it; prefs.surfaceFlinger = it; gate { AdbTweaks.applySurfaceFlinger(it) } }
 
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
                 .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
+                contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Cached, null, tint = LippRed, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
@@ -179,15 +146,13 @@ fun TweaksScreen() {
             Box(
                 Modifier.clip(RoundedCornerShape(50)).background(LippRed)
                     .clickable {
-                        applyShizuku {
+                        gate {
                             val res = AdbTweaks.cleanCache()
                             Toast.makeText(ctx, "Cache cleaned: ${res.take(40)}", Toast.LENGTH_SHORT).show()
                             Booster.killBackground(ctx)
                         }
                     }.padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text("CLEAR", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
+            ) { Text("CLEAR", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -195,22 +160,15 @@ fun TweaksScreen() {
 
 @Composable
 fun ExpandCard(
-    title: String,
-    desc: String,
-    icon: ImageVector,
-    checked: Boolean,
-    onChecked: (Boolean) -> Unit,
+    title: String, desc: String, icon: ImageVector,
+    checked: Boolean, onChecked: (Boolean) -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)
-    ) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+        .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
+                contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = LippRed, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
@@ -219,46 +177,27 @@ fun ExpandCard(
                 Text(desc, color = LippDim, fontSize = 11.sp, lineHeight = 15.sp)
             }
             Spacer(Modifier.width(10.dp))
-            Switch(
-                checked = checked, onCheckedChange = onChecked,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = LippRed,
-                    uncheckedTrackColor = Color(0xFF2A2A31),
-                    uncheckedThumbColor = LippRed
-                )
-            )
+            Switch(checked = checked, onCheckedChange = onChecked,
+                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = LippRed,
+                    uncheckedTrackColor = Color(0xFF2A2A31), uncheckedThumbColor = LippRed))
         }
-        if (checked) {
-            Spacer(Modifier.height(14.dp))
-            content()
-        }
+        if (checked) { Spacer(Modifier.height(14.dp)); content() }
     }
 }
 
 @Composable
 fun LevelSlider(level: Int, onChange: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Box(
-            Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF0E0E12))
-        ) {
-            Box(
-                Modifier.fillMaxWidth((level + 1) / 5f).height(16.dp)
-                    .clip(RoundedCornerShape(8.dp)).background(LippRed)
-            )
+        Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E0E12))) {
+            Box(Modifier.fillMaxWidth((level + 1) / 5f).height(16.dp).clip(RoundedCornerShape(8.dp)).background(LippRed))
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             levelLabels.forEachIndexed { i, label ->
                 val sel = level == i
-                Text(
-                    label,
-                    color = if (sel) LippRed else LippText.copy(0.7f),
-                    fontSize = 10.sp,
+                Text(label, color = if (sel) LippRed else LippText.copy(0.7f), fontSize = 10.sp,
                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.clickable { onChange(i) }
-                )
+                    modifier = Modifier.clickable { onChange(i) })
             }
         }
     }
@@ -267,18 +206,13 @@ fun LevelSlider(level: Int, onChange: (Int) -> Unit) {
 @Composable
 fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: () -> Unit) {
     val sel = current == index
-    Column(
-        mod.clip(RoundedCornerShape(14.dp))
-            .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
-            .border(2.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF232329)),
-            contentAlignment = Alignment.Center
-        ) {
+    Column(mod.clip(RoundedCornerShape(14.dp))
+        .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
+        .border(2.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(14.dp))
+        .clickable(onClick = onClick).padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232329)),
+            contentAlignment = Alignment.Center) {
             Icon(Icons.Default.VideogameAsset, null, tint = LippRed.copy(0.6f), modifier = Modifier.size(40.dp))
         }
         Spacer(Modifier.height(8.dp))

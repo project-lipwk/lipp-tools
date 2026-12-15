@@ -1,4 +1,5 @@
 package com.lipp.tools.ui
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -39,10 +40,17 @@ fun GameLibraryScreen() {
     var allApps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     var showSheet by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { allApps = AppScanner.scanAll(ctx) }
+
+    LaunchedEffect(Unit) {
+        allApps = AppScanner.scanAll(ctx)
+        library = prefs.libraryPackages
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(LippCard).padding(16.dp)) {
+
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(16.dp)) {
             Text("GAME GENIE", color = LippDim, fontSize = 10.sp, letterSpacing = 1.sp)
             Text("Lipp Tools", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text("V 1.0", color = LippRed, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -54,6 +62,7 @@ fun GameLibraryScreen() {
                 Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)).background(LippRed))
             }
         }
+
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Game Library", color = LippText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -82,6 +91,7 @@ fun GameLibraryScreen() {
         }
         Spacer(Modifier.height(20.dp))
     }
+
     if (showSheet) {
         ModalBottomSheet(onDismissRequest = { showSheet = false; library = prefs.libraryPackages },
             containerColor = Color(0xFF14141A), dragHandle = { BottomSheetDefaults.DragHandle() }) {
@@ -99,7 +109,10 @@ fun GameLibraryScreen() {
                 val filtered = allApps.filter { search.isEmpty() || it.name.contains(search, true) || it.packageName.contains(search, true) }
                 Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
                     filtered.forEach { app ->
-                        SheetRow(ctx, app, library.contains(app.packageName)) { prefs.toggleLibrary(app.packageName); library = prefs.libraryPackages }
+                        SheetRow(ctx, app, library.contains(app.packageName)) {
+                            prefs.toggleLibrary(app.packageName)
+                            library = prefs.libraryPackages
+                        }
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -107,6 +120,7 @@ fun GameLibraryScreen() {
         }
     }
 }
+
 @Composable
 fun LibraryRow(ctx: Context, app: InstalledApp, prefs: Prefs, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(LippCard).clickable(onClick = onClick).padding(12.dp),
@@ -120,6 +134,7 @@ fun LibraryRow(ctx: Context, app: InstalledApp, prefs: Prefs, onClick: () -> Uni
         Icon(Icons.Default.ChevronRight, null, tint = LippDim)
     }
 }
+
 @Composable
 fun SheetRow(ctx: Context, app: InstalledApp, inLibrary: Boolean, onToggle: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -137,6 +152,7 @@ fun SheetRow(ctx: Context, app: InstalledApp, inLibrary: Boolean, onToggle: () -
         }
     }
 }
+
 @Composable
 fun AppIcon(ctx: Context, pkg: String, size: Int) {
     val bmp = remember(pkg) {
