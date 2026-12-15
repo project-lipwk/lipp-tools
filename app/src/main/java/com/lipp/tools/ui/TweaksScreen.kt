@@ -101,8 +101,8 @@ fun TweaksScreen() {
             onChecked = { gfx = it; prefs.renderingGfx = it }
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PresetTile("Low Texture", 0, gfxPreset, Modifier.weight(1f)) { gfxPreset = it; prefs.renderingPreset = it }
-                PresetTile("Low Pixel", 1, gfxPreset, Modifier.weight(1f)) { gfxPreset = it; prefs.renderingPreset = it }
+                PresetTile("Low Texture", 0, gfxPreset, Modifier.weight(1f)) { gfxPreset = 0; prefs.renderingPreset = 0 }
+                PresetTile("Low Pixel", 1, gfxPreset, Modifier.weight(1f)) { gfxPreset = 1; prefs.renderingPreset = 1 }
             }
         }
 
