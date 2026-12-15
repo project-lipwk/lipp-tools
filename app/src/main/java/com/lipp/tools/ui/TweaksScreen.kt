@@ -43,13 +43,13 @@ fun TweaksScreen() {
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
 
-    fun gate(action: () -> Unit) {
+    fun requireShizuku(): Boolean {
         if (!ShizukuManager.isGranted()) {
             ShizukuManager.requestPermission()
-            Toast.makeText(ctx, "Minta izin Shizuku...", Toast.LENGTH_SHORT).show()
-            return
+            Toast.makeText(ctx, "Shizuku belum aktif — aktifkan dulu", Toast.LENGTH_SHORT).show()
+            return false
         }
-        action()
+        return true
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -60,18 +60,20 @@ fun TweaksScreen() {
             "Terapkan konfigurasi sensitivitas dan responsivitas secara instan untuk mengoptimalkan kontrol player.",
             Icons.Default.Mouse, mouse,
             { enabled ->
-                mouse = enabled; prefs.mouseTweaks = enabled
-                gate {
-                    if (enabled) AdbTweaks.setMouseLevel(mouseLvl)
-                    else AdbTweaks.revertMouse()
+                if (enabled && !requireShizuku()) {
+                    mouse = false; prefs.mouseTweaks = false
+                    return@ExpandCard
                 }
+                mouse = enabled; prefs.mouseTweaks = enabled
+                if (enabled) AdbTweaks.setMouseLevel(mouseLvl) else AdbTweaks.revertMouse()
             }
         ) {
             Text("Config Mouse:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             LevelSlider(mouseLvl) { lvl ->
+                if (mouse && !requireShizuku()) return@LevelSlider
                 mouseLvl = lvl; prefs.mouseLevel = lvl
-                if (mouse) gate { AdbTweaks.setMouseLevel(lvl) }
+                if (mouse) AdbTweaks.setMouseLevel(lvl)
             }
         }
 
@@ -80,11 +82,12 @@ fun TweaksScreen() {
             "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
             Icons.Default.DirectionsRun, sens,
             { enabled ->
-                sens = enabled; prefs.sensitivityDef = enabled
-                gate {
-                    if (enabled) AdbTweaks.setSensitivityLevel(sensLvl)
-                    else AdbTweaks.revertSensitivity()
+                if (enabled && !requireShizuku()) {
+                    sens = false; prefs.sensitivityDef = false
+                    return@ExpandCard
                 }
+                sens = enabled; prefs.sensitivityDef = enabled
+                if (enabled) AdbTweaks.setSensitivityLevel(sensLvl) else AdbTweaks.revertSensitivity()
             }
         ) {
             Text("Sensitivity Level:", color = LippRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -98,8 +101,9 @@ fun TweaksScreen() {
                             .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
                             .border(1.5.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(10.dp))
                             .clickable {
+                                if (sens && !requireShizuku()) return@clickable
                                 sensLvl = lvl; prefs.sensitivityLevel = lvl
-                                if (sens) gate { AdbTweaks.setSensitivityLevel(lvl) }
+                                if (sens) AdbTweaks.setSensitivityLevel(lvl)
                             },
                         contentAlignment = Alignment.Center
                     ) { Text("$lvl", color = if (sel) LippRed else LippText, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
@@ -112,21 +116,24 @@ fun TweaksScreen() {
             "Mengoptimalkan rendering grafis via ANGLE dengan preset Grafik Mirip PC dan Grafik Mirip ROG.",
             Icons.Default.FormatPaint, gfx,
             { enabled ->
-                gfx = enabled; prefs.renderingGfx = enabled
-                gate {
-                    if (enabled) AdbTweaks.applyRendering(gfxPreset)
-                    else AdbTweaks.revertRendering()
+                if (enabled && !requireShizuku()) {
+                    gfx = false; prefs.renderingGfx = false
+                    return@ExpandCard
                 }
+                gfx = enabled; prefs.renderingGfx = enabled
+                if (enabled) AdbTweaks.applyRendering(gfxPreset) else AdbTweaks.revertRendering()
             }
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PresetTile("Low Texture", 0, gfxPreset, Modifier.weight(1f)) {
+                    if (gfx && !requireShizuku()) return@PresetTile
                     gfxPreset = 0; prefs.renderingPreset = 0
-                    if (gfx) gate { AdbTweaks.applyRendering(0) }
+                    if (gfx) AdbTweaks.applyRendering(0)
                 }
                 PresetTile("Low Pixel", 1, gfxPreset, Modifier.weight(1f)) {
+                    if (gfx && !requireShizuku()) return@PresetTile
                     gfxPreset = 1; prefs.renderingPreset = 1
-                    if (gfx) gate { AdbTweaks.applyRendering(1) }
+                    if (gfx) AdbTweaks.applyRendering(1)
                 }
             }
         }
@@ -136,25 +143,28 @@ fun TweaksScreen() {
             "Fitur optimasi non-root untuk menghilangkan delay sentuhan dan memaksimalkan respon layar.",
             Icons.Default.TouchApp, touch,
             { enabled ->
-                touch = enabled; prefs.touchManager = enabled
-                gate {
-                    if (enabled) AdbTweaks.setTouchLevel(touchS, touchM)
-                    else AdbTweaks.revertTouch()
+                if (enabled && !requireShizuku()) {
+                    touch = false; prefs.touchManager = false
+                    return@ExpandCard
                 }
+                touch = enabled; prefs.touchManager = enabled
+                if (enabled) AdbTweaks.setTouchLevel(touchS, touchM) else AdbTweaks.revertTouch()
             }
         ) {
             Text("Single Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             LevelSlider(touchS) { v ->
+                if (touch && !requireShizuku()) return@LevelSlider
                 touchS = v; prefs.touchSingle = v
-                if (touch) gate { AdbTweaks.setTouchLevel(v, touchM) }
+                if (touch) AdbTweaks.setTouchLevel(v, touchM)
             }
             Spacer(Modifier.height(12.dp))
             Text("Multi Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             LevelSlider(touchM) { v ->
+                if (touch && !requireShizuku()) return@LevelSlider
                 touchM = v; prefs.touchMulti = v
-                if (touch) gate { AdbTweaks.setTouchLevel(touchS, v) }
+                if (touch) AdbTweaks.setTouchLevel(touchS, v)
             }
         }
 
@@ -163,8 +173,12 @@ fun TweaksScreen() {
             "Optimalkan SurfaceFlinger bagian menerima buffer, menyusun buffer, dan mengirimkan buffer ke layar.",
             Icons.Default.Layers, sf
         ) { enabled ->
+            if (enabled && !requireShizuku()) {
+                sf = false; prefs.surfaceFlinger = false
+                return@TweakCard
+            }
             sf = enabled; prefs.surfaceFlinger = enabled
-            gate { AdbTweaks.applySurfaceFlinger(enabled) }
+            AdbTweaks.applySurfaceFlinger(enabled)
         }
 
         Row(
@@ -184,11 +198,10 @@ fun TweaksScreen() {
             Box(
                 Modifier.clip(RoundedCornerShape(50)).background(LippRed)
                     .clickable {
-                        gate {
-                            val res = AdbTweaks.cleanCache()
-                            Toast.makeText(ctx, "Cache cleaned: ${res.take(40)}", Toast.LENGTH_SHORT).show()
-                            Booster.killBackground(ctx)
-                        }
+                        if (!requireShizuku()) return@clickable
+                        val res = AdbTweaks.cleanCache()
+                        Toast.makeText(ctx, "Cache cleaned: ${res.take(40)}", Toast.LENGTH_SHORT).show()
+                        Booster.killBackground(ctx)
                     }.padding(horizontal = 16.dp, vertical = 8.dp)
             ) { Text("CLEAR", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
         }

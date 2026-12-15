@@ -75,7 +75,6 @@ fun VisualScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
 
-        // Crosshair Studio
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -89,10 +88,7 @@ fun VisualScreen() {
                     Text("Crosshair Studio", color = LippRed, fontSize = 11.sp)
                 }
                 Switch(checked = chOn, onCheckedChange = { enabled ->
-                    if (enabled && !requireOverlay()) {
-                        chOn = false; prefs.crosshairOn = false
-                        return@Switch
-                    }
+                    if (enabled && !requireOverlay()) { chOn = false; prefs.crosshairOn = false; return@Switch }
                     chOn = enabled; prefs.crosshairOn = enabled
                     if (enabled) OverlayService.toggle(ctx, true)
                     OverlayService.refresh(ctx)
@@ -115,7 +111,6 @@ fun VisualScreen() {
                         }
                     }
                     Spacer(Modifier.width(12.dp))
-                    // preview lebih pendek & proporsional
                     Box(Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(50))
                         .background(Color(0xFF0E0E12)).border(1.dp, Color.White.copy(0.08f), RoundedCornerShape(50)),
                         contentAlignment = Alignment.Center) {
@@ -147,7 +142,6 @@ fun VisualScreen() {
             }
         }
 
-        // Refresh Rate Target
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -179,7 +173,6 @@ fun VisualScreen() {
             }
         }
 
-        // ROG Monitoring
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -193,10 +186,7 @@ fun VisualScreen() {
                     Text("Widget floating bisa digeser — CPU, RAM, temp, battery, Hz, waktu.", color = LippDim, fontSize = 11.sp)
                 }
                 Switch(checked = rogMon, onCheckedChange = { enabled ->
-                    if (enabled && !requireOverlay()) {
-                        rogMon = false; prefs.rogMonitor = false
-                        return@Switch
-                    }
+                    if (enabled && !requireOverlay()) { rogMon = false; prefs.rogMonitor = false; return@Switch }
                     rogMon = enabled; prefs.rogMonitor = enabled
                     if (enabled) OverlayService.toggle(ctx, true)
                     OverlayService.refresh(ctx)
@@ -220,17 +210,18 @@ fun VisualScreen() {
 
 @Composable
 fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
-    val radius = 8f + (size / 100f) * 14f
+    val radius = 9f + (size / 100f) * 16f
     Canvas(Modifier.size(100.dp)) {
         val cx = this.size.width / 2f
         val cy = this.size.height / 2f
         val a = (alpha / 100f).coerceIn(0f, 1f)
         val stroke = 1.8f
-        val arm = radius * 0.45f
-        val gap = radius * 0.22f
+        val arm = radius * 0.72f
+        val gap = radius * 0.16f
+        val ring = radius * 0.32f
         when (type) {
             0 -> {
-                drawCircle(color.copy(alpha = a), radius * 0.55f, Offset(cx, cy), style = Stroke(stroke))
+                drawCircle(color.copy(alpha = a), ring, Offset(cx, cy), style = Stroke(stroke))
                 drawLine(color.copy(alpha = a), Offset(cx, cy - gap - arm), Offset(cx, cy - gap), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx, cy + gap), Offset(cx, cy + gap + arm), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx - gap - arm, cy), Offset(cx - gap, cy), stroke)
@@ -250,7 +241,7 @@ fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
             }
             2 -> drawCircle(color.copy(alpha = a), 2f, Offset(cx, cy))
             3 -> {
-                drawCircle(color.copy(alpha = a), radius * 0.5f, Offset(cx, cy), style = Stroke(stroke))
+                drawCircle(color.copy(alpha = a), ring * 1.15f, Offset(cx, cy), style = Stroke(stroke))
                 drawCircle(color.copy(alpha = a), 1.8f, Offset(cx, cy))
             }
             4 -> {

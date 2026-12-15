@@ -23,8 +23,7 @@ class CrosshairOverlay(private val ctx: Context) {
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.CENTER }
 
-        // Kompak: 16–46 px
-        val base = 16f + (sizePct.coerceIn(10, 100) / 100f) * 30f
+        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
         val cv = CrosshairCanvas(ctx, color, base, type, alphaPct)
         view = cv
         wm.addView(cv, lp)
@@ -63,19 +62,20 @@ class CrosshairCanvas(
         val cx = width / 2f
         val cy = height / 2f
         val r = r
-        val arm = r * 0.52f      // pendek
-        val gap = r * 0.24f
+        val arm = r * 0.72f     // lengan agak panjang
+        val gap = r * 0.16f     // gap rapat
+        val ring = r * 0.32f    // ring kecil
         val dot = maxOf(r * 0.08f, 1.4f)
         when (t) {
-            0 -> { // ring + 4 lengan pendek
-                canvas.drawCircle(cx, cy, r * 0.45f, stroke)
+            0 -> {
+                canvas.drawCircle(cx, cy, ring, stroke)
                 canvas.drawLine(cx, cy - gap - arm, cx, cy - gap, stroke)
                 canvas.drawLine(cx, cy + gap, cx, cy + gap + arm, stroke)
                 canvas.drawLine(cx - gap - arm, cy, cx - gap, cy, stroke)
                 canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
             }
-            1 -> { // bracket kecil
-                val b = r * 0.5f
+            1 -> {
+                val b = r * 0.55f
                 canvas.drawLine(cx - b, cy - b, cx - b * 0.45f, cy - b, stroke)
                 canvas.drawLine(cx - b, cy - b, cx - b, cy - b * 0.45f, stroke)
                 canvas.drawLine(cx + b, cy - b, cx + b * 0.45f, cy - b, stroke)
@@ -88,16 +88,16 @@ class CrosshairCanvas(
             }
             2 -> canvas.drawCircle(cx, cy, maxOf(dot, 1.8f), fill)
             3 -> {
-                canvas.drawCircle(cx, cy, r * 0.42f, stroke)
+                canvas.drawCircle(cx, cy, ring * 1.15f, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
-            4 -> { // plus pendek (bukan panjang penuh)
+            4 -> {
                 canvas.drawLine(cx, cy - gap - arm, cx, cy - gap, stroke)
                 canvas.drawLine(cx, cy + gap, cx, cy + gap + arm, stroke)
                 canvas.drawLine(cx - gap - arm, cy, cx - gap, cy, stroke)
                 canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
             }
-            5 -> { // dotted kecil
+            5 -> {
                 for (i in 1..3) {
                     val off = gap + arm * (i / 3f)
                     canvas.drawLine(cx, cy - off - 2f, cx, cy - off + 2f, stroke)
@@ -108,7 +108,7 @@ class CrosshairCanvas(
                 canvas.drawCircle(cx, cy, dot, fill)
             }
             else -> {
-                canvas.drawCircle(cx, cy, r * 0.35f, stroke)
+                canvas.drawCircle(cx, cy, ring, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
         }
