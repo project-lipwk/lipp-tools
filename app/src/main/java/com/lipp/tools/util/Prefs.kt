@@ -1,7 +1,10 @@
 package com.lipp.tools.util
+
 import android.content.Context
+
 class Prefs(ctx: Context) {
     private val sp = ctx.getSharedPreferences("lipp", Context.MODE_PRIVATE)
+
     var mouseTweaks: Boolean
         get() = sp.getBoolean("t_mouse", false)
         set(v) { sp.edit().putBoolean("t_mouse", v).apply() }
@@ -32,6 +35,7 @@ class Prefs(ctx: Context) {
     var surfaceFlinger: Boolean
         get() = sp.getBoolean("t_sf", false)
         set(v) { sp.edit().putBoolean("t_sf", v).apply() }
+
     var lippPanel: Boolean
         get() = sp.getBoolean("lip_panel", false)
         set(v) { sp.edit().putBoolean("lip_panel", v).apply() }
@@ -44,6 +48,7 @@ class Prefs(ctx: Context) {
     var lippPosY: Int
         get() = sp.getInt("lip_py", 80)
         set(v) { sp.edit().putInt("lip_py", v).apply() }
+
     var targetHz: Int
         get() = sp.getInt("target_hz", 60)
         set(v) { sp.edit().putInt("target_hz", v).apply() }
@@ -59,6 +64,7 @@ class Prefs(ctx: Context) {
     var networkOpt: Boolean
         get() = sp.getBoolean("net_opt", false)
         set(v) { sp.edit().putBoolean("net_opt", v).apply() }
+
     var crosshairOn: Boolean
         get() = sp.getBoolean("ch_on", false)
         set(v) { sp.edit().putBoolean("ch_on", v).apply() }
@@ -71,6 +77,10 @@ class Prefs(ctx: Context) {
     var crosshairSize: Int
         get() = sp.getInt("ch_size", 40)
         set(v) { sp.edit().putInt("ch_size", v).apply() }
+    var crosshairAlpha: Int
+        get() = sp.getInt("ch_alpha", 100)
+        set(v) { sp.edit().putInt("ch_alpha", v).apply() }
+
     var rogMonitor: Boolean
         get() = sp.getBoolean("v_rog", false)
         set(v) { sp.edit().putBoolean("v_rog", v).apply() }
@@ -95,6 +105,7 @@ class Prefs(ctx: Context) {
     var monTime: Boolean
         get() = sp.getBoolean("m_time", false)
         set(v) { sp.edit().putBoolean("m_time", v).apply() }
+
     var fakeFps: Boolean
         get() = sp.getBoolean("v_fps", false)
         set(v) { sp.edit().putBoolean("v_fps", v).apply() }
@@ -104,6 +115,7 @@ class Prefs(ctx: Context) {
     var fakeFpsTarget: Int
         get() = sp.getInt("v_fps_target", 180)
         set(v) { sp.edit().putInt("v_fps_target", v).apply() }
+
     var libraryPackages: Set<String>
         get() = sp.getStringSet("lib_pkgs", setOf("com.dts.freefireth", "com.dts.freefiremax"))!!
         set(v) { sp.edit().putStringSet("lib_pkgs", v).apply() }

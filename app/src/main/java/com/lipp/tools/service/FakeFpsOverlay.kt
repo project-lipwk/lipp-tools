@@ -13,8 +13,7 @@ class FakeFpsOverlay(private val ctx: Context, private val prefs: Prefs) {
     fun show() {
         hide()
         if (!Settings.canDrawOverlays(ctx)) return
-        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
@@ -29,24 +28,14 @@ class FpsView(private val ctx: Context, private val prefs: Prefs) : View(ctx) {
     private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; style = Paint.Style.FILL }
     private var count = 0
     private var counter = 0
-    private val tick = object : Runnable {
-        override fun run() { counter += (prefs.fakeFpsTarget / 60).coerceAtLeast(1); requestLayout(); invalidate(); postDelayed(this, 16) }
-    }
-    private val sec = object : Runnable {
-        override fun run() { count = counter; counter = 0; postDelayed(this, 1000) }
-    }
+    private val tick = object : Runnable { override fun run() { counter += (prefs.fakeFpsTarget / 60).coerceAtLeast(1); requestLayout(); invalidate(); postDelayed(this, 16) } }
+    private val sec = object : Runnable { override fun run() { count = counter; counter = 0; postDelayed(this, 1000) } }
     fun start() { post(tick); post(sec) }
     fun stop() { removeCallbacks(tick); removeCallbacks(sec) }
-    override fun onMeasure(w: Int, h: Int) {
-        val size = 24f + prefs.fakeFpsSize * 2.5f
-        paint.textSize = size
-        val tw = paint.measureText("FPS $count")
-        setMeasuredDimension((tw + 40).toInt(), (size + 40).toInt())
-    }
+    override fun onMeasure(w: Int, h: Int) { val size = 24f + prefs.fakeFpsSize * 2.5f; paint.textSize = size; val tw = paint.measureText("FPS $count"); setMeasuredDimension((tw + 40).toInt(), (size + 40).toInt()) }
     override fun onDraw(canvas: Canvas) {
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bg)
-        val fm = paint.fontMetrics
-        val ty = height / 2f - (fm.ascent + fm.descent) / 2f
+        val fm = paint.fontMetrics; val ty = height / 2f - (fm.ascent + fm.descent) / 2f
         canvas.drawText("FPS $count", 20f, ty, paint)
     }
 }

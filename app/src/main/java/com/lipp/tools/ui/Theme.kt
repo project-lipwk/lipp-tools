@@ -8,12 +8,5 @@ val LippSurface = Color(0xFF15151A)
 val LippCard = Color(0xFF1C1C22)
 val LippText = Color(0xFFEDEDED)
 val LippDim = Color(0xFF8A8A92)
-private val DarkScheme = darkColorScheme(
-    primary = LippRed, onPrimary = Color.White,
-    background = LippDark, surface = LippCard,
-    onSurface = LippText, onBackground = LippText,
-)
-@Composable
-fun LippTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = DarkScheme, typography = Typography(), content = content)
-}
+private val DarkScheme = darkColorScheme(primary = LippRed, onPrimary = Color.White, background = LippDark, surface = LippCard, onSurface = LippText, onBackground = LippText)
+@Composable fun LippTheme(content: @Composable () -> Unit) { MaterialTheme(colorScheme = DarkScheme, typography = Typography(), content = content) }

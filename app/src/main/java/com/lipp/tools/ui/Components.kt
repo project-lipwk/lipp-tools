@@ -19,8 +19,7 @@ import com.lipp.tools.R
 @Composable
 fun TopHeader() {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Image(painter = painterResource(id = R.drawable.ic_lipp_logo), contentDescription = "Lipp Tools Logo",
-            contentScale = ContentScale.Fit, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
+        Image(painter = painterResource(id = R.drawable.ic_lipp_logo), contentDescription = "Lipp Tools Logo", contentScale = ContentScale.Fit, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("Lipp Tools", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
@@ -35,25 +34,20 @@ fun TopHeader() {
 fun TweakCard(title: String, desc: String, icon: ImageVector, checked: Boolean, onChecked: (Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = LippRed, modifier = Modifier.size(22.dp))
-            }
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = LippRed, modifier = Modifier.size(22.dp)) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(desc, color = LippDim, fontSize = 11.sp, lineHeight = 15.sp)
             }
             Spacer(Modifier.width(10.dp))
-            Switch(checked = checked, onCheckedChange = onChecked,
-                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = LippRed,
-                    uncheckedTrackColor = Color(0xFF2A2A31), uncheckedThumbColor = LippRed))
+            Switch(checked = checked, onCheckedChange = onChecked, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = LippRed, uncheckedTrackColor = Color(0xFF2A2A31), uncheckedThumbColor = LippRed))
         }
     }
 }
 @Composable
 fun InfoRow(label: String, value: String, icon: ImageVector) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF1A1416)).padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF1A1416)).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = LippRed, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {

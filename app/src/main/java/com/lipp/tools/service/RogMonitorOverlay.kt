@@ -19,8 +19,7 @@ class RogMonitorOverlay(private val ctx: Context, private val prefs: Prefs) {
     fun show() {
         hide()
         if (!Settings.canDrawOverlays(ctx)) return
-        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
@@ -48,8 +47,7 @@ class MonitorView(private val ctx: Context, private val prefs: Prefs) : View(ctx
         if (prefs.monFps) sb.append("FPS ${com.lipp.tools.monitor.FpsMonitor.lastFps} ")
         if (prefs.monGpu) sb.append("GPU — ")
         if (prefs.monTime) sb.append(fmt.format(Date()) + " ")
-        text = sb.toString().trim()
-        requestLayout(); invalidate()
+        text = sb.toString().trim(); requestLayout(); invalidate()
     }
     override fun onMeasure(w: Int, h: Int) { paint.textSize = 24f; val tw = paint.measureText(text) + 54f; setMeasuredDimension(maxOf(tw.toInt(), 160), 44) }
     override fun onDraw(canvas: Canvas) {
