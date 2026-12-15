@@ -27,7 +27,7 @@ val menuItems = listOf(
     MenuItem("Network", "Ping · DNS · Stats", Icons.Default.Wifi, "net"),
 )
 @Composable
-fun HomeScreen(nav: NavController, activity: android.app.Activity) {
+fun HomeScreen(nav: NavController) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     var overlayOn by remember { mutableStateOf(prefs.overlayOn) }

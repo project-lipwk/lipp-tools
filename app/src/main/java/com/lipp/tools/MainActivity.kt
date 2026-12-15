@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
             LippTheme {
                 val nav = rememberNavController()
                 NavHost(navController = nav, startDestination = "home") {
-                    composable("home") { HomeScreen(nav, this) }
+                    composable("home") { HomeScreen(nav) }
                     composable("game") { GameModeScreen(nav) }
                     composable("perf") { PerformanceScreen(nav) }
                     composable("net") { NetworkScreen(nav) }
