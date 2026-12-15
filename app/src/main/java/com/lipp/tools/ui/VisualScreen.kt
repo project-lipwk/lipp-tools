@@ -216,7 +216,7 @@ fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
         val cy = this.size.height / 2f
         val a = (alpha / 100f).coerceIn(0f, 1f)
         val stroke = 1.8f
-        val ring = radius * 0.72f
+        val ring = radius * 0.58f
         val gap = radius * 0.18f
         val arm = radius * 0.65f
         when (type) {

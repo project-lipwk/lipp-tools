@@ -62,7 +62,7 @@ class CrosshairCanvas(
         val cx = width / 2f
         val cy = height / 2f
         val r = r
-        val ring = r * 0.72f   // bunderan seimbang
+        val ring = r * 0.58f   // bunderan seimbang
         val gap = r * 0.18f
         val arm = r * 0.65f    // arm agak panjang dikit
         val dot = maxOf(r * 0.08f, 1.4f)
