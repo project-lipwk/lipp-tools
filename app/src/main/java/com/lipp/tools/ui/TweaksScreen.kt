@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lipp.tools.service.OverlayService
 import com.lipp.tools.shizuku.AdbTweaks
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.Booster
@@ -60,12 +59,19 @@ fun TweaksScreen() {
             "Mouse Tweaks",
             "Terapkan konfigurasi sensitivitas dan responsivitas secara instan untuk mengoptimalkan kontrol player.",
             Icons.Default.Mouse, mouse,
-            { mouse = it; prefs.mouseTweaks = it; if (it) gate { AdbTweaks.setMouseLevel(mouseLvl) } }
+            { enabled ->
+                mouse = enabled; prefs.mouseTweaks = enabled
+                gate {
+                    if (enabled) AdbTweaks.setMouseLevel(mouseLvl)
+                    else AdbTweaks.revertMouse()
+                }
+            }
         ) {
             Text("Config Mouse:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             LevelSlider(mouseLvl) { lvl ->
-                mouseLvl = lvl; prefs.mouseLevel = lvl; gate { AdbTweaks.setMouseLevel(lvl) }
+                mouseLvl = lvl; prefs.mouseLevel = lvl
+                if (mouse) gate { AdbTweaks.setMouseLevel(lvl) }
             }
         }
 
@@ -73,7 +79,13 @@ fun TweaksScreen() {
             "Sensitivity Definition",
             "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
             Icons.Default.DirectionsRun, sens,
-            { sens = it; prefs.sensitivityDef = it; if (it) gate { AdbTweaks.setSensitivityLevel(sensLvl) } }
+            { enabled ->
+                sens = enabled; prefs.sensitivityDef = enabled
+                gate {
+                    if (enabled) AdbTweaks.setSensitivityLevel(sensLvl)
+                    else AdbTweaks.revertSensitivity()
+                }
+            }
         ) {
             Text("Sensitivity Level:", color = LippRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text("Jika game mengalami layar hitam, atau keluar sendiri(FC). Coba gunakan level 2/3.", color = LippDim, fontSize = 10.sp)
@@ -85,7 +97,10 @@ fun TweaksScreen() {
                         Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(10.dp))
                             .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
                             .border(1.5.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(10.dp))
-                            .clickable { sensLvl = lvl; prefs.sensitivityLevel = lvl; gate { AdbTweaks.setSensitivityLevel(lvl) } },
+                            .clickable {
+                                sensLvl = lvl; prefs.sensitivityLevel = lvl
+                                if (sens) gate { AdbTweaks.setSensitivityLevel(lvl) }
+                            },
                         contentAlignment = Alignment.Center
                     ) { Text("$lvl", color = if (sel) LippRed else LippText, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
                 }
@@ -96,14 +111,22 @@ fun TweaksScreen() {
             "Rendering Graphics",
             "Mengoptimalkan rendering grafis via ANGLE dengan preset Grafik Mirip PC dan Grafik Mirip ROG.",
             Icons.Default.FormatPaint, gfx,
-            { gfx = it; prefs.renderingGfx = it; if (it) gate { AdbTweaks.applyRendering(gfxPreset) } }
+            { enabled ->
+                gfx = enabled; prefs.renderingGfx = enabled
+                gate {
+                    if (enabled) AdbTweaks.applyRendering(gfxPreset)
+                    else AdbTweaks.revertRendering()
+                }
+            }
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PresetTile("Low Texture", 0, gfxPreset, Modifier.weight(1f)) {
-                    gfxPreset = 0; prefs.renderingPreset = 0; gate { AdbTweaks.applyRendering(0) }
+                    gfxPreset = 0; prefs.renderingPreset = 0
+                    if (gfx) gate { AdbTweaks.applyRendering(0) }
                 }
                 PresetTile("Low Pixel", 1, gfxPreset, Modifier.weight(1f)) {
-                    gfxPreset = 1; prefs.renderingPreset = 1; gate { AdbTweaks.applyRendering(1) }
+                    gfxPreset = 1; prefs.renderingPreset = 1
+                    if (gfx) gate { AdbTweaks.applyRendering(1) }
                 }
             }
         }
@@ -112,22 +135,37 @@ fun TweaksScreen() {
             "Touch Manager",
             "Fitur optimasi non-root untuk menghilangkan delay sentuhan dan memaksimalkan respon layar.",
             Icons.Default.TouchApp, touch,
-            { touch = it; prefs.touchManager = it; if (it) gate { AdbTweaks.setTouchLevel(touchS, touchM) } }
+            { enabled ->
+                touch = enabled; prefs.touchManager = enabled
+                gate {
+                    if (enabled) AdbTweaks.setTouchLevel(touchS, touchM)
+                    else AdbTweaks.revertTouch()
+                }
+            }
         ) {
             Text("Single Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
-            LevelSlider(touchS) { v -> touchS = v; prefs.touchSingle = v; gate { AdbTweaks.setTouchLevel(v, touchM) } }
+            LevelSlider(touchS) { v ->
+                touchS = v; prefs.touchSingle = v
+                if (touch) gate { AdbTweaks.setTouchLevel(v, touchM) }
+            }
             Spacer(Modifier.height(12.dp))
             Text("Multi Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
-            LevelSlider(touchM) { v -> touchM = v; prefs.touchMulti = v; gate { AdbTweaks.setTouchLevel(touchS, v) } }
+            LevelSlider(touchM) { v ->
+                touchM = v; prefs.touchMulti = v
+                if (touch) gate { AdbTweaks.setTouchLevel(touchS, v) }
+            }
         }
 
         TweakCard(
             "SurfaceFlinger Improvement",
             "Optimalkan SurfaceFlinger bagian menerima buffer, menyusun buffer, dan mengirimkan buffer ke layar.",
             Icons.Default.Layers, sf
-        ) { sf = it; prefs.surfaceFlinger = it; gate { AdbTweaks.applySurfaceFlinger(it) } }
+        ) { enabled ->
+            sf = enabled; prefs.surfaceFlinger = enabled
+            gate { AdbTweaks.applySurfaceFlinger(enabled) }
+        }
 
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)

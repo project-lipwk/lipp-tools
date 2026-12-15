@@ -43,6 +43,7 @@ fun VisualScreen() {
     var chSize by remember { mutableStateOf(prefs.crosshairSize.toFloat()) }
     var chAlpha by remember { mutableStateOf(prefs.crosshairAlpha.toFloat()) }
     var hz by remember { mutableStateOf(prefs.targetHz) }
+    var hzEnabled by remember { mutableStateOf(true) }
     var rogMon by remember { mutableStateOf(prefs.rogMonitor) }
     var monCpu by remember { mutableStateOf(prefs.monCpu) }
     var monRam by remember { mutableStateOf(prefs.monRam) }
@@ -77,9 +78,14 @@ fun VisualScreen() {
                     Text("Crosshair", color = LippText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text("Crosshair Studio", color = LippRed, fontSize = 11.sp)
                 }
-                Switch(checked = chOn, onCheckedChange = {
-                    chOn = it; prefs.crosshairOn = it
-                    OverlayService.toggle(ctx, true); OverlayService.refresh(ctx)
+                Switch(checked = chOn, onCheckedChange = { enabled ->
+                    chOn = enabled; prefs.crosshairOn = enabled
+                    if (enabled) {
+                        OverlayService.toggle(ctx, true)
+                    } else {
+                        OverlayService.refresh(ctx)
+                        if (!prefs.rogMonitor) OverlayService.toggle(ctx, false)
+                    }
                 }, colors = SwitchDefaults.colors(checkedTrackColor = LippRed, checkedThumbColor = Color.White))
             }
             if (chOn) {
@@ -132,26 +138,37 @@ fun VisualScreen() {
         // Refresh Rate Target
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
-            Text("Refresh Rate Target", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(60, 90, 120, 144).forEach { v ->
-                    val sel = hz == v
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
-                        .background(if (sel) LippRed else Color(0xFF0E0E12))
-                        .clickable {
-                            hz = v; prefs.targetHz = v
-                            OverlayService.refresh(ctx)
-                            gate { AdbTweaks.setRefreshRate(v) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Refresh Rate Target", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Switch(checked = hzEnabled, onCheckedChange = { enabled ->
+                    hzEnabled = enabled
+                    gate {
+                        if (enabled) AdbTweaks.setRefreshRate(hz)
+                        else AdbTweaks.revertRefreshRate()
+                    }
+                }, colors = SwitchDefaults.colors(checkedTrackColor = LippRed, checkedThumbColor = Color.White))
+            }
+            if (hzEnabled) {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    listOf(60, 90, 120, 144).forEach { v ->
+                        val sel = hz == v
+                        Box(Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
+                            .background(if (sel) LippRed else Color(0xFF0E0E12))
+                            .clickable {
+                                hz = v; prefs.targetHz = v
+                                OverlayService.refresh(ctx)
+                                gate { AdbTweaks.setRefreshRate(v) }
+                            }
+                            .padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                            Text("$v", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }
-                        .padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                        Text("$v", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
             }
         }
 
-        // ROG Monitoring (floating draggable widget)
+        // ROG Monitoring
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -164,9 +181,11 @@ fun VisualScreen() {
                     Text("ROG Monitoring", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text("Widget floating bisa digeser — CPU, RAM, temp, battery, Hz, waktu.", color = LippDim, fontSize = 11.sp)
                 }
-                Switch(checked = rogMon, onCheckedChange = {
-                    rogMon = it; prefs.rogMonitor = it
-                    OverlayService.toggle(ctx, true); OverlayService.refresh(ctx)
+                Switch(checked = rogMon, onCheckedChange = { enabled ->
+                    rogMon = enabled; prefs.rogMonitor = enabled
+                    if (enabled) OverlayService.toggle(ctx, true)
+                    OverlayService.refresh(ctx)
+                    if (!enabled && !prefs.crosshairOn) OverlayService.toggle(ctx, false)
                 }, colors = SwitchDefaults.colors(checkedTrackColor = LippRed, checkedThumbColor = Color.White))
             }
             if (rogMon) {

@@ -28,11 +28,17 @@ class OverlayService : Service() {
     }
 
     private fun refreshOverlays() {
-        crosshair?.hide(); rogMonitor?.hide()
+        crosshair?.hide(); crosshair = null
+        rogMonitor?.hide(); rogMonitor = null
         if (prefs.crosshairOn) crosshair = CrosshairOverlay(this).also {
             it.show(prefs.crosshairColor, prefs.crosshairSize, prefs.crosshairType, prefs.crosshairAlpha)
         }
         if (prefs.rogMonitor) rogMonitor = RogMonitorOverlay(this, prefs).also { it.show() }
+
+        if (!prefs.crosshairOn && !prefs.rogMonitor) {
+            stopForeground(true)
+            stopSelf()
+        }
     }
 
     private fun buildNotif(): Notification {
@@ -47,7 +53,8 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        crosshair?.hide(); rogMonitor?.hide()
+        crosshair?.hide(); crosshair = null
+        rogMonitor?.hide(); rogMonitor = null
     }
 
     companion object {
