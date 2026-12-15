@@ -12,6 +12,10 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission"/>
     <application
+    <queries>
+        <package android:name="com.dts.freefireth"/>
+        <package android:name="com.dts.freefiremax"/>
+    </queries>
         android:allowBackup="true"
         android:icon="@drawable/ic_lipp"
         android:label="Lipp Tools"
