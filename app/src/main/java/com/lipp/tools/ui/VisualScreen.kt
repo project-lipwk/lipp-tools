@@ -205,7 +205,7 @@ fun VisualScreen() {
 
 @Composable
 fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
-    val radius = 12f + (size / 100f) * 20f
+    val radius = 10f + (size / 100f) * 16f
     Canvas(Modifier.size(120.dp)) {
         val cx = this.size.width / 2f
         val cy = this.size.height / 2f
@@ -214,10 +214,10 @@ fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
         when (type) {
             0 -> {
                 drawCircle(color.copy(alpha = a), radius, Offset(cx, cy), style = Stroke(stroke))
-                drawLine(color.copy(alpha = a), Offset(cx, cy - radius * 1.4f), Offset(cx, cy - radius * 0.3f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx, cy + radius * 0.3f), Offset(cx, cy + radius * 1.4f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - radius * 1.4f, cy), Offset(cx - radius * 0.3f, cy), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + radius * 0.3f, cy), Offset(cx + radius * 1.4f, cy), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx, cy - radius * 0.9f), Offset(cx, cy - radius * 0.3f), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx, cy + radius * 0.3f), Offset(cx, cy + radius * 0.9f), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx - radius * 0.9f, cy), Offset(cx - radius * 0.3f, cy), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx + radius * 0.3f, cy), Offset(cx + radius * 0.9f, cy), stroke)
             }
             1 -> {
                 val b = radius

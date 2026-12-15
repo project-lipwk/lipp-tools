@@ -23,16 +23,14 @@ class CrosshairOverlay(private val ctx: Context) {
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.CENTER }
 
-        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 34f
+        // Kompak: 16–46 px
+        val base = 16f + (sizePct.coerceIn(10, 100) / 100f) * 30f
         val cv = CrosshairCanvas(ctx, color, base, type, alphaPct)
         view = cv
         wm.addView(cv, lp)
     }
 
-    fun hide() {
-        view?.let { runCatching { wm.removeView(it) } }
-        view = null
-    }
+    fun hide() { view?.let { runCatching { wm.removeView(it) } }; view = null }
 }
 
 class CrosshairCanvas(
@@ -57,7 +55,7 @@ class CrosshairCanvas(
     private val t = type
 
     override fun onMeasure(w: Int, h: Int) {
-        val s = (r * 2 + 10).toInt()
+        val s = (r * 2 + 8).toInt()
         setMeasuredDimension(s, s)
     }
 
@@ -65,52 +63,53 @@ class CrosshairCanvas(
         val cx = width / 2f
         val cy = height / 2f
         val r = r
-        val gap = r * 0.22f
-        val dot = maxOf(r * 0.06f, 1.5f)
+        val arm = r * 0.52f      // pendek
+        val gap = r * 0.24f
+        val dot = maxOf(r * 0.08f, 1.4f)
         when (t) {
-            0 -> {
-                canvas.drawCircle(cx, cy, r * 0.55f, stroke)
-                canvas.drawLine(cx, cy - r, cx, cy - gap, stroke)
-                canvas.drawLine(cx, cy + gap, cx, cy + r, stroke)
-                canvas.drawLine(cx - r, cy, cx - gap, cy, stroke)
-                canvas.drawLine(cx + gap, cy, cx + r, cy, stroke)
+            0 -> { // ring + 4 lengan pendek
+                canvas.drawCircle(cx, cy, r * 0.45f, stroke)
+                canvas.drawLine(cx, cy - gap - arm, cx, cy - gap, stroke)
+                canvas.drawLine(cx, cy + gap, cx, cy + gap + arm, stroke)
+                canvas.drawLine(cx - gap - arm, cy, cx - gap, cy, stroke)
+                canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
             }
-            1 -> {
-                val b = r * 0.6f
-                canvas.drawLine(cx - b, cy - b, cx - b * 0.4f, cy - b, stroke)
-                canvas.drawLine(cx - b, cy - b, cx - b, cy - b * 0.4f, stroke)
-                canvas.drawLine(cx + b, cy - b, cx + b * 0.4f, cy - b, stroke)
-                canvas.drawLine(cx + b, cy - b, cx + b, cy - b * 0.4f, stroke)
-                canvas.drawLine(cx - b, cy + b, cx - b * 0.4f, cy + b, stroke)
-                canvas.drawLine(cx - b, cy + b, cx - b, cy + b * 0.4f, stroke)
-                canvas.drawLine(cx + b, cy + b, cx + b * 0.4f, cy + b, stroke)
-                canvas.drawLine(cx + b, cy + b, cx + b, cy + b * 0.4f, stroke)
+            1 -> { // bracket kecil
+                val b = r * 0.5f
+                canvas.drawLine(cx - b, cy - b, cx - b * 0.45f, cy - b, stroke)
+                canvas.drawLine(cx - b, cy - b, cx - b, cy - b * 0.45f, stroke)
+                canvas.drawLine(cx + b, cy - b, cx + b * 0.45f, cy - b, stroke)
+                canvas.drawLine(cx + b, cy - b, cx + b, cy - b * 0.45f, stroke)
+                canvas.drawLine(cx - b, cy + b, cx - b * 0.45f, cy + b, stroke)
+                canvas.drawLine(cx - b, cy + b, cx - b, cy + b * 0.45f, stroke)
+                canvas.drawLine(cx + b, cy + b, cx + b * 0.45f, cy + b, stroke)
+                canvas.drawLine(cx + b, cy + b, cx + b, cy + b * 0.45f, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
-            2 -> canvas.drawCircle(cx, cy, maxOf(dot, 2f), fill)
+            2 -> canvas.drawCircle(cx, cy, maxOf(dot, 1.8f), fill)
             3 -> {
-                canvas.drawCircle(cx, cy, r * 0.5f, stroke)
+                canvas.drawCircle(cx, cy, r * 0.42f, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
-            4 -> {
-                canvas.drawLine(cx, cy - r, cx, cy + r, stroke)
-                canvas.drawLine(cx - r, cy, cx + r, cy, stroke)
+            4 -> { // plus pendek (bukan panjang penuh)
+                canvas.drawLine(cx, cy - gap - arm, cx, cy - gap, stroke)
+                canvas.drawLine(cx, cy + gap, cx, cy + gap + arm, stroke)
+                canvas.drawLine(cx - gap - arm, cy, cx - gap, cy, stroke)
+                canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
             }
-            5 -> {
-                for (i in 1..4) {
-                    val off = r * (i / 4f)
-                    canvas.drawLine(cx, cy - off, cx, cy - off + r * 0.12f, stroke)
-                    canvas.drawLine(cx, cy + off - r * 0.12f, cx, cy + off, stroke)
-                    canvas.drawLine(cx - off, cy, cx - off + r * 0.12f, cy, stroke)
-                    canvas.drawLine(cx + off - r * 0.12f, cy, cx + off, cy, stroke)
+            5 -> { // dotted kecil
+                for (i in 1..3) {
+                    val off = gap + arm * (i / 3f)
+                    canvas.drawLine(cx, cy - off - 2f, cx, cy - off + 2f, stroke)
+                    canvas.drawLine(cx, cy + off - 2f, cx, cy + off + 2f, stroke)
+                    canvas.drawLine(cx - off - 2f, cy, cx - off + 2f, cy, stroke)
+                    canvas.drawLine(cx + off - 2f, cy, cx + off + 2f, cy, stroke)
                 }
+                canvas.drawCircle(cx, cy, dot, fill)
             }
             else -> {
-                canvas.drawCircle(cx, cy, r * 0.7f, stroke)
-                canvas.drawLine(cx, cy - r, cx, cy - r * 0.75f, stroke)
-                canvas.drawLine(cx, cy + r * 0.75f, cx, cy + r, stroke)
-                canvas.drawLine(cx - r, cy, cx - r * 0.75f, cy, stroke)
-                canvas.drawLine(cx + r * 0.75f, cy, cx + r, cy, stroke)
+                canvas.drawCircle(cx, cy, r * 0.35f, stroke)
+                canvas.drawCircle(cx, cy, dot, fill)
             }
         }
     }
