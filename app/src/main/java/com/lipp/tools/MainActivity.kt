@@ -1,30 +1,76 @@
 package com.lipp.tools
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lipp.tools.ui.*
 import com.lipp.tools.util.Permissions
+
+enum class Tab(val label: String, val icon: ImageVector) {
+    TWEAKS("Tweaks", Icons.Default.RocketLaunch),
+    VISUAL("Visual", Icons.Default.Bolt),
+    MIDDLE("", Icons.Default.Share),
+    MONITOR("Monitor", Icons.Default.RemoveRedEye),
+    SETTINGS("Settings", Icons.Default.Settings)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             LippTheme {
-                val nav = rememberNavController()
-                NavHost(navController = nav, startDestination = "home") {
-                    composable("home") { HomeScreen(nav) }
-                    composable("game") { GameModeScreen(nav) }
-                    composable("perf") { PerformanceScreen(nav) }
-                    composable("net") { NetworkScreen(nav) }
-                    composable("cross") { CrosshairScreen(nav) }
-                    composable("games") { GameLibraryScreen(nav) }
+                var tab by remember { mutableStateOf(Tab.TWEAKS) }
+                Column(Modifier.fillMaxSize().background(LippDark)) {
+                    Box(Modifier.weight(1f)) {
+                        when (tab) {
+                            Tab.TWEAKS -> TweaksScreen()
+                            Tab.VISUAL -> VisualScreen()
+                            Tab.MIDDLE -> MiddleScreen()
+                            Tab.MONITOR -> MonitorScreen()
+                            Tab.SETTINGS -> SettingsScreen()
+                        }
+                    }
+                    BottomBar(tab) { tab = it }
                 }
             }
         }
         Permissions.requestNotification(this)
+    }
+}
+
+@Composable
+fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(Color(0xFF121216)).padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Tab.values().forEach { t ->
+            val active = t == current
+            Column(
+                Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(t.icon, null, tint = if (active) LippRed else LippDim,
+                    modifier = Modifier.size(22.dp))
+                if (t.label.isNotEmpty()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(t.label, color = if (active) LippRed else LippDim,
+                        fontSize = 10.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                }
+            }
+        }
     }
 }

@@ -6,5 +6,7 @@ object CpuMonitor {
         val dIdle = (b[3]+b[4]) - (a[3]+a[4])
         if (dTotal == 0L) 0f else (100f * (dTotal - dIdle) / dTotal)
     } catch (_: Exception) { 0f }
-    private fun readProcStat(): LongArray = java.io.File("/proc/stat").readLines().first().split(" ").drop(1).map { it.trim().toLongOrNull() ?: 0L }.toLongArray()
+    private fun readProcStat(): LongArray =
+        java.io.File("/proc/stat").readLines().first().split(" ").drop(1)
+            .map { it.trim().toLongOrNull() ?: 0L }.toLongArray()
 }
