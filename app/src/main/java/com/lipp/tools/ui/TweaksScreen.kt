@@ -1,5 +1,6 @@
 package com.lipp.tools.ui
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -13,46 +14,144 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lipp.tools.service.OverlayService
 import com.lipp.tools.util.Booster
 import com.lipp.tools.util.Prefs
-
+val levelLabels = listOf("Slow", "Normal", "Balanced", "High", "Ultra")
 @Composable
 fun TweaksScreen() {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     var mouse by remember { mutableStateOf(prefs.mouseTweaks) }
+    var mouseLvl by remember { mutableStateOf(prefs.mouseLevel) }
     var sens by remember { mutableStateOf(prefs.sensitivityDef) }
+    var sensLvl by remember { mutableStateOf(prefs.sensitivityLevel) }
     var gfx by remember { mutableStateOf(prefs.renderingGfx) }
+    var gfxPreset by remember { mutableStateOf(prefs.renderingPreset) }
     var touch by remember { mutableStateOf(prefs.touchManager) }
+    var touchS by remember { mutableStateOf(prefs.touchSingle) }
+    var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
+    var panel by remember { mutableStateOf(prefs.lippPanel) }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
-        TweakCard("Mouse Tweaks", "Terapkan konfigurasi sensitivitas dan responsivitas secara instan untuk mengoptimalkan kontrol player.", Icons.Default.Mouse, mouse) { mouse = it; prefs.mouseTweaks = it }
-        TweakCard("Sensitivity Definition", "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.", Icons.Default.DirectionsRun, sens) { sens = it; prefs.sensitivityDef = it }
-        TweakCard("Rendering Graphics", "Mengoptimalkan rendering grafis via ANGLE dengan preset Grafik Mirip PC dan Grafik Mirip ROG (render ringan).", Icons.Default.FormatPaint, gfx) { gfx = it; prefs.renderingGfx = it }
-        TweakCard("Touch Manager", "Fitur optimasi ADB (non-root) untuk menghilangkan delay sentuhan dan memaksimalkan respon layar.", Icons.Default.TouchApp, touch) { touch = it; prefs.touchManager = it }
-        TweakCard("SurfaceFlinger Improvement", "Optimalkan SurfaceFlinger bagian menerima buffer, menyusun buffer, dan mengirimkan buffer ke layar.", Icons.Default.Layers, sf) { sf = it; prefs.surfaceFlinger = it }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp),
+
+        TweakCard("Lipp Floating Panel",
+            "Panel overlay bergaya NEGION — CPU GHz, RAM GB, tombol cepat (Network, Hz, Floating, Auto Boost, Master Touch, Crosshair), mode Eco/Balance/Beast, slider brightness & volume.",
+            Icons.Default.Dashboard, panel) {
+            panel = it; prefs.lippPanel = it
+            OverlayService.toggle(ctx, true); OverlayService.refresh(ctx)
+        }
+
+        ExpandCard("Mouse Tweaks", "Terapkan konfigurasi sensitivitas dan responsivitas secara instan untuk mengoptimalkan kontrol player.", Icons.Default.Mouse, mouse, { mouse = it; prefs.mouseTweaks = it }) {
+            Text("Config Mouse:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            LevelSlider(mouseLvl) { mouseLvl = it; prefs.mouseLevel = it }
+        }
+        ExpandCard("Sensitivity Definition", "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.", Icons.Default.DirectionsRun, sens, { sens = it; prefs.sensitivityDef = it }) {
+            Text("Sensitivity Level:", color = LippRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("Jika game mengalami layar hitam, atau keluar sendiri(FC). Coba gunakan level 2/3.", color = LippDim, fontSize = 10.sp)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..6).forEach { lvl ->
+                    val sel = sensLvl == lvl
+                    Box(Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(10.dp))
+                        .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
+                        .border(1.5.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(10.dp))
+                        .clickable { sensLvl = lvl; prefs.sensitivityLevel = lvl }, contentAlignment = Alignment.Center) {
+                        Text("$lvl", color = if (sel) LippRed else LippText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    }
+                }
+            }
+        }
+        ExpandCard("Rendering Graphics", "Mengoptimalkan rendering grafis via ANGLE dengan preset Grafik Mirip PC (tekstur tajam presisi) dan Grafik Mirip ROG (render ringan).", Icons.Default.FormatPaint, gfx, { gfx = it; prefs.renderingGfx = it }) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PresetTile("Low Texture", 0, gfxPreset) { gfxPreset = it; prefs.renderingPreset = it }
+                PresetTile("Low Pixel", 1, gfxPreset) { gfxPreset = it; prefs.renderingPreset = it }
+            }
+        }
+        ExpandCard("Touch Manager", "Touch Manager adalah fitur optimasi ADB (non-root) untuk menghilangkan delay sentuhan dan memaksimalkan respon layar.", Icons.Default.TouchApp, touch, { touch = it; prefs.touchManager = it }) {
+            Text("Single Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            LevelSlider(touchS) { touchS = it; prefs.touchSingle = it }
+            Spacer(Modifier.height(12.dp))
+            Text("Multi Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            LevelSlider(touchM) { touchM = it; prefs.touchMulti = it }
+        }
+        TweakCard("SurfaceFlinger Improvement", "Optimalkan SurfaceFlinger bagian menerima buffer, menyusun buffer, dan mengirimkan buffer ke layar.", Icons.Default.Layers, sf, { sf = it; prefs.surfaceFlinger = it })
+
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
-                contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Cached, null, tint = LippRed, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text("Clean cache", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text("Menghapus berkas dan folder sampah pada direktori data.", color = LippDim, fontSize = 11.sp, lineHeight = 15.sp)
+                Text("Menghapus berkas dan folder sampah pada direktori data.", color = LippDim, fontSize = 11.sp)
             }
-            Box(Modifier.clip(RoundedCornerShape(50)).background(LippRed)
-                .clickable { Booster.killBackground(ctx) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(50)).background(LippRed).clickable { Booster.killBackground(ctx) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Text("CLEAR", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
+    }
+}
+@Composable
+fun ExpandCard(title: String, desc: String, icon: ImageVector, checked: Boolean, onChecked: (Boolean) -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = LippRed, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(desc, color = LippDim, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            Spacer(Modifier.width(10.dp))
+            Switch(checked = checked, onCheckedChange = onChecked,
+                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = LippRed,
+                    uncheckedTrackColor = Color(0xFF2A2A31), uncheckedThumbColor = LippRed))
+        }
+        if (checked) { Spacer(Modifier.height(14.dp)); content() }
+    }
+}
+@Composable
+fun LevelSlider(level: Int, onChange: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E0E12))) {
+            Box(Modifier.fillMaxWidth((level + 1) / 5f).height(16.dp).clip(RoundedCornerShape(8.dp)).background(LippRed))
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            levelLabels.forEachIndexed { i, label ->
+                val sel = level == i
+                Text(label, color = if (sel) LippRed else LippText.copy(0.7f),
+                    fontSize = 10.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.clickable { onChange(i) })
+            }
+        }
+    }
+}
+@Composable
+fun PresetTile(label: String, index: Int, current: Int, onClick: () -> Unit) {
+    val sel = current == index
+    Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+        .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
+        .border(2.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(14.dp))
+        .clickable(onClick = onClick).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232329)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.VideogameAsset, null, tint = LippRed.copy(0.6f), modifier = Modifier.size(40.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(label, color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }

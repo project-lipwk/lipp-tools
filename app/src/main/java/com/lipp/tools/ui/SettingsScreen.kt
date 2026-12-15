@@ -25,11 +25,9 @@ fun SettingsScreen() {
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp),
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF3F51B5)),
-                contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF3F51B5)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Android, null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(12.dp))
@@ -50,22 +48,19 @@ fun SettingsScreen() {
         SocialCard("Join WhatsApp Channel", "Dapatkan update, berita, dan pengumuman terbaru.", Icons.Default.Chat) {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-        SocialCard("Follow Tiktok", "Ikuti tiktok resmi kami untuk update terbaru, konten DX dan pengumuman terbaru.", Icons.Default.MusicNote) {
+        SocialCard("Follow Tiktok", "Ikuti tiktok resmi kami untuk update terbaru, konten dan pengumuman terbaru.", Icons.Default.MusicNote) {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tiktok.com/")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         Spacer(Modifier.height(20.dp))
     }
 }
 @Composable fun SectionTitle(t: String) {
-    Text(t, color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+    Text(t, color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
 }
 @Composable fun SocialCard(title: String, sub: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-        .clip(RoundedCornerShape(16.dp)).background(LippCard).clickable(onClick = onClick).padding(14.dp),
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(LippCard).clickable(onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF0E0E12)),
-            contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF0E0E12)), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = LippRed, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(12.dp))

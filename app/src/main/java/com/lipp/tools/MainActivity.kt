@@ -18,15 +18,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lipp.tools.ui.*
 import com.lipp.tools.util.Permissions
-
 enum class Tab(val label: String, val icon: ImageVector) {
     TWEAKS("Tweaks", Icons.Default.RocketLaunch),
     VISUAL("Visual", Icons.Default.Bolt),
-    MIDDLE("", Icons.Default.Share),
+    LIBRARY("Library", Icons.Default.SportsEsports),
     MONITOR("Monitor", Icons.Default.RemoveRedEye),
     SETTINGS("Settings", Icons.Default.Settings)
 }
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,7 +36,7 @@ class MainActivity : ComponentActivity() {
                         when (tab) {
                             Tab.TWEAKS -> TweaksScreen()
                             Tab.VISUAL -> VisualScreen()
-                            Tab.MIDDLE -> MiddleScreen()
+                            Tab.LIBRARY -> GameLibraryScreen()
                             Tab.MONITOR -> MonitorScreen()
                             Tab.SETTINGS -> SettingsScreen()
                         }
@@ -50,26 +48,15 @@ class MainActivity : ComponentActivity() {
         Permissions.requestNotification(this)
     }
 }
-
 @Composable
 fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().background(Color(0xFF121216)).padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(Modifier.fillMaxWidth().background(Color(0xFF121216)).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Tab.values().forEach { t ->
             val active = t == current
-            Column(
-                Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(t.icon, null, tint = if (active) LippRed else LippDim,
-                    modifier = Modifier.size(22.dp))
-                if (t.label.isNotEmpty()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(t.label, color = if (active) LippRed else LippDim,
-                        fontSize = 10.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
-                }
+            Column(Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(t.icon, null, tint = if (active) LippRed else LippDim, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.height(2.dp))
+                Text(t.label, color = if (active) LippRed else LippDim, fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
             }
         }
     }

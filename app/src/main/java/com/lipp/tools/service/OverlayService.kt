@@ -9,6 +9,8 @@ import com.lipp.tools.util.Prefs
 class OverlayService : Service() {
     private var crosshair: CrosshairOverlay? = null
     private var rogMonitor: RogMonitorOverlay? = null
+    private var fakeFps: FakeFpsOverlay? = null
+    private var lippPanel: LippPanelOverlay? = null
     private lateinit var prefs: Prefs
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onCreate() {
@@ -22,19 +24,22 @@ class OverlayService : Service() {
         return START_STICKY
     }
     private fun refreshOverlays() {
-        crosshair?.hide(); rogMonitor?.hide()
+        crosshair?.hide(); rogMonitor?.hide(); fakeFps?.hide(); lippPanel?.hide()
         if (prefs.crosshairOn) crosshair = CrosshairOverlay(this).also { it.show(prefs.crosshairColor, prefs.crosshairSize, prefs.crosshairType) }
         if (prefs.rogMonitor) rogMonitor = RogMonitorOverlay(this, prefs).also { it.show() }
+        if (prefs.fakeFps) fakeFps = FakeFpsOverlay(this, prefs).also { it.show() }
+        if (prefs.lippPanel) lippPanel = LippPanelOverlay(this, prefs).also { it.show() }
     }
     private fun buildNotif(): Notification {
         val ch = "lipp_overlay"
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             nm.createNotificationChannel(NotificationChannel(ch, "Lipp Overlay", NotificationManager.IMPORTANCE_LOW))
-        return NotificationCompat.Builder(this, ch).setSmallIcon(R.drawable.ic_lipp)
-            .setContentTitle("Lipp Tools").setContentText("Overlay aktif").setOngoing(true).build()
+        return NotificationCompat.Builder(this, ch)
+            .setSmallIcon(R.drawable.ic_lipp).setContentTitle("Lipp Tools")
+            .setContentText("Overlay aktif").setOngoing(true).build()
     }
-    override fun onDestroy() { super.onDestroy(); crosshair?.hide(); rogMonitor?.hide() }
+    override fun onDestroy() { super.onDestroy(); crosshair?.hide(); rogMonitor?.hide(); fakeFps?.hide(); lippPanel?.hide() }
     companion object {
         fun toggle(ctx: Context, on: Boolean) {
             val i = Intent(ctx, OverlayService::class.java)
