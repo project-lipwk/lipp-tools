@@ -34,7 +34,7 @@ class CrosshairOverlay(private val ctx: Context) {
             gravity = Gravity.CENTER
         }
 
-        val px = when (size) { 0 -> 24f; 1 -> 40f; 2 -> 64f }
+        val px = when (size) { 0 -> 24f; 1 -> 40f; 2 -> 64f; else -> 40f }
         val cv = CrosshairView(ctx, color, px, style)
         view = cv
         wm.addView(cv, lp)
