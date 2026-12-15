@@ -36,16 +36,12 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("t_sf", false)
         set(v) { sp.edit().putBoolean("t_sf", v).apply() }
 
-    var lippPanel: Boolean
         get() = sp.getBoolean("lip_panel", false)
         set(v) { sp.edit().putBoolean("lip_panel", v).apply() }
-    var lippMode: Int
         get() = sp.getInt("lip_mode", 1)
         set(v) { sp.edit().putInt("lip_mode", v).apply() }
-    var lippPosX: Int
         get() = sp.getInt("lip_px", 0)
         set(v) { sp.edit().putInt("lip_px", v).apply() }
-    var lippPosY: Int
         get() = sp.getInt("lip_py", 80)
         set(v) { sp.edit().putInt("lip_py", v).apply() }
 

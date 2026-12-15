@@ -43,7 +43,6 @@ fun TweaksScreen() {
     var touchS by remember { mutableStateOf(prefs.touchSingle) }
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
-    var panel by remember { mutableStateOf(prefs.lippPanel) }
 
     fun applyShizuku(action: () -> Unit) {
         if (!ShizukuManager.isGranted()) {
@@ -58,19 +57,6 @@ fun TweaksScreen() {
         TopHeader()
 
         TweakCard(
-            "Lipp Floating Panel",
-            "Panel overlay dengan CPU GHz, RAM GB, tombol cepat (Network, Hz, Floating, Auto Boost, Master Touch, Crosshair), mode Eco/Balance/Beast, slider brightness & volume.",
-            Icons.Default.Dashboard,
-            panel
-        ) {
-            panel = it; prefs.lippPanel = it
-            OverlayService.toggle(ctx, true); OverlayService.refresh(ctx)
-        }
-
-        ExpandCard(
-            title = "Mouse Tweaks",
-            desc = "Terapkan konfigurasi sensitivitas dan responsivitas secara instan untuk mengoptimalkan kontrol player.",
-            icon = Icons.Default.Mouse,
             checked = mouse,
             onChecked = {
                 mouse = it; prefs.mouseTweaks = it
