@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.lipp.tools.service.OverlayService
 import com.lipp.tools.shizuku.AdbTweaks
 import com.lipp.tools.shizuku.ShizukuManager
+import com.lipp.tools.util.OverlayPerm
 import com.lipp.tools.util.Prefs
 
 val crosshairColors = listOf(
@@ -43,7 +44,7 @@ fun VisualScreen() {
     var chSize by remember { mutableStateOf(prefs.crosshairSize.toFloat()) }
     var chAlpha by remember { mutableStateOf(prefs.crosshairAlpha.toFloat()) }
     var hz by remember { mutableStateOf(prefs.targetHz) }
-    var hzEnabled by remember { mutableStateOf(true) }
+    var hzEnabled by remember { mutableStateOf(false) }
     var rogMon by remember { mutableStateOf(prefs.rogMonitor) }
     var monCpu by remember { mutableStateOf(prefs.monCpu) }
     var monRam by remember { mutableStateOf(prefs.monRam) }
@@ -53,13 +54,22 @@ fun VisualScreen() {
     var monTime by remember { mutableStateOf(prefs.monTime) }
     var monGpu by remember { mutableStateOf(prefs.monGpu) }
 
-    fun gate(action: () -> Unit) {
+    fun requireShizuku(): Boolean {
         if (!ShizukuManager.isGranted()) {
             ShizukuManager.requestPermission()
-            Toast.makeText(ctx, "Minta izin Shizuku...", Toast.LENGTH_SHORT).show()
-            return
+            Toast.makeText(ctx, "Shizuku belum aktif — aktifkan dulu", Toast.LENGTH_SHORT).show()
+            return false
         }
-        action()
+        return true
+    }
+
+    fun requireOverlay(): Boolean {
+        if (!OverlayPerm.canDraw(ctx)) {
+            Toast.makeText(ctx, "Izin latar belakang (Overlay) belum aktif — aktifkan dulu", Toast.LENGTH_LONG).show()
+            OverlayPerm.request(ctx)
+            return false
+        }
+        return true
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -79,13 +89,14 @@ fun VisualScreen() {
                     Text("Crosshair Studio", color = LippRed, fontSize = 11.sp)
                 }
                 Switch(checked = chOn, onCheckedChange = { enabled ->
-                    chOn = enabled; prefs.crosshairOn = enabled
-                    if (enabled) {
-                        OverlayService.toggle(ctx, true)
-                    } else {
-                        OverlayService.refresh(ctx)
-                        if (!prefs.rogMonitor) OverlayService.toggle(ctx, false)
+                    if (enabled && !requireOverlay()) {
+                        chOn = false; prefs.crosshairOn = false
+                        return@Switch
                     }
+                    chOn = enabled; prefs.crosshairOn = enabled
+                    if (enabled) OverlayService.toggle(ctx, true)
+                    OverlayService.refresh(ctx)
+                    if (!enabled && !prefs.rogMonitor) OverlayService.toggle(ctx, false)
                 }, colors = SwitchDefaults.colors(checkedTrackColor = LippRed, checkedThumbColor = Color.White))
             }
             if (chOn) {
@@ -104,7 +115,8 @@ fun VisualScreen() {
                         }
                     }
                     Spacer(Modifier.width(12.dp))
-                    Box(Modifier.weight(1f).height(150.dp).clip(RoundedCornerShape(50))
+                    // preview lebih pendek & proporsional
+                    Box(Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(50))
                         .background(Color(0xFF0E0E12)).border(1.dp, Color.White.copy(0.08f), RoundedCornerShape(50)),
                         contentAlignment = Alignment.Center) {
                         CrosshairPreview(color = Color(chColor), size = chSize, alpha = chAlpha, type = chType)
@@ -141,11 +153,9 @@ fun VisualScreen() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Refresh Rate Target", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Switch(checked = hzEnabled, onCheckedChange = { enabled ->
+                    if (enabled && !requireShizuku()) { hzEnabled = false; return@Switch }
                     hzEnabled = enabled
-                    gate {
-                        if (enabled) AdbTweaks.setRefreshRate(hz)
-                        else AdbTweaks.revertRefreshRate()
-                    }
+                    if (enabled) AdbTweaks.setRefreshRate(hz) else AdbTweaks.revertRefreshRate()
                 }, colors = SwitchDefaults.colors(checkedTrackColor = LippRed, checkedThumbColor = Color.White))
             }
             if (hzEnabled) {
@@ -156,9 +166,10 @@ fun VisualScreen() {
                         Box(Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
                             .background(if (sel) LippRed else Color(0xFF0E0E12))
                             .clickable {
+                                if (!requireShizuku()) return@clickable
                                 hz = v; prefs.targetHz = v
                                 OverlayService.refresh(ctx)
-                                gate { AdbTweaks.setRefreshRate(v) }
+                                AdbTweaks.setRefreshRate(v)
                             }
                             .padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                             Text("$v", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -182,6 +193,10 @@ fun VisualScreen() {
                     Text("Widget floating bisa digeser — CPU, RAM, temp, battery, Hz, waktu.", color = LippDim, fontSize = 11.sp)
                 }
                 Switch(checked = rogMon, onCheckedChange = { enabled ->
+                    if (enabled && !requireOverlay()) {
+                        rogMon = false; prefs.rogMonitor = false
+                        return@Switch
+                    }
                     rogMon = enabled; prefs.rogMonitor = enabled
                     if (enabled) OverlayService.toggle(ctx, true)
                     OverlayService.refresh(ctx)
@@ -205,40 +220,44 @@ fun VisualScreen() {
 
 @Composable
 fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
-    val radius = 10f + (size / 100f) * 16f
-    Canvas(Modifier.size(120.dp)) {
+    val radius = 8f + (size / 100f) * 14f
+    Canvas(Modifier.size(100.dp)) {
         val cx = this.size.width / 2f
         val cy = this.size.height / 2f
         val a = (alpha / 100f).coerceIn(0f, 1f)
-        val stroke = 2f
+        val stroke = 1.8f
+        val arm = radius * 0.45f
+        val gap = radius * 0.22f
         when (type) {
             0 -> {
-                drawCircle(color.copy(alpha = a), radius, Offset(cx, cy), style = Stroke(stroke))
-                drawLine(color.copy(alpha = a), Offset(cx, cy - radius * 0.9f), Offset(cx, cy - radius * 0.3f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx, cy + radius * 0.3f), Offset(cx, cy + radius * 0.9f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - radius * 0.9f, cy), Offset(cx - radius * 0.3f, cy), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + radius * 0.3f, cy), Offset(cx + radius * 0.9f, cy), stroke)
+                drawCircle(color.copy(alpha = a), radius * 0.55f, Offset(cx, cy), style = Stroke(stroke))
+                drawLine(color.copy(alpha = a), Offset(cx, cy - gap - arm), Offset(cx, cy - gap), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx, cy + gap), Offset(cx, cy + gap + arm), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx - gap - arm, cy), Offset(cx - gap, cy), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx + gap, cy), Offset(cx + gap + arm, cy), stroke)
             }
             1 -> {
-                val b = radius
-                drawLine(color.copy(alpha = a), Offset(cx - b, cy - b), Offset(cx - b * 0.4f, cy - b), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - b, cy - b), Offset(cx - b, cy - b * 0.4f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + b, cy - b), Offset(cx + b * 0.4f, cy - b), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + b, cy - b), Offset(cx + b, cy - b * 0.4f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - b, cy + b), Offset(cx - b * 0.4f, cy + b), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - b, cy + b), Offset(cx - b, cy + b * 0.4f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + b, cy + b), Offset(cx + b * 0.4f, cy + b), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + b, cy + b), Offset(cx + b, cy + b * 0.4f), stroke)
-                drawCircle(color.copy(alpha = a), 2f, Offset(cx, cy))
+                val b = radius * 0.55f
+                drawLine(color.copy(alpha = a), Offset(cx - b, cy - b), Offset(cx - b * 0.45f, cy - b), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx - b, cy - b), Offset(cx - b, cy - b * 0.45f), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx + b, cy - b), Offset(cx + b * 0.45f, cy - b), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx + b, cy - b), Offset(cx + b, cy - b * 0.45f), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx - b, cy + b), Offset(cx - b * 0.45f, cy + b), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx - b, cy + b), Offset(cx - b, cy + b * 0.45f), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx + b, cy + b), Offset(cx + b * 0.45f, cy + b), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx + b, cy + b), Offset(cx + b, cy + b * 0.45f), stroke)
+                drawCircle(color.copy(alpha = a), 1.8f, Offset(cx, cy))
             }
-            2 -> drawCircle(color.copy(alpha = a), 2.5f, Offset(cx, cy))
+            2 -> drawCircle(color.copy(alpha = a), 2f, Offset(cx, cy))
             3 -> {
-                drawCircle(color.copy(alpha = a), radius * 0.6f, Offset(cx, cy), style = Stroke(stroke))
-                drawCircle(color.copy(alpha = a), 2f, Offset(cx, cy))
+                drawCircle(color.copy(alpha = a), radius * 0.5f, Offset(cx, cy), style = Stroke(stroke))
+                drawCircle(color.copy(alpha = a), 1.8f, Offset(cx, cy))
             }
             4 -> {
-                drawLine(color.copy(alpha = a), Offset(cx, cy - radius), Offset(cx, cy + radius), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - radius, cy), Offset(cx + radius, cy), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx, cy - gap - arm), Offset(cx, cy - gap), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx, cy + gap), Offset(cx, cy + gap + arm), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx - gap - arm, cy), Offset(cx - gap, cy), stroke)
+                drawLine(color.copy(alpha = a), Offset(cx + gap, cy), Offset(cx + gap + arm, cy), stroke)
             }
         }
     }
