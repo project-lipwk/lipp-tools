@@ -20,16 +20,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lipp.tools.R
 
-@Composable
-fun GlassModifier(shape: RoundedCornerShape = RoundedCornerShape(16.dp)): Modifier =
-    Modifier.clip(shape)
-        .background(
-            Brush.verticalGradient(
-                listOf(Color(0x22FFFFFF), Color(0x0AFFFFFF), Color(0x05FFFFFF))
-            )
-        )
-        .border(1.dp, LippGlassBorder, shape)
-        .background(Color(0xCC14161C))
+fun Modifier.glassCard(shape: RoundedCornerShape = RoundedCornerShape(16.dp)): Modifier =
+    this.clip(shape)
+        .background(Brush.verticalGradient(listOf(Color(0x28FFFFFF), Color(0x0CFFFFFF), Color(0x04FFFFFF))))
+        .border(1.dp, Color(0x44FFFFFF), shape)
+        .background(Color(0xB316181F))
+
+fun Modifier.glassSoft(shape: RoundedCornerShape = RoundedCornerShape(12.dp)): Modifier =
+    this.clip(shape)
+        .background(Brush.verticalGradient(listOf(Color(0x18FFFFFF), Color(0x04FFFFFF))))
+        .border(1.dp, Color(0x22FFFFFF), shape)
+        .background(Color(0xB314161C))
 
 @Composable
 fun TopHeader() {
@@ -51,7 +52,7 @@ fun TopHeader() {
         Box(
             Modifier.clip(RoundedCornerShape(50))
                 .background(Brush.verticalGradient(listOf(Color(0x44FFFFFF), Color(0x11FFFFFF))))
-                .border(1.dp, LippGlassBorder, RoundedCornerShape(50))
+                .border(1.dp, Color(0x44FFFFFF), RoundedCornerShape(50))
                 .padding(horizontal = 10.dp, vertical = 4.dp)
         ) { Text("ID", color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
     }
@@ -64,15 +65,12 @@ fun TweakCard(
 ) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Brush.verticalGradient(listOf(Color(0x22FFFFFF), Color(0x05FFFFFF))))
-            .border(1.dp, LippGlassBorder, RoundedCornerShape(16.dp))
-            .background(Color(0xCC16181F))
+            .glassCard()
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.16f)),
+                Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.18f)),
                 contentAlignment = Alignment.Center
             ) { Icon(icon, null, tint = LippBlue, modifier = Modifier.size(22.dp)) }
             Spacer(Modifier.width(12.dp))
@@ -96,10 +94,7 @@ fun TweakCard(
 fun InfoRow(label: String, value: String, icon: ImageVector) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Brush.verticalGradient(listOf(Color(0x18FFFFFF), Color(0x04FFFFFF))))
-            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(12.dp))
-            .background(Color(0xCC14161C))
+            .glassSoft()
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

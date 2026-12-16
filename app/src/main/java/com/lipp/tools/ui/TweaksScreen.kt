@@ -60,10 +60,7 @@ fun TweaksScreen() {
             "Terapkan konfigurasi sensitivitas dan responsivitas secara instan untuk mengoptimalkan kontrol player.",
             Icons.Default.Mouse, mouse,
             { enabled ->
-                if (enabled && !requireShizuku()) {
-                    mouse = false; prefs.mouseTweaks = false
-                    return@ExpandCard
-                }
+                if (enabled && !requireShizuku()) { mouse = false; prefs.mouseTweaks = false; return@ExpandCard }
                 mouse = enabled; prefs.mouseTweaks = enabled
                 if (enabled) AdbTweaks.setMouseLevel(mouseLvl) else AdbTweaks.revertMouse()
             }
@@ -82,15 +79,12 @@ fun TweaksScreen() {
             "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
             Icons.Default.DirectionsRun, sens,
             { enabled ->
-                if (enabled && !requireShizuku()) {
-                    sens = false; prefs.sensitivityDef = false
-                    return@ExpandCard
-                }
+                if (enabled && !requireShizuku()) { sens = false; prefs.sensitivityDef = false; return@ExpandCard }
                 sens = enabled; prefs.sensitivityDef = enabled
                 if (enabled) AdbTweaks.setSensitivityLevel(sensLvl) else AdbTweaks.revertSensitivity()
             }
         ) {
-            Text("Sensitivity Level:", color = LippRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("Sensitivity Level:", color = LippBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text("Jika game mengalami layar hitam, atau keluar sendiri(FC). Coba gunakan level 2/3.", color = LippDim, fontSize = 10.sp)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -98,15 +92,15 @@ fun TweaksScreen() {
                     val sel = sensLvl == lvl
                     Box(
                         Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(10.dp))
-                            .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
-                            .border(1.5.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(10.dp))
+                            .background(if (sel) Color(0x332196F3) else Color(0x22000000))
+                            .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(10.dp))
                             .clickable {
                                 if (sens && !requireShizuku()) return@clickable
                                 sensLvl = lvl; prefs.sensitivityLevel = lvl
                                 if (sens) AdbTweaks.setSensitivityLevel(lvl)
                             },
                         contentAlignment = Alignment.Center
-                    ) { Text("$lvl", color = if (sel) LippRed else LippText, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                    ) { Text("$lvl", color = if (sel) LippBlue else LippText, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
                 }
             }
         }
@@ -116,10 +110,7 @@ fun TweaksScreen() {
             "Mengoptimalkan rendering grafis via ANGLE dengan preset Grafik Mirip PC dan Grafik Mirip ROG.",
             Icons.Default.FormatPaint, gfx,
             { enabled ->
-                if (enabled && !requireShizuku()) {
-                    gfx = false; prefs.renderingGfx = false
-                    return@ExpandCard
-                }
+                if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
                 gfx = enabled; prefs.renderingGfx = enabled
                 if (enabled) AdbTweaks.applyRendering(gfxPreset) else AdbTweaks.revertRendering()
             }
@@ -143,10 +134,7 @@ fun TweaksScreen() {
             "Fitur optimasi non-root untuk menghilangkan delay sentuhan dan memaksimalkan respon layar.",
             Icons.Default.TouchApp, touch,
             { enabled ->
-                if (enabled && !requireShizuku()) {
-                    touch = false; prefs.touchManager = false
-                    return@ExpandCard
-                }
+                if (enabled && !requireShizuku()) { touch = false; prefs.touchManager = false; return@ExpandCard }
                 touch = enabled; prefs.touchManager = enabled
                 if (enabled) AdbTweaks.setTouchLevel(touchS, touchM) else AdbTweaks.revertTouch()
             }
@@ -173,30 +161,27 @@ fun TweaksScreen() {
             "Optimalkan SurfaceFlinger bagian menerima buffer, menyusun buffer, dan mengirimkan buffer ke layar.",
             Icons.Default.Layers, sf
         ) { enabled ->
-            if (enabled && !requireShizuku()) {
-                sf = false; prefs.surfaceFlinger = false
-                return@TweakCard
-            }
+            if (enabled && !requireShizuku()) { sf = false; prefs.surfaceFlinger = false; return@TweakCard }
             sf = enabled; prefs.surfaceFlinger = enabled
             AdbTweaks.applySurfaceFlinger(enabled)
         }
 
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-                .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp),
+                .glassCard().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.18f)),
                 contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Cached, null, tint = LippRed, modifier = Modifier.size(22.dp))
+                Icon(Icons.Default.Cached, null, tint = LippBlue, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Clean cache", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("Clean cache", color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text("Menghapus berkas dan folder sampah pada direktori data.", color = LippDim, fontSize = 11.sp)
             }
             Box(
-                Modifier.clip(RoundedCornerShape(50)).background(LippRed)
+                Modifier.clip(RoundedCornerShape(50)).background(LippBlue)
                     .clickable {
                         if (!requireShizuku()) return@clickable
                         val res = AdbTweaks.cleanCache()
@@ -216,21 +201,21 @@ fun ExpandCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-        .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
+        .glassCard().padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.18f)),
                 contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = LippRed, modifier = Modifier.size(22.dp))
+                Icon(icon, null, tint = LippBlue, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(title, color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(desc, color = LippDim, fontSize = 11.sp, lineHeight = 15.sp)
             }
             Spacer(Modifier.width(10.dp))
             Switch(checked = checked, onCheckedChange = onChecked,
-                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = LippRed,
-                    uncheckedTrackColor = Color(0xFF2A2A31), uncheckedThumbColor = LippRed))
+                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = LippBlue,
+                    uncheckedTrackColor = Color(0xFF2A2A31), uncheckedThumbColor = LippBlue))
         }
         if (checked) { Spacer(Modifier.height(14.dp)); content() }
     }
@@ -240,13 +225,13 @@ fun ExpandCard(
 fun LevelSlider(level: Int, onChange: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E0E12))) {
-            Box(Modifier.fillMaxWidth((level + 1) / 5f).height(16.dp).clip(RoundedCornerShape(8.dp)).background(LippRed))
+            Box(Modifier.fillMaxWidth((level + 1) / 5f).height(16.dp).clip(RoundedCornerShape(8.dp)).background(LippBlue))
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             levelLabels.forEachIndexed { i, label ->
                 val sel = level == i
-                Text(label, color = if (sel) LippRed else LippText.copy(0.7f), fontSize = 10.sp,
+                Text(label, color = if (sel) LippBlue else LippText.copy(0.7f), fontSize = 10.sp,
                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
                     modifier = Modifier.clickable { onChange(i) })
             }
@@ -257,14 +242,13 @@ fun LevelSlider(level: Int, onChange: (Int) -> Unit) {
 @Composable
 fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: () -> Unit) {
     val sel = current == index
-    Column(mod.clip(RoundedCornerShape(14.dp))
-        .background(if (sel) Color(0xFF2A1014) else Color(0xFF0E0E12))
-        .border(2.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(14.dp))
+    Column(mod.glassSoft(RoundedCornerShape(14.dp))
+        .border(2.dp, if (sel) LippBlue else Color.Transparent, RoundedCornerShape(14.dp))
         .clickable(onClick = onClick).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232329)),
             contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.VideogameAsset, null, tint = LippRed.copy(0.6f), modifier = Modifier.size(40.dp))
+            Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
         }
         Spacer(Modifier.height(8.dp))
         Text(label, color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
