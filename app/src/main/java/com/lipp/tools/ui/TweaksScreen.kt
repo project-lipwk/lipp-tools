@@ -1,6 +1,7 @@
 package com.lipp.tools.ui
 
 import android.widget.Toast
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +16,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -246,11 +250,51 @@ fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: 
         .border(2.dp, if (sel) LippBlue else Color.Transparent, RoundedCornerShape(14.dp))
         .clickable(onClick = onClick).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232329)),
-            contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
+
+        Box(
+            Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232329)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (index == 1) {
+                RogGridGraph(active = sel)
+            } else {
+                Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(label, color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun RogGridGraph(active: Boolean) {
+    val barColor = if (active) LippBlue else Color(0xFF3A3F4B)
+    val highlight = if (active) LippBlueAccent else Color(0xFF4A4F5B)
+    val heights = listOf(0.28f, 0.42f, 0.35f, 0.55f, 0.48f, 0.68f, 0.60f, 0.78f, 0.72f, 0.88f)
+    Canvas(Modifier.fillMaxSize().padding(10.dp)) {
+        val w = size.width
+        val h = size.height
+        val gapX = w * 0.03f
+        val barW = (w - gapX * (heights.size - 1)) / heights.size
+        // grid lines
+        for (g in 1..3) {
+            val y = h * g / 4f
+            drawLine(
+                color = Color(0x22FFFFFF),
+                start = Offset(0f, y), end = Offset(w, y),
+                strokeWidth = 1f
+            )
+        }
+        heights.forEachIndexed { i, f ->
+            val bh = h * f
+            val x = i * (barW + gapX)
+            val c = if (i >= heights.size - 3) highlight else barColor
+            drawRoundRect(
+                color = c,
+                topLeft = Offset(x, h - bh),
+                size = Size(barW, bh),
+                cornerRadius = CornerRadius(2f, 2f)
+            )
+        }
     }
 }
