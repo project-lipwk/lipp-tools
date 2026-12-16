@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -24,8 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lipp.tools.service.OverlayService
-import com.lipp.tools.shizuku.AdbTweaks
-import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.OverlayPerm
 import com.lipp.tools.util.Prefs
 
@@ -43,8 +42,6 @@ fun VisualScreen() {
     var chColor by remember { mutableStateOf(prefs.crosshairColor) }
     var chSize by remember { mutableStateOf(prefs.crosshairSize.toFloat()) }
     var chAlpha by remember { mutableStateOf(prefs.crosshairAlpha.toFloat()) }
-    var hz by remember { mutableStateOf(prefs.targetHz) }
-    var hzEnabled by remember { mutableStateOf(false) }
     var rogMon by remember { mutableStateOf(prefs.rogMonitor) }
     var monCpu by remember { mutableStateOf(prefs.monCpu) }
     var monRam by remember { mutableStateOf(prefs.monRam) }
@@ -53,15 +50,6 @@ fun VisualScreen() {
     var monFps by remember { mutableStateOf(prefs.monFps) }
     var monTime by remember { mutableStateOf(prefs.monTime) }
     var monGpu by remember { mutableStateOf(prefs.monGpu) }
-
-    fun requireShizuku(): Boolean {
-        if (!ShizukuManager.isGranted()) {
-            ShizukuManager.requestPermission()
-            Toast.makeText(ctx, "Shizuku belum aktif — aktifkan dulu", Toast.LENGTH_SHORT).show()
-            return false
-        }
-        return true
-    }
 
     fun requireOverlay(): Boolean {
         if (!OverlayPerm.canDraw(ctx)) {
@@ -75,17 +63,22 @@ fun VisualScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
 
+        // Crosshair Studio
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
+            .clip(RoundedCornerShape(16.dp))
+            .background(Brush.verticalGradient(listOf(Color(0x22FFFFFF), Color(0x05FFFFFF))))
+            .border(1.dp, LippGlassBorder, RoundedCornerShape(16.dp))
+            .background(Color(0xCC16181F))
+            .padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.16f)),
                     contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.GpsFixed, null, tint = LippRed, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Default.GpsFixed, null, tint = LippBlue, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Crosshair", color = LippText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Crosshair Studio", color = LippRed, fontSize = 11.sp)
+                    Text("Crosshair Studio", color = LippBlue, fontSize = 11.sp)
                 }
                 Switch(checked = chOn, onCheckedChange = { enabled ->
                     if (enabled && !requireOverlay()) { chOn = false; prefs.crosshairOn = false; return@Switch }
@@ -93,7 +86,7 @@ fun VisualScreen() {
                     if (enabled) OverlayService.toggle(ctx, true)
                     OverlayService.refresh(ctx)
                     if (!enabled && !prefs.rogMonitor) OverlayService.toggle(ctx, false)
-                }, colors = SwitchDefaults.colors(checkedTrackColor = LippRed, checkedThumbColor = Color.White))
+                }, colors = SwitchDefaults.colors(checkedTrackColor = LippBlue, checkedThumbColor = Color.White))
             }
             if (chOn) {
                 Spacer(Modifier.height(14.dp))
@@ -102,8 +95,8 @@ fun VisualScreen() {
                         (0..4).forEach { i ->
                             val sel = chType == i
                             Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp))
-                                .background(if (sel) LippRed.copy(0.22f) else Color(0xFF0E0E12))
-                                .border(1.dp, if (sel) LippRed else Color.Transparent, RoundedCornerShape(10.dp))
+                                .background(if (sel) LippBlue.copy(0.22f) else Color(0xFF0E0E12))
+                                .border(1.dp, if (sel) LippBlue else Color.Transparent, RoundedCornerShape(10.dp))
                                 .clickable { chType = i; prefs.crosshairType = i; OverlayService.refresh(ctx) },
                                 contentAlignment = Alignment.Center) {
                                 Text(crosshairGlyph(i), color = LippText, fontSize = 16.sp)
@@ -122,13 +115,13 @@ fun VisualScreen() {
                         Text("${"%.1f".format(chSize / 30f)}x", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Slider(value = chSize, onValueChange = { chSize = it; prefs.crosshairSize = it.toInt(); OverlayService.refresh(ctx) },
                             valueRange = 10f..100f, modifier = Modifier.width(90.dp),
-                            colors = SliderDefaults.colors(thumbColor = LippRed, activeTrackColor = LippRed, inactiveTrackColor = Color(0xFF2A2A31)))
+                            colors = SliderDefaults.colors(thumbColor = LippBlue, activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
                         Spacer(Modifier.height(12.dp))
                         Text("Alpha", color = LippDim, fontSize = 10.sp)
                         Text("${chAlpha.toInt()}%", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Slider(value = chAlpha, onValueChange = { chAlpha = it; prefs.crosshairAlpha = it.toInt(); OverlayService.refresh(ctx) },
                             valueRange = 0f..100f, modifier = Modifier.width(90.dp),
-                            colors = SliderDefaults.colors(thumbColor = LippRed, activeTrackColor = LippRed, inactiveTrackColor = Color(0xFF2A2A31)))
+                            colors = SliderDefaults.colors(thumbColor = LippBlue, activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -142,47 +135,21 @@ fun VisualScreen() {
             }
         }
 
+        // ROG Monitoring — deskripsi baru + checkbox
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
+            .clip(RoundedCornerShape(16.dp))
+            .background(Brush.verticalGradient(listOf(Color(0x22FFFFFF), Color(0x05FFFFFF))))
+            .border(1.dp, LippGlassBorder, RoundedCornerShape(16.dp))
+            .background(Color(0xCC16181F))
+            .padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Refresh Rate Target", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Switch(checked = hzEnabled, onCheckedChange = { enabled ->
-                    if (enabled && !requireShizuku()) { hzEnabled = false; return@Switch }
-                    hzEnabled = enabled
-                    if (enabled) AdbTweaks.setRefreshRate(hz) else AdbTweaks.revertRefreshRate()
-                }, colors = SwitchDefaults.colors(checkedTrackColor = LippRed, checkedThumbColor = Color.White))
-            }
-            if (hzEnabled) {
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    listOf(60, 90, 120, 144).forEach { v ->
-                        val sel = hz == v
-                        Box(Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
-                            .background(if (sel) LippRed else Color(0xFF0E0E12))
-                            .clickable {
-                                if (!requireShizuku()) return@clickable
-                                hz = v; prefs.targetHz = v
-                                OverlayService.refresh(ctx)
-                                AdbTweaks.setRefreshRate(v)
-                            }
-                            .padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                            Text("$v", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        }
-                    }
-                }
-            }
-        }
-
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippRed.copy(0.12f)),
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.16f)),
                     contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.RemoveRedEye, null, tint = LippRed, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Default.RemoveRedEye, null, tint = LippBlue, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("ROG Monitoring", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("ROG Monitoring", color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text("Menampilkan realtime monitoring handphone", color = LippDim, fontSize = 11.sp)
                 }
                 Switch(checked = rogMon, onCheckedChange = { enabled ->
@@ -191,7 +158,7 @@ fun VisualScreen() {
                     if (enabled) OverlayService.toggle(ctx, true)
                     OverlayService.refresh(ctx)
                     if (!enabled && !prefs.crosshairOn) OverlayService.toggle(ctx, false)
-                }, colors = SwitchDefaults.colors(checkedTrackColor = LippRed, checkedThumbColor = Color.White))
+                }, colors = SwitchDefaults.colors(checkedTrackColor = LippBlue, checkedThumbColor = Color.White))
             }
             if (rogMon) {
                 Spacer(Modifier.height(10.dp))
@@ -219,6 +186,7 @@ fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
         val ring = radius * 0.58f
         val gap = radius * 0.18f
         val arm = radius * 0.60f
+        val dot = maxOf(radius * 0.10f, 1.8f)
         when (type) {
             0 -> {
                 drawCircle(color.copy(alpha = a), ring, Offset(cx, cy), style = Stroke(stroke))
@@ -226,6 +194,7 @@ fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
                 drawLine(color.copy(alpha = a), Offset(cx, cy + gap), Offset(cx, cy + gap + arm), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx - gap - arm, cy), Offset(cx - gap, cy), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx + gap, cy), Offset(cx + gap + arm, cy), stroke)
+                drawCircle(color.copy(alpha = a), dot, Offset(cx, cy))
             }
             1 -> {
                 val b = radius * 0.55f
@@ -237,18 +206,19 @@ fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
                 drawLine(color.copy(alpha = a), Offset(cx - b, cy + b), Offset(cx - b, cy + b * 0.45f), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx + b, cy + b), Offset(cx + b * 0.45f, cy + b), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx + b, cy + b), Offset(cx + b, cy + b * 0.45f), stroke)
-                drawCircle(color.copy(alpha = a), 1.8f, Offset(cx, cy))
+                drawCircle(color.copy(alpha = a), dot, Offset(cx, cy))
             }
-            2 -> drawCircle(color.copy(alpha = a), 2f, Offset(cx, cy))
+            2 -> drawCircle(color.copy(alpha = a), maxOf(dot, 2.2f), Offset(cx, cy))
             3 -> {
                 drawCircle(color.copy(alpha = a), ring, Offset(cx, cy), style = Stroke(stroke))
-                drawCircle(color.copy(alpha = a), 1.8f, Offset(cx, cy))
+                drawCircle(color.copy(alpha = a), dot, Offset(cx, cy))
             }
             4 -> {
                 drawLine(color.copy(alpha = a), Offset(cx, cy - gap - arm), Offset(cx, cy - gap), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx, cy + gap), Offset(cx, cy + gap + arm), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx - gap - arm, cy), Offset(cx - gap, cy), stroke)
                 drawLine(color.copy(alpha = a), Offset(cx + gap, cy), Offset(cx + gap + arm, cy), stroke)
+                drawCircle(color.copy(alpha = a), dot, Offset(cx, cy))
             }
         }
     }
@@ -262,8 +232,8 @@ fun MonitorCheckRow(label: String, initial: Boolean, onChange: (Boolean) -> Unit
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
         Box(Modifier.size(22.dp).clip(RoundedCornerShape(4.dp))
-            .background(if (checked) LippRed else Color.Transparent)
-            .border(2.dp, LippRed, RoundedCornerShape(4.dp))
+            .background(if (checked) LippBlue else Color.Transparent)
+            .border(2.dp, LippBlue, RoundedCornerShape(4.dp))
             .clickable { checked = !checked; onChange(checked) }, contentAlignment = Alignment.Center) {
             if (checked) Text("✓", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black)
         }

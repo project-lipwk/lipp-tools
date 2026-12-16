@@ -56,6 +56,16 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("ch_alpha", 100)
         set(v) { sp.edit().putInt("ch_alpha", v).apply() }
 
+    var resW: Int
+        get() = sp.getInt("res_w", 720)
+        set(v) { sp.edit().putInt("res_w", v).apply() }
+    var resH: Int
+        get() = sp.getInt("res_h", 1604)
+        set(v) { sp.edit().putInt("res_h", v).apply() }
+    var resDpi: Int
+        get() = sp.getInt("res_dpi", 230)
+        set(v) { sp.edit().putInt("res_dpi", v).apply() }
+
     var rogMonitor: Boolean
         get() = sp.getBoolean("v_rog", false)
         set(v) { sp.edit().putBoolean("v_rog", v).apply() }

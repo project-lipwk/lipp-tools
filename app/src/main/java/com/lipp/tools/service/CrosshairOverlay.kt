@@ -62,10 +62,10 @@ class CrosshairCanvas(
         val cx = width / 2f
         val cy = height / 2f
         val r = r
-        val ring = r * 0.58f   // bunderan seimbang
+        val ring = r * 0.58f
         val gap = r * 0.18f
-        val arm = r * 0.60f    // arm agak panjang dikit
-        val dot = maxOf(r * 0.08f, 1.4f)
+        val arm = r * 0.60f
+        val dot = maxOf(r * 0.10f, 2f)
         when (t) {
             0 -> {
                 canvas.drawCircle(cx, cy, ring, stroke)
@@ -87,7 +87,7 @@ class CrosshairCanvas(
                 canvas.drawLine(cx + b, cy + b, cx + b, cy + b * 0.45f, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
-            2 -> canvas.drawCircle(cx, cy, maxOf(dot, 1.8f), fill)
+            2 -> canvas.drawCircle(cx, cy, maxOf(dot, 2.2f), fill)
             3 -> {
                 canvas.drawCircle(cx, cy, ring, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)

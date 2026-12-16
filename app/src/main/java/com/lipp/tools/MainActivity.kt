@@ -30,7 +30,7 @@ enum class Tab(val label: String, val icon: ImageVector) {
     TWEAKS("Feature", Icons.Default.RocketLaunch),
     VISUAL("Visual", Icons.Default.Bolt),
     LIBRARY("Library", Icons.Default.SportsEsports),
-    MONITOR("SensiUp", Icons.Default.RemoveRedEye),
+    MONITOR("SensiUp", Icons.Default.AspectRatio),
     SETTINGS("Settings", Icons.Default.Settings)
 }
 
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
                             Tab.TWEAKS -> TweaksScreen()
                             Tab.VISUAL -> VisualScreen()
                             Tab.LIBRARY -> GameLibraryScreen()
-                            Tab.MONITOR -> MonitorScreen()
+                            Tab.MONITOR -> SensiUpScreen()
                             Tab.SETTINGS -> SettingsScreen()
                         }
                     }
@@ -79,15 +79,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
-    // liquid glass: gradient translucent + border tipis + rounded
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0x33FFFFFF), Color(0x11FFFFFF), Color(0x08FFFFFF))
-                )
-            )
+            .background(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x11FFFFFF), Color(0x05FFFFFF))))
             .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(22.dp))
             .background(Color(0xCC0E1016))
             .padding(vertical = 8.dp)
@@ -99,18 +94,10 @@ fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
                     Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(
-                        t.icon, null,
-                        tint = if (active) LippBlue else LippDim,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Icon(t.icon, null, tint = if (active) LippBlue else LippDim, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.height(2.dp))
-                    Text(
-                        t.label,
-                        color = if (active) LippBlue else LippDim,
-                        fontSize = 9.sp,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
-                    )
+                    Text(t.label, color = if (active) LippBlue else LippDim,
+                        fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
                 }
             }
         }

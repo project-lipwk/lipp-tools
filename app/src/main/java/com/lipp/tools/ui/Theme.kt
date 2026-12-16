@@ -7,13 +7,13 @@ import androidx.compose.ui.graphics.Color
 val LippBlue = Color(0xFF2196F3)
 val LippBlueDark = Color(0xFF1565C0)
 val LippBlueAccent = Color(0xFF64B5F6)
-// alias lama biar file lain nggak perlu diubah semua
+// alias biar file lain yang masih pakai LippRed ikut biru
 val LippRed = LippBlue
 val LippDark = Color(0xFF0B0B0D)
 val LippSurface = Color(0xFF15151A)
 val LippCard = Color(0xFF1C1C22)
-val LippGlass = Color(0x33FFFFFF)
-val LippGlassBorder = Color(0x55FFFFFF)
+val LippGlass = Color(0x22FFFFFF)
+val LippGlassBorder = Color(0x44FFFFFF)
 val LippText = Color(0xFFEDEDED)
 val LippDim = Color(0xFF8A8A92)
 
