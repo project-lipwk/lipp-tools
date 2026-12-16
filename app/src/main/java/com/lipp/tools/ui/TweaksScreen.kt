@@ -116,7 +116,7 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
                 gfx = enabled; prefs.renderingGfx = enabled
-                if (enabled) AdbTweaks.applyRendering(gfxPreset) else AdbTweaks.revertRendering()
+                if (enabled) { AdbTweaks.applyRendering(gfxPreset); Toast.makeText(ctx, "Rendering ON (restart SF)", Toast.LENGTH_SHORT).show() } else { AdbTweaks.revertRendering(); Toast.makeText(ctx, "Rendering OFF (restart SF)", Toast.LENGTH_SHORT).show() }
             }
         ) {
             RogGraphPanel(active = gfx, preset = gfxPreset)
