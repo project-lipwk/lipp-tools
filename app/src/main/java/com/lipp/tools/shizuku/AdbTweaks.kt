@@ -20,17 +20,16 @@ object AdbTweaks {
         ShizukuManager.execQuiet("settings delete system pointer_speed")
     }
 
-    // Sensitivity 1..10 — kurva lambat biar level 4+ nggak kebablasan licin
+    // Sensitivity 1..10 — kurva pelan, major_min dikunci
     fun setSensitivityLevel(level: Int) {
         val lv = level.coerceIn(1, 10)
         val blocking = when {
-            lv <= 3 -> lv * 18        // 18, 36, 54 — mayan
-            lv <= 6 -> 54 + (lv - 3) * 22  // 76, 98, 120 — sedang
-            else -> 120 + (lv - 6) * 18    // 138, 156, 174, 192 — licin tapi nggak ekstrem
+            lv <= 3 -> lv * 12          // 12, 24, 36
+            lv <= 6 -> 36 + (lv - 3) * 10  // 46, 56, 66
+            else -> 66 + (lv - 6) * 8      // 74, 82, 90, 98
         }
-        val majorMin = 4 + lv              // 5..14, gradual
         ShizukuManager.execQuiet("settings put secure touch_blocking_period $blocking")
-        ShizukuManager.execQuiet("settings put system touch_major_min $majorMin")
+        ShizukuManager.execQuiet("settings put system touch_major_min 4")
     }
     fun revertSensitivity() {
         ShizukuManager.execQuiet("settings delete secure touch_blocking_period")
