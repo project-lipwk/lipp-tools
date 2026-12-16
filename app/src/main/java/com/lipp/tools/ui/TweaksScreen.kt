@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.graphics.shapes.Cubic
 import com.lipp.tools.shizuku.AdbTweaks
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.Booster
@@ -364,48 +363,12 @@ fun RogRoundedGraph(active: Boolean) {
                     (c.blue * 255).toInt()
                 )
                 val r = minOf(barW * 0.35f, bh * 0.35f)
-                val left = x
-                val right = x + barW
-                val top = h - bh
-                val bottom = h
-
                 val path = android.graphics.Path()
-
-                // Top-left arc: circularArc(centerX, centerY, x0, y0, x1, y1)
-                // sudut kiri-atas: center (left+r, top+r); mulai dari (left, top+r) ke (left+r, top)
-                val arcTL = Cubic.circularArc(left + r, top + r, left, top + r, left + r, top)
-                path.moveTo(arcTL.anchor0X, arcTL.anchor0Y)
-                path.cubicTo(arcTL.control0X, arcTL.control0Y, arcTL.control1X, arcTL.control1Y, arcTL.anchor1X, arcTL.anchor1Y)
-
-                // Top edge straight line from (left+r, top) to (right-r, top)
-                val topLine = Cubic.straightLine(left + r, top, right - r, top)
-                path.cubicTo(topLine.control0X, topLine.control0Y, topLine.control1X, topLine.control1Y, topLine.anchor1X, topLine.anchor1Y)
-
-                // Top-right arc
-                val arcTR = Cubic.circularArc(right - r, top + r, right - r, top, right, top + r)
-                path.cubicTo(arcTR.control0X, arcTR.control0Y, arcTR.control1X, arcTR.control1Y, arcTR.anchor1X, arcTR.anchor1Y)
-
-                // Right edge
-                val rightLine = Cubic.straightLine(right, top + r, right, bottom - r)
-                path.cubicTo(rightLine.control0X, rightLine.control0Y, rightLine.control1X, rightLine.control1Y, rightLine.anchor1X, rightLine.anchor1Y)
-
-                // Bottom-right arc
-                val arcBR = Cubic.circularArc(right - r, bottom - r, right, bottom - r, right - r, bottom)
-                path.cubicTo(arcBR.control0X, arcBR.control0Y, arcBR.control1X, arcBR.control1Y, arcBR.anchor1X, arcBR.anchor1Y)
-
-                // Bottom edge
-                val bottomLine = Cubic.straightLine(right - r, bottom, left + r, bottom)
-                path.cubicTo(bottomLine.control0X, bottomLine.control0Y, bottomLine.control1X, bottomLine.control1Y, bottomLine.anchor1X, bottomLine.anchor1Y)
-
-                // Bottom-left arc
-                val arcBL = Cubic.circularArc(left + r, bottom - r, left + r, bottom, left, bottom - r)
-                path.cubicTo(arcBL.control0X, arcBL.control0Y, arcBL.control1X, arcBL.control1Y, arcBL.anchor1X, arcBL.anchor1Y)
-
-                // Left edge back to start
-                val leftLine = Cubic.straightLine(left, bottom - r, left, top + r)
-                path.cubicTo(leftLine.control0X, leftLine.control0Y, leftLine.control1X, leftLine.control1Y, leftLine.anchor1X, leftLine.anchor1Y)
-
-                path.close()
+                path.addRoundRect(
+                    android.graphics.RectF(x, h - bh, x + barW, h),
+                    r, r,
+                    android.graphics.Path.Direction.CW
+                )
                 native.drawPath(path, paint)
             }
         }
