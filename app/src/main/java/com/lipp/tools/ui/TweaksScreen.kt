@@ -362,76 +362,14 @@ fun RogRoundedGraph(active: Boolean) {
                     (c.green * 255).toInt(),
                     (c.blue * 255).toInt()
                 )
-
-                // Build rounded bar via Cubic (4 cubic sides) — pakai library graphics-shapes
                 val r = minOf(barW * 0.35f, bh * 0.35f)
-                val left = x
-                val right = x + barW
-                val top = h - bh
-                val bottom = h
-                val k = r * 0.5523f  // cubic circle constant
-
                 val path = android.graphics.Path()
-                // top-left corner
-                val c1 = Cubic(
-                    floatArrayOf(
-                        left + r, top,
-                        left + r - k, top,
-                        left, top + r - k,
-                        left, top + r
-                    )
+                path.addRoundRect(
+                    android.graphics.RectF(x, h - bh, x + barW, h),
+                    r, r,
+                    android.graphics.Path.Direction.CW
                 )
-                path.moveTo(left + r, top)
-                path.cubicTo(c1.control0X, c1.control0Y, c1.control1X, c1.control1Y, c1.anchor1X, c1.anchor1Y)
-
-                // top edge
-                path.lineTo(right - r, top)
-
-                // top-right corner
-                val c2 = Cubic(
-                    floatArrayOf(
-                        right - r, top,
-                        right - r + k, top,
-                        right, top + r - k,
-                        right, top + r
-                    )
-                )
-                path.cubicTo(c2.control0X, c2.control0Y, c2.control1X, c2.control1Y, c2.anchor1X, c2.anchor1Y)
-
-                // right edge
-                path.lineTo(right, bottom - r)
-
-                // bottom-right corner
-                val c3 = Cubic(
-                    floatArrayOf(
-                        right, bottom - r,
-                        right, bottom - r + k,
-                        right - r + k, bottom,
-                        right - r, bottom
-                    )
-                )
-                path.cubicTo(c3.control0X, c3.control0Y, c3.control1X, c3.control1Y, c3.anchor1X, c3.anchor1Y)
-
-                // bottom edge
-                path.lineTo(left + r, bottom)
-
-                // bottom-left corner
-                val c4 = Cubic(
-                    floatArrayOf(
-                        left + r, bottom,
-                        left + r - k, bottom,
-                        left, bottom - r + k,
-                        left, bottom - r
-                    )
-                )
-                path.cubicTo(c4.control0X, c4.control0Y, c4.control1X, c4.control1Y, c4.anchor1X, c4.anchor1Y)
-
-                path.close()
                 native.drawPath(path, paint)
-
-                // Optional: CornerRounding reference (kept for parity with library)
-                @Suppress("UNUSED_VARIABLE")
-                val rounding = CornerRounding(radius = r, smoothing = 0.6f)
             }
         }
         drawLine(Color(0x44FFFFFF), Offset(0f, h), Offset(w, h), 1.5f)
