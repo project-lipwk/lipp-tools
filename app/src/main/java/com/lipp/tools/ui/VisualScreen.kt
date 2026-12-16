@@ -183,7 +183,7 @@ fun VisualScreen() {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("ROG Monitoring", color = LippRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("Widget floating bisa digeser — CPU, RAM, temp, battery, Hz, waktu.", color = LippDim, fontSize = 11.sp)
+                    Text("Menampilkan realtime monitoring handphone", color = LippDim, fontSize = 11.sp)
                 }
                 Switch(checked = rogMon, onCheckedChange = { enabled ->
                     if (enabled && !requireOverlay()) { rogMon = false; prefs.rogMonitor = false; return@Switch }
@@ -218,7 +218,7 @@ fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
         val stroke = 1.8f
         val ring = radius * 0.58f
         val gap = radius * 0.18f
-        val arm = radius * 0.65f
+        val arm = radius * 0.60f
         when (type) {
             0 -> {
                 drawCircle(color.copy(alpha = a), ring, Offset(cx, cy), style = Stroke(stroke))
