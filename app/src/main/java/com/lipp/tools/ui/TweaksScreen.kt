@@ -16,9 +16,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path as ComposePath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.RoundedPolygon
-import androidx.graphics.shapes.rectangle
 import com.lipp.tools.shizuku.AdbTweaks
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.Booster
@@ -300,8 +300,8 @@ fun PixelGridPreview(active: Boolean) {
             drawRoundRect(
                 color = color,
                 topLeft = Offset(x + 1f, y + 1f),
-                size = androidx.compose.ui.geometry.Size(cell - 2f, cell - 2f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f, 2f)
+                size = Size(cell - 2f, cell - 2f),
+                cornerRadius = CornerRadius(2f, 2f)
             )
         }
     }
@@ -344,7 +344,6 @@ fun RogRoundedGraph(active: Boolean) {
         val gapX = w * 0.02f
         val barW = (w - gapX * (heights.size - 1)) / heights.size
 
-        // grid lines horizontal
         for (g in 1..3) {
             val y = h * g / 4f
             drawLine(Color(0x22FFFFFF), Offset(0f, y), Offset(w, y), 1f)
@@ -365,22 +364,26 @@ fun RogRoundedGraph(active: Boolean) {
                     (c.green * 255).toInt(),
                     (c.blue * 255).toInt()
                 )
-                // Rounded polygon bar via graphics-shapes
+
+                // fallback: RoundedPolygon via custom vertices (no rectangle helper)
                 val rounding = CornerRounding(radius = barW * 0.35f, smoothing = 0.6f)
-                val poly = RoundedPolygon.rectangle(
-                    width = barW,
-                    height = bh,
+                val poly = RoundedPolygon(
+                    vertices = floatArrayOf(
+                        -barW / 2f, -bh / 2f,
+                         barW / 2f, -bh / 2f,
+                         barW / 2f,  bh / 2f,
+                        -barW / 2f,  bh / 2f
+                    ),
                     rounding = rounding
                 )
                 val path = poly.toPath()
                 val matrix = android.graphics.Matrix().apply {
-                    setTranslate(x, h - bh)
+                    setTranslate(x + barW / 2f, h - bh / 2f)
                 }
                 path.transform(matrix)
                 native.drawPath(path, paint)
             }
         }
-
         drawLine(Color(0x44FFFFFF), Offset(0f, h), Offset(w, h), 1.5f)
     }
 }
