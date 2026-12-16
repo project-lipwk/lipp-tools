@@ -94,7 +94,7 @@ fun TweaksScreen() {
             Text("Jika game mengalami layar hitam, atau keluar sendiri(FC). Coba gunakan level 2/3.", color = LippDim, fontSize = 10.sp)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                (1..6).forEach { lvl ->
+                (1..10).forEach { lvl ->
                     val sel = sensLvl == lvl
                     Box(
                         Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(10.dp))
