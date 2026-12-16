@@ -119,6 +119,8 @@ fun TweaksScreen() {
                 if (enabled) AdbTweaks.applyRendering(gfxPreset) else AdbTweaks.revertRendering()
             }
         ) {
+            RogGraphPanel(active = gfx, preset = gfxPreset)
+            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PresetTile("Low Texture", 0, gfxPreset, Modifier.weight(1f)) {
                     if (gfx && !requireShizuku()) return@PresetTile
@@ -267,24 +269,54 @@ fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: 
 }
 
 @Composable
-fun RogGridGraph(active: Boolean) {
-    val barColor = if (active) LippBlue else Color(0xFF3A3F4B)
-    val highlight = if (active) LippBlueAccent else Color(0xFF4A4F5B)
-    val heights = listOf(0.28f, 0.42f, 0.35f, 0.55f, 0.48f, 0.68f, 0.60f, 0.78f, 0.72f, 0.88f)
-    Canvas(Modifier.fillMaxSize().padding(10.dp)) {
-        val w = size.width
-        val h = size.height
-        val gapX = w * 0.03f
-        val barW = (w - gapX * (heights.size - 1)) / heights.size
-        // grid lines
-        for (g in 1..3) {
-            val y = h * g / 4f
-            drawLine(
-                color = Color(0x22FFFFFF),
-                start = Offset(0f, y), end = Offset(w, y),
-                strokeWidth = 1f
+fun RogGraphPanel(active: Boolean, preset: Int) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFF0E1016))
+            .border(1.dp, if (active) LippBlue.copy(0.5f) else Color(0x22FFFFFF), RoundedCornerShape(14.dp))
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "ROG GRAPHIC · ${if (preset == 0) "LOW TEXTURE" else "LOW PIXEL"}",
+                color = if (active) LippBlue else LippDim,
+                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                if (active) "ACTIVE" else "IDLE",
+                color = if (active) LippBlue else LippDim,
+                fontSize = 10.sp, fontWeight = FontWeight.Bold
             )
         }
+        Spacer(Modifier.height(8.dp))
+        RogGridGraph(active = active, fullWidth = true)
+    }
+}
+
+@Composable
+fun RogGridGraph(active: Boolean, fullWidth: Boolean = false) {
+    val barColor = if (active) LippBlue else Color(0xFF3A3F4B)
+    val highlight = if (active) LippBlueAccent else Color(0xFF4A4F5B)
+    val heights = if (fullWidth)
+        listOf(0.25f, 0.40f, 0.32f, 0.50f, 0.45f, 0.60f, 0.55f, 0.72f, 0.66f, 0.80f, 0.74f, 0.86f, 0.78f, 0.90f, 0.84f, 0.95f)
+    else
+        listOf(0.28f, 0.42f, 0.35f, 0.55f, 0.48f, 0.68f, 0.60f, 0.78f, 0.72f, 0.88f)
+
+    Canvas(
+        if (fullWidth) Modifier.fillMaxWidth().height(110.dp).padding(6.dp)
+        else Modifier.fillMaxSize().padding(10.dp)
+    ) {
+        val w = size.width; val h = size.height
+        val gapX = w * 0.02f
+        val barW = (w - gapX * (heights.size - 1)) / heights.size
+
+        // grid lines horizontal
+        for (g in 1..3) {
+            val y = h * g / 4f
+            drawLine(Color(0x22FFFFFF), Offset(0f, y), Offset(w, y), 1f)
+        }
+        // bars
         heights.forEachIndexed { i, f ->
             val bh = h * f
             val x = i * (barW + gapX)
@@ -296,5 +328,7 @@ fun RogGridGraph(active: Boolean) {
                 cornerRadius = CornerRadius(2f, 2f)
             )
         }
+        // baseline
+        drawLine(Color(0x44FFFFFF), Offset(0f, h), Offset(w, h), 1.5f)
     }
 }
