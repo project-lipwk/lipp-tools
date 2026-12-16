@@ -63,8 +63,8 @@ class CrosshairCanvas(
         val cy = height / 2f
         val r = r
         val ring = r * 0.58f
-        val gap = r * 0.18f
-        val arm = r * 0.60f
+        val gap = r * 0.28f
+        val arm = r * 0.52f
         val dot = maxOf(r * 0.10f, 2f)
         when (t) {
             0 -> {

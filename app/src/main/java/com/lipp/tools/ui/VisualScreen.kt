@@ -77,7 +77,7 @@ fun VisualScreen() {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Crosshair", color = LippText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Crosshair", color = LippBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text("Crosshair Studio", color = LippBlue, fontSize = 11.sp)
                 }
                 Switch(checked = chOn, onCheckedChange = { enabled ->
@@ -184,8 +184,8 @@ fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
         val a = (alpha / 100f).coerceIn(0f, 1f)
         val stroke = 1.8f
         val ring = radius * 0.58f
-        val gap = radius * 0.18f
-        val arm = radius * 0.60f
+        val gap = radius * 0.28f
+        val arm = radius * 0.52f
         val dot = maxOf(radius * 0.10f, 1.8f)
         when (type) {
             0 -> {
