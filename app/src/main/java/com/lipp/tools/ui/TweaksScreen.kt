@@ -258,13 +258,51 @@ fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: 
             contentAlignment = Alignment.Center
         ) {
             if (index == 1) {
-                RogGridGraph(active = sel)
+                PixelGridPreview(active = sel)
             } else {
                 Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
             }
         }
         Spacer(Modifier.height(8.dp))
         Text(label, color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun PixelGridPreview(active: Boolean) {
+    // grid pixelated "kotak-kotak" ala ROG
+    val base = if (active) LippBlue else Color(0xFF3A3F4B)
+    val hi = if (active) LippBlueAccent else Color(0xFF4A4F5B)
+    Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+        val cols = 9
+        val rows = 7
+        val cell = minOf(size.width / cols, size.height / rows)
+        val startX = (size.width - cell * cols) / 2f
+        val startY = (size.height - cell * rows) / 2f
+        val pattern = arrayOf(
+            "001100110",
+            "011111110",
+            "111111111",
+            "011111110",
+            "001111100",
+            "000111000",
+            "000010000"
+        )
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val on = pattern[r][c] == '1'
+                if (!on) continue
+                val x = startX + c * cell
+                val y = startY + r * cell
+                val color = if (r in 2..4 && c in 2..6) hi else base
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(x + 1f, y + 1f),
+                    size = Size(cell - 2f, cell - 2f),
+                    cornerRadius = CornerRadius(2f, 2f)
+                )
+            }
+        }
     }
 }
 
@@ -290,33 +328,24 @@ fun RogGraphPanel(active: Boolean, preset: Int) {
             )
         }
         Spacer(Modifier.height(8.dp))
-        RogGridGraph(active = active, fullWidth = true)
+        RogGridGraph(active = active)
     }
 }
 
 @Composable
-fun RogGridGraph(active: Boolean, fullWidth: Boolean = false) {
+fun RogGridGraph(active: Boolean) {
     val barColor = if (active) LippBlue else Color(0xFF3A3F4B)
     val highlight = if (active) LippBlueAccent else Color(0xFF4A4F5B)
-    val heights = if (fullWidth)
-        listOf(0.25f, 0.40f, 0.32f, 0.50f, 0.45f, 0.60f, 0.55f, 0.72f, 0.66f, 0.80f, 0.74f, 0.86f, 0.78f, 0.90f, 0.84f, 0.95f)
-    else
-        listOf(0.28f, 0.42f, 0.35f, 0.55f, 0.48f, 0.68f, 0.60f, 0.78f, 0.72f, 0.88f)
+    val heights = listOf(0.25f, 0.40f, 0.32f, 0.50f, 0.45f, 0.60f, 0.55f, 0.72f, 0.66f, 0.80f, 0.74f, 0.86f, 0.78f, 0.90f, 0.84f, 0.95f)
 
-    Canvas(
-        if (fullWidth) Modifier.fillMaxWidth().height(110.dp).padding(6.dp)
-        else Modifier.fillMaxSize().padding(10.dp)
-    ) {
+    Canvas(Modifier.fillMaxWidth().height(110.dp).padding(6.dp)) {
         val w = size.width; val h = size.height
         val gapX = w * 0.02f
         val barW = (w - gapX * (heights.size - 1)) / heights.size
-
-        // grid lines horizontal
         for (g in 1..3) {
             val y = h * g / 4f
             drawLine(Color(0x22FFFFFF), Offset(0f, y), Offset(w, y), 1f)
         }
-        // bars
         heights.forEachIndexed { i, f ->
             val bh = h * f
             val x = i * (barW + gapX)
@@ -328,7 +357,6 @@ fun RogGridGraph(active: Boolean, fullWidth: Boolean = false) {
                 cornerRadius = CornerRadius(2f, 2f)
             )
         }
-        // baseline
         drawLine(Color(0x44FFFFFF), Offset(0f, h), Offset(w, h), 1.5f)
     }
 }
