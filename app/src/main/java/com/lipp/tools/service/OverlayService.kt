@@ -11,6 +11,7 @@ import com.lipp.tools.util.Prefs
 class OverlayService : Service() {
     private var crosshair: CrosshairOverlay? = null
     private var rogMonitor: RogMonitorOverlay? = null
+    private var inGameHud: InGameHudOverlay? = null
     private lateinit var prefs: Prefs
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -28,14 +29,14 @@ class OverlayService : Service() {
     }
 
     private fun refreshOverlays() {
-        crosshair?.hide(); crosshair = null
-        rogMonitor?.hide(); rogMonitor = null
+        crosshair?.hide(); rogMonitor?.hide(); inGameHud?.hide()
         if (prefs.crosshairOn) crosshair = CrosshairOverlay(this).also {
             it.show(prefs.crosshairColor, prefs.crosshairSize, prefs.crosshairType, prefs.crosshairAlpha)
         }
         if (prefs.rogMonitor) rogMonitor = RogMonitorOverlay(this, prefs).also { it.show() }
+        if (prefs.inGameHud) inGameHud = InGameHudOverlay(this, prefs).also { it.show() }
 
-        if (!prefs.crosshairOn && !prefs.rogMonitor) {
+        if (!prefs.crosshairOn && !prefs.rogMonitor && !prefs.inGameHud) {
             stopForeground(true)
             stopSelf()
         }
@@ -53,8 +54,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        crosshair?.hide(); crosshair = null
-        rogMonitor?.hide(); rogMonitor = null
+        crosshair?.hide(); rogMonitor?.hide(); inGameHud?.hide()
     }
 
     companion object {
