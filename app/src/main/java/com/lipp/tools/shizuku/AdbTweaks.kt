@@ -2,7 +2,6 @@ package com.lipp.tools.shizuku
 
 object AdbTweaks {
 
-    // ---------- Touch ----------
     fun setTouchLevel(single: Int, multi: Int) {
         ShizukuManager.execQuiet("settings put secure touch_blocking_period 0")
         ShizukuManager.execQuiet("settings put system pointer_speed ${0.5f + single * 0.1f}")
@@ -14,7 +13,6 @@ object AdbTweaks {
         ShizukuManager.execQuiet("settings delete secure multi_press_timeout")
     }
 
-    // ---------- Mouse ----------
     fun setMouseLevel(level: Int) {
         ShizukuManager.execQuiet("settings put system pointer_speed ${0.5f + level * 0.15f}")
     }
@@ -22,7 +20,6 @@ object AdbTweaks {
         ShizukuManager.execQuiet("settings delete system pointer_speed")
     }
 
-    // ---------- Sensitivity (kurva pelan) ----------
     fun setSensitivityLevel(level: Int) {
         val lv = level.coerceIn(1, 10)
         val blocking = when {
@@ -38,25 +35,28 @@ object AdbTweaks {
         ShizukuManager.execQuiet("settings delete system touch_major_min")
     }
 
-    // ---------- Rendering / ANGLE ----------
+    // In-game sensitivity H/V (0..100)
+    fun setSensHV(h: Int, v: Int) {
+        val hf = 0.3f + (h.coerceIn(0, 100) / 100f) * 1.4f
+        ShizukuManager.execQuiet("settings put system pointer_speed $hf")
+        ShizukuManager.execQuiet("settings put secure touch_blocking_period ${(100 - h).coerceAtLeast(0) * 2}")
+        ShizukuManager.execQuiet("settings put system touch_major_min ${(v / 10).coerceAtLeast(1) + 4}")
+    }
+
     fun applyRendering(preset: Int): String {
         val out = StringBuilder()
         if (preset == 0) {
-            // Low Texture — force OpenGL + ANGLE ANGLE (untuk FreeFire/FF Max)
             out.append(ShizukuManager.exec("setprop debug.hwui.renderer opengl"))
             out.append(ShizukuManager.exec("settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax"))
             out.append(ShizukuManager.exec("settings put global angle_gl_driver_selection_values angle"))
         } else {
-            // Low Pixel — SkiaVK + hapus ANGLE selection
             out.append(ShizukuManager.exec("setprop debug.hwui.renderer skiavk"))
             out.append(ShizukuManager.exec("settings delete global angle_gl_driver_selection_pkgs"))
             out.append(ShizukuManager.exec("settings delete global angle_gl_driver_selection_values"))
         }
-        // restart surfaceflinger biar renderer kepake (butuh Shizuku)
         ShizukuManager.execQuiet("pkill -f surfaceflinger")
         return out.toString().trim()
     }
-
     fun revertRendering(): String {
         val out = StringBuilder()
         out.append(ShizukuManager.exec("setprop debug.hwui.renderer null"))
@@ -66,7 +66,6 @@ object AdbTweaks {
         return out.toString().trim()
     }
 
-    // ---------- SurfaceFlinger ----------
     fun applySurfaceFlinger(on: Boolean) {
         if (on) {
             ShizukuManager.execQuiet("service call SurfaceFlinger 1008 i32 1")
@@ -77,7 +76,6 @@ object AdbTweaks {
         }
     }
 
-    // ---------- Auto Boost ----------
     fun autoBoost(on: Boolean) {
         if (on) {
             ShizukuManager.execQuiet("settings put global activity_manager_constants max_cached_processes=32")
@@ -88,7 +86,6 @@ object AdbTweaks {
         }
     }
 
-    // ---------- Master Touch ----------
     fun masterTouch(on: Boolean) {
         if (on) {
             ShizukuManager.execQuiet("settings put secure touch_blocking_period 0")
@@ -99,7 +96,6 @@ object AdbTweaks {
         }
     }
 
-    // ---------- Network Optimizer ----------
     fun networkOptimize(on: Boolean) {
         if (on) {
             ShizukuManager.execQuiet("settings put global captive_portal_mode 0")
@@ -112,17 +108,14 @@ object AdbTweaks {
         }
     }
 
-    // ---------- Resolution ----------
     fun applyResolution(w: Int, h: Int, dpi: Int): String =
         ShizukuManager.exec("wm size ${w}x${h}; wm density $dpi")
 
     fun resetResolution(): String =
         ShizukuManager.exec("wm size reset; wm density reset")
 
-    // ---------- Cache ----------
     fun cleanCache(): String = ShizukuManager.exec("pm trim-caches 999G")
 
-    // ---------- Refresh rate ----------
     fun setRefreshRate(hz: Int) {
         ShizukuManager.execQuiet("settings put global peak_refresh_rate $hz")
         ShizukuManager.execQuiet("settings put global min_refresh_rate $hz")

@@ -36,6 +36,16 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("t_sf", false)
         set(v) { sp.edit().putBoolean("t_sf", v).apply() }
 
+    var inGameHud: Boolean
+        get() = sp.getBoolean("in_game_hud", false)
+        set(v) { sp.edit().putBoolean("in_game_hud", v).apply() }
+    var sensH: Int
+        get() = sp.getInt("sens_h", 50)
+        set(v) { sp.edit().putInt("sens_h", v).apply() }
+    var sensV: Int
+        get() = sp.getInt("sens_v", 50)
+        set(v) { sp.edit().putInt("sens_v", v).apply() }
+
     var targetHz: Int
         get() = sp.getInt("target_hz", 60)
         set(v) { sp.edit().putInt("target_hz", v).apply() }
@@ -55,16 +65,6 @@ class Prefs(ctx: Context) {
     var crosshairAlpha: Int
         get() = sp.getInt("ch_alpha", 100)
         set(v) { sp.edit().putInt("ch_alpha", v).apply() }
-
-    var resW: Int
-        get() = sp.getInt("res_w", 720)
-        set(v) { sp.edit().putInt("res_w", v).apply() }
-    var resH: Int
-        get() = sp.getInt("res_h", 1604)
-        set(v) { sp.edit().putInt("res_h", v).apply() }
-    var resDpi: Int
-        get() = sp.getInt("res_dpi", 230)
-        set(v) { sp.edit().putInt("res_dpi", v).apply() }
 
     var rogMonitor: Boolean
         get() = sp.getBoolean("v_rog", false)
@@ -97,7 +97,16 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("m_time", false)
         set(v) { sp.edit().putBoolean("m_time", v).apply() }
 
-    // Library persist — immutable HashSet biar aman
+    var resW: Int
+        get() = sp.getInt("res_w", 720)
+        set(v) { sp.edit().putInt("res_w", v).apply() }
+    var resH: Int
+        get() = sp.getInt("res_h", 1604)
+        set(v) { sp.edit().putInt("res_h", v).apply() }
+    var resDpi: Int
+        get() = sp.getInt("res_dpi", 230)
+        set(v) { sp.edit().putInt("res_dpi", v).apply() }
+
     var libraryPackages: Set<String>
         get() = HashSet(sp.getStringSet("lib_pkgs", setOf("com.dts.freefireth", "com.dts.freefiremax")) ?: emptySet())
         set(v) { sp.edit().putStringSet("lib_pkgs", HashSet(v)).apply() }
