@@ -20,8 +20,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -118,13 +116,7 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
                 gfx = enabled; prefs.renderingGfx = enabled
-                if (enabled) {
-                    val out = AdbTweaks.applyRendering(gfxPreset)
-                    Toast.makeText(ctx, "Rendering ON: ${out.take(50)}", Toast.LENGTH_SHORT).show()
-                } else {
-                    val out = AdbTweaks.revertRendering()
-                    Toast.makeText(ctx, "Rendering OFF: ${out.take(50)}", Toast.LENGTH_SHORT).show()
-                }
+                if (enabled) { AdbTweaks.applyRendering(gfxPreset); Toast.makeText(ctx, "Rendering ON (restart SF)", Toast.LENGTH_SHORT).show() } else { AdbTweaks.revertRendering(); Toast.makeText(ctx, "Rendering OFF (restart SF)", Toast.LENGTH_SHORT).show() }
             }
         ) {
             RogGraphPanel(active = gfx, preset = gfxPreset)
@@ -265,8 +257,11 @@ fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: 
             Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232329)),
             contentAlignment = Alignment.Center
         ) {
-            if (index == 1) PixelGridPreview(active = sel)
-            else Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
+            if (index == 1) {
+                PixelGridPreview(active = sel)
+            } else {
+                Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(label, color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -275,10 +270,12 @@ fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: 
 
 @Composable
 fun PixelGridPreview(active: Boolean) {
+    // grid pixelated "kotak-kotak" ala ROG
     val base = if (active) LippBlue else Color(0xFF3A3F4B)
     val hi = if (active) LippBlueAccent else Color(0xFF4A4F5B)
     Canvas(Modifier.fillMaxSize().padding(8.dp)) {
-        val cols = 9; val rows = 7
+        val cols = 9
+        val rows = 7
         val cell = minOf(size.width / cols, size.height / rows)
         val startX = (size.width - cell * cols) / 2f
         val startY = (size.height - cell * rows) / 2f
@@ -291,16 +288,20 @@ fun PixelGridPreview(active: Boolean) {
             "000111000",
             "000010000"
         )
-        for (r in 0 until rows) for (c in 0 until cols) {
-            if (pattern[r][c] != '1') continue
-            val x = startX + c * cell; val y = startY + r * cell
-            val color = if (r in 2..4 && c in 2..6) hi else base
-            drawRoundRect(
-                color = color,
-                topLeft = Offset(x + 1f, y + 1f),
-                size = Size(cell - 2f, cell - 2f),
-                cornerRadius = CornerRadius(2f, 2f)
-            )
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val on = pattern[r][c] == '1'
+                if (!on) continue
+                val x = startX + c * cell
+                val y = startY + r * cell
+                val color = if (r in 2..4 && c in 2..6) hi else base
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(x + 1f, y + 1f),
+                    size = Size(cell - 2f, cell - 2f),
+                    cornerRadius = CornerRadius(2f, 2f)
+                )
+            }
         }
     }
 }
@@ -327,50 +328,34 @@ fun RogGraphPanel(active: Boolean, preset: Int) {
             )
         }
         Spacer(Modifier.height(8.dp))
-        RogRoundedGraph(active = active)
+        RogGridGraph(active = active)
     }
 }
 
 @Composable
-fun RogRoundedGraph(active: Boolean) {
+fun RogGridGraph(active: Boolean) {
     val barColor = if (active) LippBlue else Color(0xFF3A3F4B)
-    val hiColor = if (active) LippBlueAccent else Color(0xFF4A4F5B)
+    val highlight = if (active) LippBlueAccent else Color(0xFF4A4F5B)
     val heights = listOf(0.25f, 0.40f, 0.32f, 0.50f, 0.45f, 0.60f, 0.55f, 0.72f, 0.66f, 0.80f, 0.74f, 0.86f, 0.78f, 0.90f, 0.84f, 0.95f)
 
     Canvas(Modifier.fillMaxWidth().height(110.dp).padding(6.dp)) {
         val w = size.width; val h = size.height
         val gapX = w * 0.02f
         val barW = (w - gapX * (heights.size - 1)) / heights.size
-
         for (g in 1..3) {
             val y = h * g / 4f
             drawLine(Color(0x22FFFFFF), Offset(0f, y), Offset(w, y), 1f)
         }
-
-        drawIntoCanvas { composeCanvas ->
-            val native = composeCanvas.nativeCanvas
-            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                style = android.graphics.Paint.Style.FILL
-            }
-            heights.forEachIndexed { i, f ->
-                val bh = h * f
-                val x = i * (barW + gapX)
-                val c = if (i >= heights.size - 3) hiColor else barColor
-                paint.color = android.graphics.Color.argb(
-                    (c.alpha * 255).toInt(),
-                    (c.red * 255).toInt(),
-                    (c.green * 255).toInt(),
-                    (c.blue * 255).toInt()
-                )
-                val r = minOf(barW * 0.35f, bh * 0.35f)
-                val path = android.graphics.Path()
-                path.addRoundRect(
-                    android.graphics.RectF(x, h - bh, x + barW, h),
-                    r, r,
-                    android.graphics.Path.Direction.CW
-                )
-                native.drawPath(path, paint)
-            }
+        heights.forEachIndexed { i, f ->
+            val bh = h * f
+            val x = i * (barW + gapX)
+            val c = if (i >= heights.size - 3) highlight else barColor
+            drawRoundRect(
+                color = c,
+                topLeft = Offset(x, h - bh),
+                size = Size(barW, bh),
+                cornerRadius = CornerRadius(2f, 2f)
+            )
         }
         drawLine(Color(0x44FFFFFF), Offset(0f, h), Offset(w, h), 1.5f)
     }
