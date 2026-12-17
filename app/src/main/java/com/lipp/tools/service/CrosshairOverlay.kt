@@ -5,31 +5,50 @@ import android.graphics.*
 import android.os.Build
 import android.provider.Settings
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import com.lipp.tools.util.Prefs
 
-class CrosshairOverlay(private val ctx: Context) {
+class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
     private val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private var view: View? = null
+    private var view: CrosshairCanvas? = null
+    private var lp: WindowManager.LayoutParams? = null
 
     fun show(color: Int, sizePct: Int, type: Int, alphaPct: Int) {
         hide()
         if (!Settings.canDrawOverlays(ctx)) return
         val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
-        val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, windowType,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            windowType,
+            // NOT_FOCUSABLE + LAYOUT_IN_SCREEN ; NOT_TOUCHABLE dihapus biar bisa digeser
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.CENTER }
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            if (prefs.chPosX == 0 && prefs.chPosY == 0) {
+                // default: tengah layar
+                gravity = Gravity.CENTER
+            } else {
+                x = prefs.chPosX
+                y = prefs.chPosY
+            }
+        }
+        lp = params
 
         val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
         val cv = CrosshairCanvas(ctx, color, base, type, alphaPct)
+        cv.setupDrag(wm, params, prefs)
         view = cv
-        wm.addView(cv, lp)
+        wm.addView(cv, params)
     }
 
-    fun hide() { view?.let { runCatching { wm.removeView(it) } }; view = null }
+    fun hide() { view?.let { runCatching { wm.removeView(it) } }; view = null; lp = null }
 }
 
 class CrosshairCanvas(
@@ -53,9 +72,45 @@ class CrosshairCanvas(
     private val r = radius
     private val t = type
 
+    private var dragStartX = 0
+    private var dragStartY = 0
+    private var baseX = 0
+    private var baseY = 0
+    private var wmRef: WindowManager? = null
+    private var lpRef: WindowManager.LayoutParams? = null
+    private var prefsRef: Prefs? = null
+
+    fun setupDrag(wm: WindowManager, lp: WindowManager.LayoutParams, prefs: Prefs) {
+        wmRef = wm; lpRef = lp; prefsRef = prefs
+    }
+
     override fun onMeasure(w: Int, h: Int) {
         val s = (r * 2 + 8).toInt()
         setMeasuredDimension(s, s)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val wm = wmRef ?: return false
+        val lp = lpRef ?: return false
+        val prefs = prefsRef ?: return false
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> {
+                dragStartX = event.rawX.toInt()
+                dragStartY = event.rawY.toInt()
+                baseX = lp.x
+                baseY = lp.y
+            }
+            MotionEvent.ACTION_MOVE -> {
+                lp.x = baseX + (event.rawX.toInt() - dragStartX)
+                lp.y = baseY + (event.rawY.toInt() - dragStartY)
+                runCatching { wm.updateViewLayout(this, lp) }
+            }
+            MotionEvent.ACTION_UP -> {
+                prefs.chPosX = lp.x
+                prefs.chPosY = lp.y
+            }
+        }
+        return true
     }
 
     override fun onDraw(canvas: Canvas) {

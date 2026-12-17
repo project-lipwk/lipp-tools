@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lipp.tools.service.OverlayService
 import com.lipp.tools.shizuku.AdbTweaks
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.Booster
@@ -43,7 +42,6 @@ fun TweaksScreen() {
     var touchS by remember { mutableStateOf(prefs.touchSingle) }
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
-    var inGameHud by remember { mutableStateOf(prefs.inGameHud) }
 
     fun requireShizuku(): Boolean {
         if (!ShizukuManager.isGranted()) {
@@ -56,20 +54,6 @@ fun TweaksScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
-
-        ExpandCard(
-            "In-Game HUD",
-            "Overlay floating di atas game: crosshair type/color, slider Sensitivity H & V, drag & tombol close.",
-            Icons.Default.Tune, inGameHud,
-            { enabled ->
-                if (enabled && !requireShizuku()) { inGameHud = false; prefs.inGameHud = false; return@ExpandCard }
-                inGameHud = enabled; prefs.inGameHud = enabled
-                if (enabled) { OverlayService.toggle(ctx, true); OverlayService.refresh(ctx) }
-                else { OverlayService.refresh(ctx) }
-            }
-        ) {
-            Text("Aktif. HUD floating muncul di layar, bisa di-drag. Tap × buat nutup.", color = LippDim, fontSize = 11.sp)
-        }
 
         ExpandCard(
             "Mouse Tweaks",
@@ -92,7 +76,7 @@ fun TweaksScreen() {
 
         ExpandCard(
             "Sensitivity Definition",
-            "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
+            "Mengoptimalkan parameter input-response secara sistemik. Level 1-5 licin banget, 5-10 ultra max licin.",
             Icons.Default.DirectionsRun, sens,
             { enabled ->
                 if (enabled && !requireShizuku()) { sens = false; prefs.sensitivityDef = false; return@ExpandCard }
@@ -100,8 +84,7 @@ fun TweaksScreen() {
                 if (enabled) AdbTweaks.setSensitivityLevel(sensLvl) else AdbTweaks.revertSensitivity()
             }
         ) {
-            Text("Sensitivity Level:", color = LippBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text("Jika game mengalami layar hitam, atau keluar sendiri(FC). Coba gunakan level 2/3.", color = LippDim, fontSize = 10.sp)
+            Text("Sensitivity Level (1 = licin banget → 10 = ultra max licin):", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 (1..10).forEach { lvl ->
@@ -153,7 +136,7 @@ fun TweaksScreen() {
 
         ExpandCard(
             "Touch Manager",
-            "Fitur optimasi non-root untuk menghilangkan delay sentuhan dan memaksimalkan respon layar.",
+            "Slow = tidak responsif, Normal = default, Balanced = mayan, High = responsif banget, Ultra = sangat responsif.",
             Icons.Default.TouchApp, touch,
             { enabled ->
                 if (enabled && !requireShizuku()) { touch = false; prefs.touchManager = false; return@ExpandCard }
@@ -273,12 +256,8 @@ fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: 
             Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232329)),
             contentAlignment = Alignment.Center
         ) {
-            if (index == 1) {
-                // Low Pixel — icon pixelated sederhana (tanpa pola love), cuma grid kotak kecil
-                Icon(Icons.Default.Apps, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
-            } else {
-                Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
-            }
+            if (index == 1) Icon(Icons.Default.Apps, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
+            else Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
         }
         Spacer(Modifier.height(8.dp))
         Text(label, color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)

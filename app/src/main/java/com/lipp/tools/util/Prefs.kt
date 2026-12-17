@@ -36,16 +36,6 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("t_sf", false)
         set(v) { sp.edit().putBoolean("t_sf", v).apply() }
 
-    var inGameHud: Boolean
-        get() = sp.getBoolean("in_game_hud", false)
-        set(v) { sp.edit().putBoolean("in_game_hud", v).apply() }
-    var sensH: Int
-        get() = sp.getInt("sens_h", 50)
-        set(v) { sp.edit().putInt("sens_h", v).apply() }
-    var sensV: Int
-        get() = sp.getInt("sens_v", 50)
-        set(v) { sp.edit().putInt("sens_v", v).apply() }
-
     var targetHz: Int
         get() = sp.getInt("target_hz", 60)
         set(v) { sp.edit().putInt("target_hz", v).apply() }
@@ -65,6 +55,12 @@ class Prefs(ctx: Context) {
     var crosshairAlpha: Int
         get() = sp.getInt("ch_alpha", 100)
         set(v) { sp.edit().putInt("ch_alpha", v).apply() }
+    var chPosX: Int
+        get() = sp.getInt("ch_px", 0)
+        set(v) { sp.edit().putInt("ch_px", v).apply() }
+    var chPosY: Int
+        get() = sp.getInt("ch_py", 0)
+        set(v) { sp.edit().putInt("ch_py", v).apply() }
 
     var rogMonitor: Boolean
         get() = sp.getBoolean("v_rog", false)

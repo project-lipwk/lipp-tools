@@ -2,45 +2,66 @@ package com.lipp.tools.shizuku
 
 object AdbTweaks {
 
+    // Touch Manager: 0=Slow .. 4=Ultra
+    // Slow (0) = tidak responsif, Normal (1) = default, Balanced (2) = mayan,
+    // High (3) = responsif banget, Ultra (4) = sangat responsif.
     fun setTouchLevel(single: Int, multi: Int) {
-        ShizukuManager.execQuiet("settings put secure touch_blocking_period 0")
-        ShizukuManager.execQuiet("settings put system pointer_speed ${0.5f + single * 0.1f}")
-        ShizukuManager.execQuiet("settings put secure multi_press_timeout ${((0.5f + multi * 0.1f) * 1000).toInt()}")
+        val s = single.coerceIn(0, 4)
+        val m = multi.coerceIn(0, 4)
+        // blocking period: slow -> tinggi (lag), ultra -> 0 (instan)
+        val sBlock = when (s) {
+            0 -> 250
+            1 -> 120
+            2 -> 60
+            3 -> 20
+            else -> 0
+        }
+        val mBlock = when (m) {
+            0 -> 600
+            1 -> 300
+            2 -> 150
+            3 -> 60
+            else -> 0
+        }
+        val pointer = 0.35f + s * 0.15f   // 0.35 .. 0.95
+        ShizukuManager.execQuiet("settings put secure touch_blocking_period $sBlock")
+        ShizukuManager.execQuiet("settings put secure multi_press_timeout $mBlock")
+        ShizukuManager.execQuiet("settings put system pointer_speed $pointer")
+        ShizukuManager.execQuiet("settings put system touch_major_min ${5 + m}")
     }
     fun revertTouch() {
         ShizukuManager.execQuiet("settings delete secure touch_blocking_period")
-        ShizukuManager.execQuiet("settings delete system pointer_speed")
         ShizukuManager.execQuiet("settings delete secure multi_press_timeout")
+        ShizukuManager.execQuiet("settings delete system pointer_speed")
+        ShizukuManager.execQuiet("settings delete system touch_major_min")
     }
 
     fun setMouseLevel(level: Int) {
-        ShizukuManager.execQuiet("settings put system pointer_speed ${0.5f + level * 0.15f}")
+        ShizukuManager.execQuiet("settings put system pointer_speed ${0.35f + level * 0.15f}")
     }
     fun revertMouse() {
         ShizukuManager.execQuiet("settings delete system pointer_speed")
     }
 
+    // Sensitivity 1..10: 1..5 licin banget, 5..10 ultra max licin.
+    // Level 1 sudah licin, naik ke 10 makin ekstrem.
     fun setSensitivityLevel(level: Int) {
         val lv = level.coerceIn(1, 10)
+        // Level 1 = licin banget (blocking 60) ; level 10 = ultra max (blocking 0, pointer tinggi)
         val blocking = when {
-            lv <= 3 -> lv * 12
-            lv <= 6 -> 36 + (lv - 3) * 10
-            else -> 66 + (lv - 6) * 8
-        }
+            lv <= 5 -> 60 - (lv - 1) * 10     // 60,50,40,30,20
+            else -> 20 - (lv - 5) * 4          // 16,12,8,4,0
+        }.coerceAtLeast(0)
+        val pointer = 0.7f + lv * 0.08f       // 0.78 .. 1.50
+        val major = 4 + (lv / 2)              // 4 .. 9
         ShizukuManager.execQuiet("settings put secure touch_blocking_period $blocking")
-        ShizukuManager.execQuiet("settings put system touch_major_min 4")
+        ShizukuManager.execQuiet("settings put system pointer_speed $pointer")
+        ShizukuManager.execQuiet("settings put system touch_major_min $major")
     }
     fun revertSensitivity() {
         ShizukuManager.execQuiet("settings delete secure touch_blocking_period")
+        ShizukuManager.execQuiet("settings delete system pointer_speed")
         ShizukuManager.execQuiet("settings delete system touch_major_min")
-    }
-
-    // In-game sensitivity H/V (0..100)
-    fun setSensHV(h: Int, v: Int) {
-        val hf = 0.3f + (h.coerceIn(0, 100) / 100f) * 1.4f
-        ShizukuManager.execQuiet("settings put system pointer_speed $hf")
-        ShizukuManager.execQuiet("settings put secure touch_blocking_period ${(100 - h).coerceAtLeast(0) * 2}")
-        ShizukuManager.execQuiet("settings put system touch_major_min ${(v / 10).coerceAtLeast(1) + 4}")
     }
 
     fun applyRendering(preset: Int): String {
