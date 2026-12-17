@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lipp.tools.service.OverlayService
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.ui.*
 import com.lipp.tools.util.Permissions
@@ -63,6 +64,14 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resetFeatureFlagsIfNoShizuku()
+    }
+
+    // Kalau activity di-destroy bukan karena rotation/config change → matikan semua
+    override fun onDestroy() {
+        super.onDestroy()
+        if (!isChangingConfigurations) {
+            runCatching { OverlayService.shutdown(this) }
+        }
     }
 
     private fun resetFeatureFlagsIfNoShizuku() {
