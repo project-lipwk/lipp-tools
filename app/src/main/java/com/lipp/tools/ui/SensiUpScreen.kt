@@ -32,24 +32,34 @@ import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.Prefs
 
 data class ResPreset(val name: String, val w: Int, val h: Int, val dpi: Int)
-val resPresets = listOf(
-    ResPreset("HD+ 720×1600", 720, 1600, 230),
-    ResPreset("FHD+ 1080×2400", 1080, 2400, 395),
-    ResPreset("FHD 1080×1920", 1080, 1920, 400),
-    ResPreset("HD 720×1280", 720, 1280, 280),
-    ResPreset("QHD 1440×3200", 1440, 3200, 515)
-)
 
 @Composable
 fun SensiUpScreen() {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
-    var w by remember { mutableStateOf(prefs.resW.toString()) }
-    var h by remember { mutableStateOf(prefs.resH.toString()) }
-    var dpi by remember { mutableStateOf(prefs.resDpi.toString()) }
+    val dm = ctx.resources.displayMetrics
+    val origW = dm.widthPixels
+    val origH = dm.heightPixels
+    val origDpi = dm.densityDpi
+
+    var w by remember { mutableStateOf(origW.toString()) }
+    var h by remember { mutableStateOf(origH.toString()) }
+    var dpi by remember { mutableStateOf(origDpi.toString()) }
     var currentSize by remember { mutableStateOf("—") }
     var currentDensity by remember { mutableStateOf("—") }
     var showPreset by remember { mutableStateOf(false) }
+
+    // Daftar preset: Original HP + preset umum
+    val presets = remember {
+        listOf(
+            ResPreset("Original HP", origW, origH, origDpi),
+            ResPreset("HD+ 720×1600", 720, 1600, 230),
+            ResPreset("FHD+ 1080×2400", 1080, 2400, 395),
+            ResPreset("FHD 1080×1920", 1080, 1920, 400),
+            ResPreset("HD 720×1280", 720, 1280, 280),
+            ResPreset("QHD 1440×3200", 1440, 3200, 515)
+        )
+    }
 
     fun refreshCurrent() {
         if (!ShizukuManager.isGranted()) {
@@ -59,8 +69,8 @@ fun SensiUpScreen() {
         }
         val s = ShizukuManager.exec("wm size").trim()
         val d = ShizukuManager.exec("wm density").trim()
-        currentSize = s.lines().lastOrNull()?.trim() ?: s
-        currentDensity = d.lines().lastOrNull()?.trim() ?: d
+        currentSize = s.lines().lastOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: s.ifEmpty { "—" }
+        currentDensity = d.lines().lastOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: d.ifEmpty { "—" }
     }
 
     LaunchedEffect(Unit) { refreshCurrent() }
@@ -100,10 +110,13 @@ fun SensiUpScreen() {
 
             Spacer(Modifier.height(14.dp))
 
-            // Current state
-            GlassInfo("Resolusi aktif", currentSize)
+            // Info: resolusi asli HP
+            GlassInfo("Resolusi asli HP", "${origW} × ${origH} @ ${origDpi} dpi")
             Spacer(Modifier.height(6.dp))
-            GlassInfo("Density aktif", currentDensity)
+            // Info: resolusi aktif
+            GlassInfo("Resolusi aktif sekarang", currentSize)
+            Spacer(Modifier.height(6.dp))
+            GlassInfo("Density aktif sekarang", currentDensity)
 
             Spacer(Modifier.height(14.dp))
 
@@ -121,7 +134,7 @@ fun SensiUpScreen() {
             }
             if (showPreset) {
                 Spacer(Modifier.height(6.dp))
-                resPresets.forEach { p ->
+                presets.forEach { p ->
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 3.dp)
                             .clip(RoundedCornerShape(10.dp))
@@ -135,6 +148,12 @@ fun SensiUpScreen() {
                         Column(Modifier.weight(1f)) {
                             Text(p.name, color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Text("${p.w} × ${p.h} · ${p.dpi} dpi", color = LippDim, fontSize = 10.sp)
+                        }
+                        if (p.name == "Original HP") {
+                            Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue.copy(0.2f))
+                                .padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                Text("DEFAULT", color = LippBlue, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                         Icon(Icons.Default.ChevronRight, null, tint = LippDim)
                     }
@@ -154,7 +173,22 @@ fun SensiUpScreen() {
             Spacer(Modifier.height(8.dp))
             ResField(dpi, { dpi = it }, "Den", Modifier.fillMaxWidth())
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(50))
+                        .background(Color(0xFF232329))
+                        .border(1.dp, LippBlue.copy(0.4f), RoundedCornerShape(50))
+                        .clickable {
+                            w = origW.toString(); h = origH.toString(); dpi = origDpi.toString()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Pakai Default HP", color = LippBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
 
             // Apply
             Box(
@@ -162,13 +196,18 @@ fun SensiUpScreen() {
                     .background(LippBlue)
                     .clickable {
                         val iw = w.toIntOrNull(); val ih = h.toIntOrNull(); val id = dpi.toIntOrNull()
-                        if (iw == null || ih == null || id == null || iw < 240 || ih < 320 || id < 100) {
+                        if (iw == null || ih == null || id == null) {
                             Toast.makeText(ctx, "Input nggak valid", Toast.LENGTH_SHORT).show()
+                            return@clickable
+                        }
+                        if (iw < 240 || iw > 4096 || ih < 320 || ih > 4096 || id < 100 || id > 800) {
+                            Toast.makeText(ctx, "Range: W 240–4096, H 320–4096, DPI 100–800",
+                                Toast.LENGTH_LONG).show()
                             return@clickable
                         }
                         gate {
                             prefs.resW = iw; prefs.resH = ih; prefs.resDpi = id
-                            val out = AdbTweaks.applyResolution(iw, ih, id)
+                            AdbTweaks.applyResolution(iw, ih, id)
                             Toast.makeText(ctx, "Applied: ${iw}×${ih} @ ${id}dpi", Toast.LENGTH_SHORT).show()
                             refreshCurrent()
                         }
@@ -178,22 +217,22 @@ fun SensiUpScreen() {
 
             Spacer(Modifier.height(10.dp))
 
-            // Reset
+            // Reset ke default HP
             Box(
                 Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(50))
                     .background(Color(0xFF232329))
                     .border(1.dp, LippGlassBorder, RoundedCornerShape(50))
                     .clickable {
                         gate {
-                            prefs.resW = 720; prefs.resH = 1604; prefs.resDpi = 230
-                            w = "720"; h = "1604"; dpi = "230"
+                            prefs.resW = origW; prefs.resH = origH; prefs.resDpi = origDpi
+                            w = origW.toString(); h = origH.toString(); dpi = origDpi.toString()
                             AdbTweaks.resetResolution()
-                            Toast.makeText(ctx, "Resolution di-reset ke default", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, "Resolution di-reset ke default HP", Toast.LENGTH_SHORT).show()
                             refreshCurrent()
                         }
                     },
                 contentAlignment = Alignment.Center
-            ) { Text("Reset Resolution", color = LippText, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+            ) { Text("Reset Resolution (default HP)", color = LippText, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
 
             Spacer(Modifier.height(10.dp))
             Text(
