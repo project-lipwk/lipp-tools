@@ -126,6 +126,12 @@ class Prefs(ctx: Context) {
     var licenseKey: String
         get() = sp.getString("license_key", "") ?: ""
         set(v) { sp.edit().putString("license_key", v).apply() }
+    var licenseExpiry: Long
+        get() = sp.getLong("license_expiry", Long.MAX_VALUE)
+        set(v) { sp.edit().putLong("license_expiry", v).apply() }
+    var licenseRole: String
+        get() = sp.getString("license_role", "MEMBER") ?: "MEMBER"
+        set(v) { sp.edit().putString("license_role", v).apply() }
     var isAdmin: Boolean
         get() = sp.getBoolean("is_admin", false)
         set(v) { sp.edit().putBoolean("is_admin", v).apply() }

@@ -5,13 +5,20 @@ import android.provider.Settings
 import java.security.MessageDigest
 import java.security.SecureRandom
 import android.util.Base64
+import org.json.JSONObject
+
+enum class KeyRole { MEMBER, ADMIN }
+
+data class KeyData(
+    val key: String,
+    val role: KeyRole,
+    val expiresAt: Long  // epoch ms, Long.MAX_VALUE untuk permanent
+)
 
 object License {
-    // Semua admin key di sini — tambah kalo mau banyak admin
-    private val ADMIN_KEYS = listOf(
-        "LIPP-DEV-LIPP-TOOLS"
-    )
+    private val ADMIN_KEYS = listOf("LIPP-DEV-LIPP-TOOLS")
 
+    // hardcoded pembeli key format lama — tetap valid member + permanent
     private val encoded = listOf(
         "TElQUC1URVNULTEyMzQtQUJDRA==",   // LIPP-TEST-1234-ABCD
         "TElQUC1QUk8tMjAyNi05OTk5",       // LIPP-PRO-2026-9999
@@ -27,33 +34,65 @@ object License {
         return ADMIN_KEYS.any { it.uppercase() == k }
     }
 
-    fun isValid(ctx: Context, key: String): Boolean {
-        val k = key.trim().uppercase()
-        if (isAdmin(k)) return true
-        val list = encoded.map { decode(it) }
-        if (k in list) return true
-        val prefs = Prefs(ctx)
-        return k in prefs.generatedKeys
+    // key generated disimpan di Prefs.generatedKeys format "KEY|role|expiresAt"
+    private fun parseGenerated(entry: String): KeyData? {
+        val parts = entry.split("|")
+        if (parts.size != 3) return null
+        val key = parts[0].uppercase()
+        val role = when (parts[1].uppercase()) { "ADMIN" -> KeyRole.ADMIN; else -> KeyRole.MEMBER }
+        val exp = parts[2].toLongOrNull() ?: Long.MAX_VALUE
+        return KeyData(key, role, exp)
     }
 
-    fun generateKey(): String {
+    fun allGenerated(ctx: Context): List<KeyData> =
+        Prefs(ctx).generatedKeys.mapNotNull { parseGenerated(it) }
+
+    fun lookup(ctx: Context, key: String): KeyData? {
+        val k = key.trim().uppercase()
+        if (ADMIN_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE)
+        if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE)
+        return allGenerated(ctx).firstOrNull { it.key == k }
+    }
+
+    fun isValid(ctx: Context, key: String): Boolean {
+        val data = lookup(ctx, key) ?: return false
+        return System.currentTimeMillis() <= data.expiresAt
+    }
+
+    fun isAdminByCtx(ctx: Context, key: String): Boolean =
+        lookup(ctx, key)?.role == KeyRole.ADMIN
+
+    fun roleOf(ctx: Context, key: String): KeyRole? = lookup(ctx, key)?.role
+    fun expiryOf(ctx: Context, key: String): Long? = lookup(ctx, key)?.expiresAt
+
+    fun daysRemaining(expiresAt: Long): Int? {
+        if (expiresAt == Long.MAX_VALUE) return null // permanent
+        val diff = expiresAt - System.currentTimeMillis()
+        if (diff <= 0) return 0
+        return (diff / (24 * 60 * 60 * 1000L)).toInt()
+    }
+
+    fun generateKey(role: KeyRole, durationDays: Int?): String {
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         val rnd = SecureRandom()
         fun block() = (1..4).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
-        return "LIPP-${block()}-${block()}-${block()}"
+        val key = "LIPP-${block()}-${block()}-${block()}"
+        val expires = if (durationDays == null) Long.MAX_VALUE
+            else System.currentTimeMillis() + durationDays.toLong() * 24 * 60 * 60 * 1000L
+        return key + "|" + role.name + "|" + expires
     }
 
-    fun addGeneratedKey(ctx: Context, key: String) {
+    fun addGeneratedKey(ctx: Context, entry: String) {
         val prefs = Prefs(ctx)
         val cur = prefs.generatedKeys.toMutableSet()
-        cur.add(key.trim().uppercase())
+        cur.add(entry)
         prefs.generatedKeys = cur
     }
 
-    fun removeGeneratedKey(ctx: Context, key: String) {
+    fun removeGeneratedKey(ctx: Context, entry: String) {
         val prefs = Prefs(ctx)
         val cur = prefs.generatedKeys.toMutableSet()
-        cur.remove(key.trim().uppercase())
+        cur.remove(entry)
         prefs.generatedKeys = cur
     }
 
