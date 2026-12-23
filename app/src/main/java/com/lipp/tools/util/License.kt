@@ -11,7 +11,8 @@ enum class KeyRole { MEMBER, ADMIN, DEVELOPER }
 data class KeyData(
     val key: String,
     val role: KeyRole,
-    val expiresAt: Long
+    val expiresAt: Long,
+    val owner: String
 )
 
 object License {
@@ -36,7 +37,7 @@ object License {
 
     private fun parseGenerated(entry: String): KeyData? {
         val parts = entry.split("|")
-        if (parts.size != 3) return null
+        if (parts.size < 3) return null
         val key = parts[0].uppercase()
         val role = when (parts[1].uppercase()) {
             "DEVELOPER" -> KeyRole.DEVELOPER
@@ -44,16 +45,23 @@ object License {
             else -> KeyRole.MEMBER
         }
         val exp = parts[2].toLongOrNull() ?: Long.MAX_VALUE
-        return KeyData(key, role, exp)
+        val owner = if (parts.size >= 4) parts[3].uppercase() else "UNKNOWN"
+        return KeyData(key, role, exp, owner)
     }
 
     fun allGenerated(ctx: Context): List<KeyData> =
         Prefs(ctx).generatedKeys.mapNotNull { parseGenerated(it) }
 
+    fun allGeneratedByOwner(ctx: Context, ownerKey: String): List<KeyData> {
+        val owner = ownerKey.trim().uppercase()
+        if (isDeveloper(owner)) return allGenerated(ctx)
+        return allGenerated(ctx).filter { it.owner == owner }
+    }
+
     fun lookup(ctx: Context, key: String): KeyData? {
         val k = key.trim().uppercase()
-        if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE)
-        if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE)
+        if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k)
+        if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HARDCODED")
         return allGenerated(ctx).firstOrNull { it.key == k }
     }
 
@@ -90,15 +98,23 @@ object License {
         return "%02d:%02d:%02d".format(h, m, s)
     }
 
-    // Generate: LIPPX-XXXX-XXXX (2 blok 4 char)
-    fun generateKey(role: KeyRole, durationDays: Int?): String {
+    // Generate:
+    //   MEMBER   -> LIPPX-XXXX-XXXX-XXXX
+    //   ADMIN    -> LIPPX-ADMIN-XXXX-XXXX
+    //   DEVELOPER -> tidak di-generate lewat admin panel
+    fun generateKey(role: KeyRole, durationDays: Int?, ownerKey: String): String {
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         val rnd = SecureRandom()
         fun block() = (1..4).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
-        val key = "LIPPX-${block()}-${block()}-${block()}"
+        val key = when (role) {
+            KeyRole.ADMIN -> "LIPPX-ADMIN-${block()}-${block()}"
+            KeyRole.MEMBER -> "LIPPX-${block()}-${block()}-${block()}"
+            KeyRole.DEVELOPER -> "LIPPX-DEV-${block()}-${block()}"
+        }
         val expires = if (durationDays == null) Long.MAX_VALUE
             else System.currentTimeMillis() + durationDays.toLong() * 24 * 60 * 60 * 1000L
-        return key + "|" + role.name + "|" + expires
+        val owner = ownerKey.trim().uppercase()
+        return "$key|${role.name}|$expires|$owner"
     }
 
     fun addGeneratedKey(ctx: Context, entry: String) {
