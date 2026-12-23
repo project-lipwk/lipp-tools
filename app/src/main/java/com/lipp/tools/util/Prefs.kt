@@ -120,6 +120,19 @@ class Prefs(ctx: Context) {
         get() = HashSet(sp.getStringSet("lib_pkgs", setOf("com.dts.freefireth", "com.dts.freefiremax")) ?: emptySet())
         set(v) { sp.edit().putStringSet("lib_pkgs", HashSet(v)).apply() }
 
+    var licenseValid: Boolean
+        get() = sp.getBoolean("license_valid", false)
+        set(v) { sp.edit().putBoolean("license_valid", v).apply() }
+    var licenseKey: String
+        get() = sp.getString("license_key", "") ?: ""
+        set(v) { sp.edit().putString("license_key", v).apply() }
+    var isAdmin: Boolean
+        get() = sp.getBoolean("is_admin", false)
+        set(v) { sp.edit().putBoolean("is_admin", v).apply() }
+    var generatedKeys: Set<String>
+        get() = HashSet(sp.getStringSet("gen_keys", emptySet()) ?: emptySet())
+        set(v) { sp.edit().putStringSet("gen_keys", HashSet(v)).apply() }
+
     fun toggleLibrary(pkg: String): Boolean {
         val cur = libraryPackages.toMutableSet()
         val added = !cur.contains(pkg)
@@ -132,5 +145,4 @@ class Prefs(ctx: Context) {
     fun addPlayTime(pkg: String, mins: Int) {
         sp.edit().putInt("pt_$pkg", playTimeMinutes(pkg) + mins).apply()
     }
-
 }
