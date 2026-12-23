@@ -15,7 +15,6 @@ data class KeyData(
 )
 
 object License {
-    // Developer key — jangan di-share, cuma buat developer utama
     private val DEVELOPER_KEYS = listOf("LIPPX-DEV-NOVAX")
 
     private val encoded = listOf(
@@ -91,11 +90,12 @@ object License {
         return "%02d:%02d:%02d".format(h, m, s)
     }
 
+    // Generate: LIPPX-XXXX-XXXX (2 blok 4 char)
     fun generateKey(role: KeyRole, durationDays: Int?): String {
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         val rnd = SecureRandom()
         fun block() = (1..4).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
-        val key = "LIPP-${block()}-${block()}-${block()}"
+        val key = "LIPPX-${block()}-${block()}"
         val expires = if (durationDays == null) Long.MAX_VALUE
             else System.currentTimeMillis() + durationDays.toLong() * 24 * 60 * 60 * 1000L
         return key + "|" + role.name + "|" + expires

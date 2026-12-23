@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,7 +32,7 @@ import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
 private const val WA_SELLER_NUMBER = "6288213825674"
-private const val WA_SELLER_TEXT = "Halo, saya mau beli lissensi Nova X"
+private const val WA_SELLER_TEXT = "Halo, saya mau beli lisensi Nova X"
 
 @Composable
 fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
@@ -39,6 +41,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
     var key by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var remember by remember { mutableStateOf(prefs.rememberMe) }
+    var showKey by remember { mutableStateOf(false) } // default hidden
 
     fun openWhatsApp() {
         val url = "https://wa.me/$WA_SELLER_NUMBER?text=" + Uri.encode(WA_SELLER_TEXT)
@@ -58,26 +61,42 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
         Text("KEY LISENSI", color = LippBlue, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(20.dp))
 
-        Box(
+        // Field input + tombol hide/show
+        Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                 .background(Color(0xFF14161C))
                 .border(1.dp, if (error != null) Color.Red else LippBlue.copy(0.4f), RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 14.dp)
+                .padding(horizontal = 14.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            BasicTextField(
-                value = key,
-                onValueChange = { key = it.uppercase(); error = null },
-                singleLine = true,
-                textStyle = TextStyle(color = LippText, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
-                cursorBrush = SolidColor(LippBlue),
-                modifier = Modifier.fillMaxWidth(),
-                decorationBox = { inner ->
-                    if (key.isEmpty()) Text("LIPP-XXXX-XXXX-XXXX", color = LippDim, fontSize = 16.sp,
-                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                    inner()
-                }
-            )
+            Box(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                BasicTextField(
+                    value = key,
+                    onValueChange = { key = it.uppercase(); error = null },
+                    singleLine = true,
+                    visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
+                    textStyle = TextStyle(color = LippText, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                    cursorBrush = SolidColor(LippBlue),
+                    modifier = Modifier.fillMaxWidth(),
+                    decorationBox = { inner ->
+                        if (key.isEmpty()) Text("LIPPX-XXXX-XXXX", color = LippDim, fontSize = 16.sp,
+                            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        inner()
+                    }
+                )
+            }
+            IconButton(
+                onClick = { showKey = !showKey },
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(
+                    imageVector = if (showKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    contentDescription = if (showKey) "Sembunyikan key" else "Tampilkan key",
+                    tint = LippBlue
+                )
+            }
         }
+
         error?.let {
             Spacer(Modifier.height(8.dp))
             Text(it, color = Color.Red, fontSize = 12.sp)
@@ -112,7 +131,6 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
 
         Spacer(Modifier.height(12.dp))
 
-        // DAPATKAN LISENSI — tanpa ikon Chat, cuma teks
         Box(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(50))
                 .background(Color(0xFF232329))
@@ -160,7 +178,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                 .border(1.dp, LippBlue.copy(0.4f), RoundedCornerShape(24.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Text("LP", color = LippBlue, fontSize = 48.sp, fontWeight = FontWeight.Black)
+            Text("NX", color = LippBlue, fontSize = 48.sp, fontWeight = FontWeight.Black)
         }
     }
 }
