@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lipp.tools.util.KeyRole
-import com.lipp.tools.util.KeyData
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
@@ -34,7 +33,9 @@ fun AdminScreen() {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val myKey = remember { prefs.licenseKey }
-    val isDev = remember { License.isDeveloper(myKey) }
+    val selfRole = remember { License.roleOf(ctx, myKey) ?: KeyRole.MEMBER }
+    val isDev = selfRole == KeyRole.DEVELOPER
+    val isOwner = selfRole == KeyRole.OWNER
     var keys by remember { mutableStateOf(License.allGeneratedByOwner(ctx, myKey)) }
     var latest by remember { mutableStateOf<Pair<String, String>?>(null) }
     var role by remember { mutableStateOf(KeyRole.MEMBER) }
@@ -57,38 +58,43 @@ fun AdminScreen() {
 
         Column(Modifier.fillMaxWidth().glassCard().padding(14.dp)) {
             Text(
-                if (isDev) "Developer: akses penuh" else "Admin: akses terbatas",
+                when {
+                    isDev -> "Developer: akses penuh (lihat semua key)"
+                    isOwner -> "Owner: lihat key milik sendiri"
+                    else -> "Admin: lihat key milik sendiri"
+                },
                 color = LippBlue, fontWeight = FontWeight.Bold
             )
             Text("Total key terlihat: ${keys.size}", color = LippDim, fontSize = 12.sp)
             Text(
-                if (isDev) "Developer bisa lihat semua key (admin + developer)."
-                else "Admin cuma bisa lihat key yang kamu generate sendiri (owner = key kamu).",
+                if (isDev) "Developer bisa lihat semua key (developer + owner + admin + member)."
+                else "Hanya bisa lihat key yang kamu generate sendiri (owner = key kamu).",
                 color = LippDim, fontSize = 11.sp, lineHeight = 15.sp
             )
         }
 
         Spacer(Modifier.height(14.dp))
 
-        // Role selector — MEMBER atau ADMIN (DEVELOPER nggak di-generate)
+        // Role selector — MEMBER / ADMIN / OWNER
         Text("ROLE", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(KeyRole.MEMBER to "Member", KeyRole.ADMIN to "Admin").forEach { (r, label) ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(
+                Triple(KeyRole.MEMBER, "Member", "LIPPX-XXXX-XXXX-XXXX"),
+                Triple(KeyRole.ADMIN, "Admin", "LIPPX-ADMIN-XXXX-XXXX"),
+                Triple(KeyRole.OWNER, "Owner", "LIPPX-OWNER-XXXX-XXXX")
+            ).forEach { (r, label, hint) ->
                 val sel = role == r
                 Box(
-                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(12.dp))
+                    Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(12.dp))
                         .background(if (sel) LippBlue.copy(0.25f) else Color(0xFF14161C))
                         .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(12.dp))
                         .clickable { role = r },
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(label, color = if (sel) LippBlue else LippText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(
-                            if (r == KeyRole.ADMIN) "LIPPX-ADMIN-XXXX-XXXX" else "LIPPX-XXXX-XXXX-XXXX",
-                            color = LippDim, fontSize = 8.sp
-                        )
+                        Text(label, color = if (sel) LippBlue else LippText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(hint, color = LippDim, fontSize = 7.sp)
                     }
                 }
             }
@@ -96,7 +102,6 @@ fun AdminScreen() {
 
         Spacer(Modifier.height(14.dp))
 
-        // Duration selector
         Text("DURASI", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -153,8 +158,8 @@ fun AdminScreen() {
                     val exp = data[2].toLongOrNull() ?: Long.MAX_VALUE
                     val expLabel = if (exp == Long.MAX_VALUE) "Permanen"
                         else "${((exp - System.currentTimeMillis()) / 86400000L).toInt().coerceAtLeast(0)} hari lagi"
-                    Text("${roleStr} · $expLabel · owner: ${if (data.size >= 4) data[3].take(18) else "?"}",
-                        color = LippDim, fontSize = 10.sp)
+                    val ownerShort = if (isDev) " · owner: ${if (data.size >= 4) data[3].take(18) else "?"}" else ""
+                    Text("${roleStr} · $expLabel$ownerShort", color = LippDim, fontSize = 10.sp)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
