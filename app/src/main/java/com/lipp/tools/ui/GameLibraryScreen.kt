@@ -33,7 +33,7 @@ import com.lipp.tools.util.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val iconCache = mutableMapOf<String, Bitmap?>()
+private val iconCache = mutableMapOf<String, Bitmap>()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,21 +44,23 @@ fun GameLibraryScreen() {
     var allApps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     var showSheet by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
+    var ready by remember { mutableStateOf(false) }
 
-    // Preload scan + icon di IO (sebelum sheet dibuka)
     LaunchedEffect(Unit) {
-        allApps = withContext(Dispatchers.IO) { AppScanner.scanAll(ctx) }
+        val apps = withContext(Dispatchers.IO) { AppScanner.scanAll(ctx) }
+        allApps = apps
         library = prefs.libraryPackages
+        val pkgs = (library + apps.take(40).map { it.packageName }).toSet()
         withContext(Dispatchers.IO) {
-            allApps.take(50).forEach { app ->
-                if (!iconCache.containsKey(app.packageName)) {
-                    iconCache[app.packageName] = loadAppIcon(ctx, app.packageName, 88)
+            pkgs.forEach { pkg ->
+                if (!iconCache.containsKey(pkg)) {
+                    loadAppIcon(ctx, pkg, 128)?.let { iconCache[pkg] = it }
                 }
             }
         }
+        ready = true
     }
 
-    // Pre-render sheet state biar instan saat di-tap
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -101,6 +103,10 @@ fun GameLibraryScreen() {
                 Text("Belum ada game di library", color = LippDim, fontSize = 13.sp)
                 Spacer(Modifier.height(6.dp))
                 Text("Tap \"Add Game\" untuk menambahkan aplikasi", color = LippDim, fontSize = 11.sp)
+            }
+        } else if (!ready) {
+            Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                CircularProgressIndicator(color = LippBlue, modifier = Modifier.size(24.dp))
             }
         } else {
             libraryApps.forEach { app ->
@@ -149,15 +155,16 @@ fun GameLibraryScreen() {
                     }
                 }
 
-                // Preload icon yg belum (background)
                 LaunchedEffect(filtered) {
                     withContext(Dispatchers.IO) {
-                        filtered.take(50).forEach { pkg ->
+                        filtered.forEach { pkg ->
                             if (!iconCache.containsKey(pkg.packageName)) {
-                                iconCache[pkg.packageName] = loadAppIcon(ctx, pkg.packageName, 88)
+                                loadAppIcon(ctx, pkg.packageName, 96)?.let { iconCache[pkg.packageName] = it }
                             }
                         }
                     }
+                    ready = !ready
+                    ready = !ready
                 }
 
                 Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
@@ -186,11 +193,12 @@ private fun launchApp(ctx: Context, pkg: String) {
 
 private fun loadAppIcon(ctx: Context, pkg: String, sizePx: Int): Bitmap? {
     return try {
-        val d = ctx.packageManager.getApplicationIcon(pkg)
+        val pm = ctx.packageManager
+        val d = pm.getApplicationIcon(pkg)
         when (d) {
             is android.graphics.drawable.AdaptiveIconDrawable -> d.toBitmap(sizePx, sizePx)
             is android.graphics.drawable.BitmapDrawable -> d.bitmap
-            else -> null
+            else -> d.toBitmap(sizePx, sizePx)
         }
     } catch (_: Exception) { null }
 }
@@ -231,10 +239,24 @@ fun SheetRow(ctx: Context, app: InstalledApp, inLibrary: Boolean, onToggle: () -
 
 @Composable
 fun AppIcon(ctx: Context, pkg: String, size: Int) {
-    val bmp = remember(pkg) { iconCache[pkg] }
+    // Baca cache langsung (no remember key) → selalu update kalau cache berubah
+    val bmp = iconCache[pkg] ?: run {
+        val loaded = loadAppIcon(ctx, pkg, size * 3)
+        if (loaded != null) iconCache[pkg] = loaded
+        loaded
+    }
     Box(Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2A2A33)),
         contentAlignment = Alignment.Center) {
-        if (bmp != null) Image(bmp.asImageBitmap(), null, modifier = Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)))
-        else Icon(Icons.Default.Android, null, tint = LippDim, modifier = Modifier.size((size * 0.55).dp))
+        if (bmp != null) {
+            Image(bmp.asImageBitmap(), null, modifier = Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)))
+        } else {
+            // Fallback: huruf awal package — BUKAN Icons.Default.Android
+            Text(
+                pkg.firstOrNull()?.uppercase() ?: "?",
+                color = LippBlue,
+                fontSize = (size * 0.45).sp,
+                fontWeight = FontWeight.Black
+            )
+        }
     }
 }
