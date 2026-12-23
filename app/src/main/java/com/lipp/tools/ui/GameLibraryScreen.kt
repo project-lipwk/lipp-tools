@@ -69,7 +69,7 @@ fun GameLibraryScreen() {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(16.dp)) {
             Text("GAME GENIE", color = LippDim, fontSize = 10.sp, letterSpacing = 1.sp)
-            Text("Lipp Tools", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text("NOVA X", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text("V 1.0", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             Text("Token", color = LippDim, fontSize = 11.sp)
