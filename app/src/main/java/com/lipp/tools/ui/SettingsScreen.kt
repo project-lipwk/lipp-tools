@@ -41,12 +41,21 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         }
     }
 
-    val role = prefs.licenseRole
-    val days = License.daysRemaining(prefs.licenseExpiry)
-    val expLabel = when {
-        !prefs.licenseValid -> "Belum"
-        days == null -> "Permanen"
-        else -> "$days hari lagi"
+    val role = if (prefs.isAdmin) "ADMIN" else "MEMBER"
+    val roleIcon = if (prefs.isAdmin) Icons.Default.AdminPanelSettings else Icons.Default.Person
+    val daysLeft = License.daysRemaining(prefs.licenseExpiry)
+    val expiryText = when {
+        !prefs.licenseValid -> "—"
+        prefs.licenseExpiry == Long.MAX_VALUE -> "Permanen"
+        daysLeft == null -> "—"
+        daysLeft <= 0 -> "EXPIRED"
+        else -> "$daysLeft hari lagi"
+    }
+    val expiryIcon = when {
+        !prefs.licenseValid -> Icons.Default.HelpOutline
+        prefs.licenseExpiry == Long.MAX_VALUE -> Icons.Default.AllInclusive
+        daysLeft != null && daysLeft <= 0 -> Icons.Default.Warning
+        else -> Icons.Default.Timer
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -84,10 +93,9 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         }
 
         SectionTitle("Profile")
-        InfoRow("Lisensi:", role, Icons.Default.Key)
-        InfoRow("Expired remaining:", expLabel, Icons.Default.CalendarToday)
+        InfoRow("Role:", role, roleIcon)
+        InfoRow("Expired remaining:", expiryText, expiryIcon)
         InfoRow("Key:", prefs.licenseKey.ifEmpty { "-" }, Icons.Default.VpnKey)
-        InfoRow("Remember me:", if (prefs.rememberMe) "ON" else "OFF", Icons.Default.Save)
 
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
