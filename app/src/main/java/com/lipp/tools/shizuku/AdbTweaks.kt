@@ -2,28 +2,12 @@ package com.lipp.tools.shizuku
 
 object AdbTweaks {
 
-    // Touch Manager: 0=Slow .. 4=Ultra
-    // Slow (0) = tidak responsif, Normal (1) = default, Balanced (2) = mayan,
-    // High (3) = responsif banget, Ultra (4) = sangat responsif.
     fun setTouchLevel(single: Int, multi: Int) {
         val s = single.coerceIn(0, 4)
         val m = multi.coerceIn(0, 4)
-        // blocking period: slow -> tinggi (lag), ultra -> 0 (instan)
-        val sBlock = when (s) {
-            0 -> 250
-            1 -> 120
-            2 -> 60
-            3 -> 20
-            else -> 0
-        }
-        val mBlock = when (m) {
-            0 -> 600
-            1 -> 300
-            2 -> 150
-            3 -> 60
-            else -> 0
-        }
-        val pointer = 0.35f + s * 0.15f   // 0.35 .. 0.95
+        val sBlock = when (s) { 0 -> 250; 1 -> 120; 2 -> 60; 3 -> 20; else -> 0 }
+        val mBlock = when (m) { 0 -> 600; 1 -> 300; 2 -> 150; 3 -> 60; else -> 0 }
+        val pointer = 0.35f + s * 0.15f
         ShizukuManager.execQuiet("settings put secure touch_blocking_period $sBlock")
         ShizukuManager.execQuiet("settings put secure multi_press_timeout $mBlock")
         ShizukuManager.execQuiet("settings put system pointer_speed $pointer")
@@ -43,17 +27,12 @@ object AdbTweaks {
         ShizukuManager.execQuiet("settings delete system pointer_speed")
     }
 
-    // Sensitivity 1..10: 1..5 licin banget, 5..10 ultra max licin.
-    // Level 1 sudah licin, naik ke 10 makin ekstrem.
+    // Sensitivity 1..10: 1 = paling kalem (sedang), 10 = paling licin
     fun setSensitivityLevel(level: Int) {
         val lv = level.coerceIn(1, 10)
-        // Level 1 = licin banget (blocking 60) ; level 10 = ultra max (blocking 0, pointer tinggi)
-        val blocking = when {
-            lv <= 5 -> 60 - (lv - 1) * 10     // 60,50,40,30,20
-            else -> 20 - (lv - 5) * 4          // 16,12,8,4,0
-        }.coerceAtLeast(0)
-        val pointer = 0.7f + lv * 0.08f       // 0.78 .. 1.50
-        val major = 4 + (lv / 2)              // 4 .. 9
+        val blocking = (100 - (lv - 1) * 11).coerceAtLeast(0)
+        val pointer = 0.55f + (lv - 1) * 0.12f
+        val major = 4 + (lv - 1) / 2
         ShizukuManager.execQuiet("settings put secure touch_blocking_period $blocking")
         ShizukuManager.execQuiet("settings put system pointer_speed $pointer")
         ShizukuManager.execQuiet("settings put system touch_major_min $major")

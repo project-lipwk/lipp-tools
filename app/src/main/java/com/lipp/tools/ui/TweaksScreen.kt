@@ -76,7 +76,7 @@ fun TweaksScreen() {
 
         ExpandCard(
             "Sensitivity Definition",
-            "Mengoptimalkan parameter input-response secara sistemik. Level 1-5 licin banget, 5-10 ultra max licin.",
+            "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
             Icons.Default.DirectionsRun, sens,
             { enabled ->
                 if (enabled && !requireShizuku()) { sens = false; prefs.sensitivityDef = false; return@ExpandCard }
@@ -84,7 +84,6 @@ fun TweaksScreen() {
                 if (enabled) AdbTweaks.setSensitivityLevel(sensLvl) else AdbTweaks.revertSensitivity()
             }
         ) {
-            Text("Sensitivity Level (1 = licin banget → 10 = ultra max licin):", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 (1..10).forEach { lvl ->
