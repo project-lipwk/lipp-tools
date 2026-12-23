@@ -132,4 +132,5 @@ class Prefs(ctx: Context) {
     fun addPlayTime(pkg: String, mins: Int) {
         sp.edit().putInt("pt_$pkg", playTimeMinutes(pkg) + mins).apply()
     }
+
 }
