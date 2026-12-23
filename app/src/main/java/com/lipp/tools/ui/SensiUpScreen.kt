@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.lipp.tools.shizuku.AdbTweaks
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.Prefs
+import kotlinx.coroutines.delay
 
 data class ResPreset(val name: String, val w: Int, val h: Int, val dpi: Int)
 
@@ -48,8 +49,8 @@ fun SensiUpScreen() {
     var currentSize by remember { mutableStateOf("—") }
     var currentDensity by remember { mutableStateOf("—") }
     var showPreset by remember { mutableStateOf(false) }
+    var refreshing by remember { mutableStateOf(false) }
 
-    // Daftar preset: Original HP + preset umum
     val presets = remember {
         listOf(
             ResPreset("Original HP", origW, origH, origDpi),
@@ -61,16 +62,20 @@ fun SensiUpScreen() {
         )
     }
 
-    fun refreshCurrent() {
+    suspend fun refreshCurrent() {
+        refreshing = true
         if (!ShizukuManager.isGranted()) {
             currentSize = "Shizuku belum aktif"
             currentDensity = "Shizuku belum aktif"
+            refreshing = false
             return
         }
+        delay(300) // tunggu wm size/density selesai di-apply
         val s = ShizukuManager.exec("wm size").trim()
         val d = ShizukuManager.exec("wm density").trim()
         currentSize = s.lines().lastOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: s.ifEmpty { "—" }
         currentDensity = d.lines().lastOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: d.ifEmpty { "—" }
+        refreshing = false
     }
 
     LaunchedEffect(Unit) { refreshCurrent() }
@@ -84,6 +89,9 @@ fun SensiUpScreen() {
         action()
         return true
     }
+
+    // scope buat coroutine refresh
+    val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
@@ -110,13 +118,11 @@ fun SensiUpScreen() {
 
             Spacer(Modifier.height(14.dp))
 
-            // Info: resolusi asli HP
             GlassInfo("Resolusi asli HP", "${origW} × ${origH} @ ${origDpi} dpi")
             Spacer(Modifier.height(6.dp))
-            // Info: resolusi aktif
-            GlassInfo("Resolusi aktif sekarang", currentSize)
+            GlassInfo("Resolusi aktif sekarang", if (refreshing) "Loading..." else currentSize)
             Spacer(Modifier.height(6.dp))
-            GlassInfo("Density aktif sekarang", currentDensity)
+            GlassInfo("Density aktif sekarang", if (refreshing) "Loading..." else currentDensity)
 
             Spacer(Modifier.height(14.dp))
 
@@ -208,8 +214,14 @@ fun SensiUpScreen() {
                         gate {
                             prefs.resW = iw; prefs.resH = ih; prefs.resDpi = id
                             AdbTweaks.applyResolution(iw, ih, id)
+                            // Langsung update field + info
+                            w = iw.toString()
+                            h = ih.toString()
+                            dpi = id.toString()
+                            currentSize = "${iw}x${ih}"
+                            currentDensity = "${id}"
                             Toast.makeText(ctx, "Applied: ${iw}×${ih} @ ${id}dpi", Toast.LENGTH_SHORT).show()
-                            refreshCurrent()
+                            scope.launch { refreshCurrent() }
                         }
                     },
                 contentAlignment = Alignment.Center
@@ -217,7 +229,7 @@ fun SensiUpScreen() {
 
             Spacer(Modifier.height(10.dp))
 
-            // Reset ke default HP
+            // Reset
             Box(
                 Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(50))
                     .background(Color(0xFF232329))
@@ -227,8 +239,10 @@ fun SensiUpScreen() {
                             prefs.resW = origW; prefs.resH = origH; prefs.resDpi = origDpi
                             w = origW.toString(); h = origH.toString(); dpi = origDpi.toString()
                             AdbTweaks.resetResolution()
+                            currentSize = "${origW}x${origH}"
+                            currentDensity = "${origDpi}"
                             Toast.makeText(ctx, "Resolution di-reset ke default HP", Toast.LENGTH_SHORT).show()
-                            refreshCurrent()
+                            scope.launch { refreshCurrent() }
                         }
                     },
                 contentAlignment = Alignment.Center
