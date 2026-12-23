@@ -5,25 +5,23 @@ import android.provider.Settings
 import java.security.MessageDigest
 import java.security.SecureRandom
 import android.util.Base64
-import org.json.JSONObject
 
 enum class KeyRole { MEMBER, ADMIN }
 
 data class KeyData(
     val key: String,
     val role: KeyRole,
-    val expiresAt: Long  // epoch ms, Long.MAX_VALUE untuk permanent
+    val expiresAt: Long
 )
 
 object License {
     private val ADMIN_KEYS = listOf("LIPP-DEV-LIPP-TOOLS")
 
-    // hardcoded pembeli key format lama — tetap valid member + permanent
     private val encoded = listOf(
-        "TElQUC1URVNULTEyMzQtQUJDRA==",   // LIPP-TEST-1234-ABCD
-        "TElQUC1QUk8tMjAyNi05OTk5",       // LIPP-PRO-2026-9999
-        "TElQUC1MSVBYLUdBTkctMDAwMQ==",   // LIPP-LIPX-GANG-0001
-        "TElQUC1ERVYtMDAwMC0wMDAw"        // LIPP-DEV-0000-0000
+        "TElQUC1URVNULTEyMzQtQUJDRA==",
+        "TElQUC1QUk8tMjAyNi05OTk5",
+        "TElQUC1MSVBYLUdBTkctMDAwMQ==",
+        "TElQUC1ERVYtMDAwMC0wMDAw"
     )
 
     private fun decode(s: String): String =
@@ -34,7 +32,6 @@ object License {
         return ADMIN_KEYS.any { it.uppercase() == k }
     }
 
-    // key generated disimpan di Prefs.generatedKeys format "KEY|role|expiresAt"
     private fun parseGenerated(entry: String): KeyData? {
         val parts = entry.split("|")
         if (parts.size != 3) return null
@@ -66,10 +63,24 @@ object License {
     fun expiryOf(ctx: Context, key: String): Long? = lookup(ctx, key)?.expiresAt
 
     fun daysRemaining(expiresAt: Long): Int? {
-        if (expiresAt == Long.MAX_VALUE) return null // permanent
+        if (expiresAt == Long.MAX_VALUE) return null
         val diff = expiresAt - System.currentTimeMillis()
         if (diff <= 0) return 0
         return (diff / (24 * 60 * 60 * 1000L)).toInt()
+    }
+
+    // Format sisa waktu: Permanen / X day (floor) / HH:MM:SS / EXPIRED
+    fun formatRemaining(expiresAt: Long): String {
+        if (expiresAt == Long.MAX_VALUE) return "Permanen"
+        val diff = expiresAt - System.currentTimeMillis()
+        if (diff <= 0) return "EXPIRED"
+        val days = diff / 86_400_000L
+        if (days >= 1) return "$days day"
+        val totalSec = diff / 1000
+        val h = totalSec / 3600
+        val m = (totalSec % 3600) / 60
+        val s = totalSec % 60
+        return "%02d:%02d:%02d".format(h, m, s)
     }
 
     fun generateKey(role: KeyRole, durationDays: Int?): String {
@@ -102,5 +113,4 @@ object License {
         val h = md.digest(id.toByteArray())
         return h.take(8).joinToString("") { "%02x".format(it) }.uppercase()
     }
-
 }
