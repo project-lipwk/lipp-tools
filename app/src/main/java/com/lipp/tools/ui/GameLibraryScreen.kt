@@ -30,6 +30,11 @@ import androidx.core.graphics.drawable.toBitmap
 import com.lipp.tools.util.AppScanner
 import com.lipp.tools.util.InstalledApp
 import com.lipp.tools.util.Prefs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+// cache bitmap icon di memory biar gak reload tiap recomposition
+private val iconCache = mutableMapOf<String, Bitmap?>()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,9 +46,21 @@ fun GameLibraryScreen() {
     var showSheet by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
 
+    // scan di IO thread, UI tetap responsif
     LaunchedEffect(Unit) {
-        allApps = AppScanner.scanAll(ctx)
+        allApps = withContext(Dispatchers.IO) { AppScanner.scanAll(ctx) }
         library = prefs.libraryPackages
+    }
+
+    // preload icon untuk library list (di IO)
+    LaunchedEffect(library) {
+        withContext(Dispatchers.IO) {
+            library.forEach { pkg ->
+                if (!iconCache.containsKey(pkg)) {
+                    iconCache[pkg] = loadAppIcon(ctx, pkg, 96)
+                }
+            }
+        }
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -53,13 +70,13 @@ fun GameLibraryScreen() {
             .clip(RoundedCornerShape(16.dp)).background(LippCard).padding(16.dp)) {
             Text("GAME GENIE", color = LippDim, fontSize = 10.sp, letterSpacing = 1.sp)
             Text("Lipp Tools", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text("V 1.0", color = LippRed, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("V 1.0", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             Text("Token", color = LippDim, fontSize = 11.sp)
             Text("Unlimited", color = LippText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF2A2A31))) {
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)).background(LippRed))
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)).background(LippBlue))
             }
         }
 
@@ -74,8 +91,12 @@ fun GameLibraryScreen() {
             }
         }
         Spacer(Modifier.height(10.dp))
-        val libraryApps = allApps.filter { library.contains(it.packageName) }
-        if (libraryApps.isEmpty()) {
+
+        val libraryApps = remember(library, allApps) {
+            allApps.filter { library.contains(it.packageName) }
+        }
+
+        if (libraryApps.isEmpty() && allApps.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Belum ada game di library", color = LippDim, fontSize = 13.sp)
                 Spacer(Modifier.height(6.dp))
@@ -83,9 +104,13 @@ fun GameLibraryScreen() {
             }
         } else {
             libraryApps.forEach { app ->
-                LibraryRow(ctx, app, prefs) {
-                    val i = ctx.packageManager.getLaunchIntentForPackage(app.packageName)
-                    if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); prefs.addPlayTime(app.packageName, 1) }
+                key(app.packageName) {
+                    LibraryRow(ctx, app, prefs) {
+                        // Launch langsung, tanpa tunggu apa-apa
+                        launchApp(ctx, app.packageName)
+                        // update playtime di background, jangan block
+                        prefs.addPlayTime(app.packageName, 1)
+                    }
                 }
             }
         }
@@ -93,25 +118,57 @@ fun GameLibraryScreen() {
     }
 
     if (showSheet) {
-        ModalBottomSheet(onDismissRequest = { showSheet = false; library = prefs.libraryPackages },
-            containerColor = Color(0xFF14141A), dragHandle = { BottomSheetDefaults.DragHandle() }) {
+        ModalBottomSheet(
+            onDismissRequest = { showSheet = false; library = prefs.libraryPackages },
+            containerColor = Color(0xFF14141A),
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Text("Add Apps", color = LippText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF1C1C22)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF1C1C22)).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Search, null, tint = LippDim, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    BasicTextField(value = search, onValueChange = { search = it }, modifier = Modifier.weight(1f), singleLine = true,
+                    BasicTextField(
+                        value = search,
+                        onValueChange = { search = it },
+                        modifier = Modifier.weight(1f), singleLine = true,
                         textStyle = TextStyle(color = LippText, fontSize = 14.sp),
-                        decorationBox = { inner -> if (search.isEmpty()) Text("Search Application", color = LippDim, fontSize = 14.sp); inner() })
+                        decorationBox = { inner ->
+                            if (search.isEmpty()) Text("Search Application", color = LippDim, fontSize = 14.sp)
+                            inner()
+                        }
+                    )
                 }
                 Spacer(Modifier.height(12.dp))
-                val filtered = allApps.filter { search.isEmpty() || it.name.contains(search, true) || it.packageName.contains(search, true) }
+
+                // Filter di memory (list udah ada), pake remember biar gak recompute tiap recomposition
+                val filtered = remember(search, allApps) {
+                    if (search.isEmpty()) allApps
+                    else allApps.filter {
+                        it.name.contains(search, true) || it.packageName.contains(search, true)
+                    }
+                }
+
+                // Preload icon buat sheet (background) biar scrolling mulus
+                LaunchedEffect(filtered) {
+                    withContext(Dispatchers.IO) {
+                        filtered.take(50).forEach { pkg ->
+                            if (!iconCache.containsKey(pkg.packageName)) {
+                                iconCache[pkg.packageName] = loadAppIcon(ctx, pkg.packageName, 88)
+                            }
+                        }
+                    }
+                }
+
                 Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
                     filtered.forEach { app ->
-                        SheetRow(ctx, app, library.contains(app.packageName)) {
-                            prefs.toggleLibrary(app.packageName)
-                            library = prefs.libraryPackages
+                        key(app.packageName) {
+                            SheetRow(ctx, app, library.contains(app.packageName)) {
+                                prefs.toggleLibrary(app.packageName)
+                                library = prefs.libraryPackages
+                            }
                         }
                     }
                 }
@@ -121,9 +178,29 @@ fun GameLibraryScreen() {
     }
 }
 
+private fun launchApp(ctx: Context, pkg: String) {
+    try {
+        val i = ctx.packageManager.getLaunchIntentForPackage(pkg) ?: return
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        ctx.startActivity(i)
+    } catch (_: Exception) {}
+}
+
+private fun loadAppIcon(ctx: Context, pkg: String, sizePx: Int): Bitmap? {
+    return try {
+        val d = ctx.packageManager.getApplicationIcon(pkg)
+        when (d) {
+            is android.graphics.drawable.AdaptiveIconDrawable -> d.toBitmap(sizePx, sizePx)
+            is android.graphics.drawable.BitmapDrawable -> d.bitmap
+            else -> null
+        }
+    } catch (_: Exception) { null }
+}
+
 @Composable
 fun LibraryRow(ctx: Context, app: InstalledApp, prefs: Prefs, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(LippCard).clickable(onClick = onClick).padding(12.dp),
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+        .clip(RoundedCornerShape(14.dp)).background(LippCard).clickable(onClick = onClick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         AppIcon(ctx, app.packageName, 48)
         Spacer(Modifier.width(12.dp))
@@ -145,26 +222,22 @@ fun SheetRow(ctx: Context, app: InstalledApp, inLibrary: Boolean, onToggle: () -
             Text("Play time: ${Prefs(ctx).playTimeMinutes(app.packageName)}m", color = LippDim, fontSize = 10.sp)
         }
         Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp))
-            .background(if (inLibrary) LippRed.copy(0.15f) else Color.Transparent)
-            .border(1.5.dp, if (inLibrary) LippRed else LippDim, RoundedCornerShape(8.dp))
+            .background(if (inLibrary) LippBlue.copy(0.18f) else Color.Transparent)
+            .border(1.5.dp, if (inLibrary) LippBlue else LippDim, RoundedCornerShape(8.dp))
             .clickable(onClick = onToggle), contentAlignment = Alignment.Center) {
-            Icon(if (inLibrary) Icons.Default.Check else Icons.Default.Add, null, tint = if (inLibrary) LippRed else LippDim, modifier = Modifier.size(18.dp))
+            Icon(if (inLibrary) Icons.Default.Check else Icons.Default.Add, null,
+                tint = if (inLibrary) LippBlue else LippDim, modifier = Modifier.size(18.dp))
         }
     }
 }
 
 @Composable
 fun AppIcon(ctx: Context, pkg: String, size: Int) {
-    val bmp = remember(pkg) {
-        try {
-            val d = ctx.packageManager.getApplicationIcon(pkg)
-            val bitmap: Bitmap = (d as? android.graphics.drawable.AdaptiveIconDrawable)?.toBitmap(size, size)
-                ?: (d as android.graphics.drawable.BitmapDrawable).bitmap
-            bitmap.asImageBitmap()
-        } catch (_: Exception) { null }
-    }
-    Box(Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2A2A33)), contentAlignment = Alignment.Center) {
-        if (bmp != null) Image(bmp, null, modifier = Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)))
+    // iconCache — load cepat, no recompute
+    val bmp = remember(pkg) { iconCache[pkg] }
+    Box(Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2A2A33)),
+        contentAlignment = Alignment.Center) {
+        if (bmp != null) Image(bmp.asImageBitmap(), null, modifier = Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)))
         else Icon(Icons.Default.Android, null, tint = LippDim, modifier = Modifier.size((size * 0.55).dp))
     }
 }
