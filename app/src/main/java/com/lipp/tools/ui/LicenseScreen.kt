@@ -29,6 +29,10 @@ import com.lipp.tools.util.KeyRole
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
+// Kontak WhatsApp penjualan lisensi Lipp Tools
+private const val WA_SELLER_NUMBER = "6288213825674"
+private const val WA_SELLER_TEXT = "Halo, saya mau beli lisensi Lipp Tools"
+
 @Composable
 fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
     val ctx = LocalContext.current
@@ -36,6 +40,17 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
     var key by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var remember by remember { mutableStateOf(prefs.rememberMe) }
+
+    fun openWhatsApp() {
+        val url = "https://wa.me/$WA_SELLER_NUMBER?text=" +
+            Uri.encode(WA_SELLER_TEXT)
+        try {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            Toast.makeText(ctx, "Gagal buka WhatsApp — install WhatsApp dulu", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     Column(
         Modifier.fillMaxSize().background(LippDark).padding(24.dp),
@@ -99,22 +114,19 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
 
         Spacer(Modifier.height(12.dp))
 
+        // DAPATKAN LISENSI → WhatsApp chat ke +6288213825674
         Box(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(50))
                 .background(Color(0xFF232329))
                 .border(1.dp, LippBlue.copy(0.5f), RoundedCornerShape(50))
-                .clickable {
-                    try {
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW,
-                            Uri.parse("https://whatsapp.com/channel/0029VbEBvG40gcfGA4uPnM2U"))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } catch (_: Exception) {
-                        Toast.makeText(ctx, "Gagal buka channel", Toast.LENGTH_SHORT).show()
-                    }
-                },
+                .clickable { openWhatsApp() },
             contentAlignment = Alignment.Center
         ) {
-            Text("DAPATKAN LISENSI", color = LippBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Chat, null, tint = LippBlue, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("DAPATKAN LISENSI", color = LippBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp)
+            }
         }
 
         Spacer(Modifier.height(14.dp))
@@ -143,7 +155,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
 
         Spacer(Modifier.height(14.dp))
         Text(
-            "Belum punya Token Lisensi? Dapatkan Token Lisensi resmi melalui website DX GET KEY atau hubungi admin di channel WhatsApp.",
+            "Belum punya Token Lisensi? Tap DAPATKAN LISENSI untuk chat admin via WhatsApp di +62 882-1382-5674 dan beli key resmi Lipp Tools.",
             color = LippDim, fontSize = 11.sp, lineHeight = 15.sp, textAlign = TextAlign.Center
         )
 

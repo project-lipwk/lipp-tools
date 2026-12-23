@@ -27,6 +27,8 @@ import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 import kotlinx.coroutines.delay
 
+private const val WA_CHANNEL_URL = "https://whatsapp.com/channel/0029Vb9L9woEFeXu7d70b50X"
+
 @Composable
 fun SettingsScreen(onLogout: () -> Unit = {}) {
     val ctx = LocalContext.current
@@ -129,10 +131,12 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
 
         SectionTitle("Social media")
         SocialCard("Join WhatsApp Channel", "Dapatkan update, berita, dan pengumuman terbaru.", Icons.Default.Chat) {
-            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://whatsapp.com/channel/0029VbEBvG40gcfGA4uPnM2U")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WA_CHANNEL_URL))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         SocialCard("Follow Tiktok", "Ikuti tiktok resmi kami untuk update terbaru.", Icons.Default.MusicNote) {
-            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tiktok.com/")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tiktok.com/"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         Spacer(Modifier.height(20.dp))
     }
