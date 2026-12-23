@@ -61,6 +61,19 @@ class Prefs(ctx: Context) {
     var chPosY: Int
         get() = sp.getInt("ch_py", 0)
         set(v) { sp.edit().putInt("ch_py", v).apply() }
+    var chMoveMode: Boolean
+        get() = sp.getBoolean("ch_move", false)
+        set(v) { sp.edit().putBoolean("ch_move", v).apply() }
+
+    var fakeFps: Boolean
+        get() = sp.getBoolean("v_fps", false)
+        set(v) { sp.edit().putBoolean("v_fps", v).apply() }
+    var fakeFpsTarget: Int
+        get() = sp.getInt("v_fps_target", 180)
+        set(v) { sp.edit().putInt("v_fps_target", v).apply() }
+    var fakeFpsSize: Int
+        get() = sp.getInt("v_fps_size", 10)
+        set(v) { sp.edit().putInt("v_fps_size", v).apply() }
 
     var rogMonitor: Boolean
         get() = sp.getBoolean("v_rog", false)
