@@ -33,7 +33,6 @@ import com.lipp.tools.util.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// cache bitmap icon di memory biar gak reload tiap recomposition
 private val iconCache = mutableMapOf<String, Bitmap?>()
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,22 +45,21 @@ fun GameLibraryScreen() {
     var showSheet by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
 
-    // scan di IO thread, UI tetap responsif
+    // Preload scan + icon di IO (sebelum sheet dibuka)
     LaunchedEffect(Unit) {
         allApps = withContext(Dispatchers.IO) { AppScanner.scanAll(ctx) }
         library = prefs.libraryPackages
-    }
-
-    // preload icon untuk library list (di IO)
-    LaunchedEffect(library) {
         withContext(Dispatchers.IO) {
-            library.forEach { pkg ->
-                if (!iconCache.containsKey(pkg)) {
-                    iconCache[pkg] = loadAppIcon(ctx, pkg, 96)
+            allApps.take(50).forEach { app ->
+                if (!iconCache.containsKey(app.packageName)) {
+                    iconCache[app.packageName] = loadAppIcon(ctx, app.packageName, 88)
                 }
             }
         }
     }
+
+    // Pre-render sheet state biar instan saat di-tap
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
@@ -83,7 +81,9 @@ fun GameLibraryScreen() {
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Game Library", color = LippText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Row(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF1C1C22)).clickable { showSheet = true }.padding(horizontal = 14.dp, vertical = 8.dp),
+            Row(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF1C1C22))
+                .clickable { showSheet = true }
+                .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Add, null, tint = LippText, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
@@ -106,9 +106,7 @@ fun GameLibraryScreen() {
             libraryApps.forEach { app ->
                 key(app.packageName) {
                     LibraryRow(ctx, app, prefs) {
-                        // Launch langsung, tanpa tunggu apa-apa
                         launchApp(ctx, app.packageName)
-                        // update playtime di background, jangan block
                         prefs.addPlayTime(app.packageName, 1)
                     }
                 }
@@ -121,6 +119,7 @@ fun GameLibraryScreen() {
         ModalBottomSheet(
             onDismissRequest = { showSheet = false; library = prefs.libraryPackages },
             containerColor = Color(0xFF14141A),
+            sheetState = sheetState,
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
@@ -143,7 +142,6 @@ fun GameLibraryScreen() {
                 }
                 Spacer(Modifier.height(12.dp))
 
-                // Filter di memory (list udah ada), pake remember biar gak recompute tiap recomposition
                 val filtered = remember(search, allApps) {
                     if (search.isEmpty()) allApps
                     else allApps.filter {
@@ -151,7 +149,7 @@ fun GameLibraryScreen() {
                     }
                 }
 
-                // Preload icon buat sheet (background) biar scrolling mulus
+                // Preload icon yg belum (background)
                 LaunchedEffect(filtered) {
                     withContext(Dispatchers.IO) {
                         filtered.take(50).forEach { pkg ->
@@ -233,7 +231,6 @@ fun SheetRow(ctx: Context, app: InstalledApp, inLibrary: Boolean, onToggle: () -
 
 @Composable
 fun AppIcon(ctx: Context, pkg: String, size: Int) {
-    // iconCache — load cepat, no recompute
     val bmp = remember(pkg) { iconCache[pkg] }
     Box(Modifier.size(size.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2A2A33)),
         contentAlignment = Alignment.Center) {
