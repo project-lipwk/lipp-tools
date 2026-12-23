@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
+import kotlinx.coroutines.delay
 
 @Composable
 fun SettingsScreen(onLogout: () -> Unit = {}) {
@@ -32,29 +33,30 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
     val prefs = remember { Prefs(ctx) }
     var alive by remember { mutableStateOf(ShizukuManager.isAlive()) }
     var granted by remember { mutableStateOf(ShizukuManager.isGranted()) }
+    var tick by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
         while (true) {
             alive = ShizukuManager.isAlive()
             granted = ShizukuManager.isGranted()
-            kotlinx.coroutines.delay(2000)
+            tick++
+            delay(1000)
         }
     }
 
     val role = if (prefs.isAdmin) "ADMIN" else "MEMBER"
     val roleIcon = if (prefs.isAdmin) Icons.Default.AdminPanelSettings else Icons.Default.Person
-    val daysLeft = License.daysRemaining(prefs.licenseExpiry)
-    val expiryText = when {
-        !prefs.licenseValid -> "—"
-        prefs.licenseExpiry == Long.MAX_VALUE -> "Permanen"
-        daysLeft == null -> "—"
-        daysLeft <= 0 -> "EXPIRED"
-        else -> "$daysLeft hari lagi"
+    val expiryText = remember(tick, prefs.licenseValid, prefs.licenseExpiry, prefs.licenseKey) {
+        when {
+            prefs.licenseKey.isEmpty() -> "—"
+            prefs.licenseExpiry == Long.MAX_VALUE -> "Permanen"
+            else -> License.formatRemaining(prefs.licenseExpiry)
+        }
     }
     val expiryIcon = when {
-        !prefs.licenseValid -> Icons.Default.HelpOutline
+        prefs.licenseKey.isEmpty() -> Icons.Default.HelpOutline
         prefs.licenseExpiry == Long.MAX_VALUE -> Icons.Default.AllInclusive
-        daysLeft != null && daysLeft <= 0 -> Icons.Default.Warning
+        prefs.licenseExpiry <= System.currentTimeMillis() -> Icons.Default.Warning
         else -> Icons.Default.Timer
     }
 

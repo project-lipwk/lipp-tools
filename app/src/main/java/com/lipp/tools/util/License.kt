@@ -102,4 +102,5 @@ object License {
         val h = md.digest(id.toByteArray())
         return h.take(8).joinToString("") { "%02x".format(it) }.uppercase()
     }
+
 }
