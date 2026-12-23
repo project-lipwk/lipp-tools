@@ -29,7 +29,6 @@ import com.lipp.tools.util.KeyRole
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
-// Kontak WhatsApp penjualan lisensi Lipp Tools
 private const val WA_SELLER_NUMBER = "6288213825674"
 private const val WA_SELLER_TEXT = "Halo, saya mau beli lisensi Lipp Tools"
 
@@ -42,8 +41,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
     var remember by remember { mutableStateOf(prefs.rememberMe) }
 
     fun openWhatsApp() {
-        val url = "https://wa.me/$WA_SELLER_NUMBER?text=" +
-            Uri.encode(WA_SELLER_TEXT)
+        val url = "https://wa.me/$WA_SELLER_NUMBER?text=" + Uri.encode(WA_SELLER_TEXT)
         try {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -114,7 +112,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
 
         Spacer(Modifier.height(12.dp))
 
-        // DAPATKAN LISENSI → WhatsApp chat ke +6288213825674
+        // DAPATKAN LISENSI — tanpa ikon Chat, cuma teks
         Box(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(50))
                 .background(Color(0xFF232329))
@@ -122,11 +120,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                 .clickable { openWhatsApp() },
             contentAlignment = Alignment.Center
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Chat, null, tint = LippBlue, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("DAPATKAN LISENSI", color = LippBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp)
-            }
+            Text("DAPATKAN LISENSI", color = LippBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp)
         }
 
         Spacer(Modifier.height(14.dp))

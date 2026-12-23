@@ -3,6 +3,7 @@ package com.lipp.tools.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,10 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lipp.tools.R
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
@@ -130,7 +134,11 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         InfoRow("ABI & Kernel:", "${Build.SUPPORTED_ABIS.firstOrNull() ?: "—"}", Icons.Default.Memory)
 
         SectionTitle("Social media")
-        SocialCard("Join WhatsApp Channel", "Dapatkan update, berita, dan pengumuman terbaru.", Icons.Default.Chat) {
+        SocialCardImage(
+            title = "Join WhatsApp Channel",
+            sub = "Dapatkan update, berita, dan pengumuman terbaru.",
+            iconRes = R.drawable.ic_whatsapp
+        ) {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WA_CHANNEL_URL))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
@@ -154,6 +162,27 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF0E0E12)),
             contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = LippBlue, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(title, color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(sub, color = LippDim, fontSize = 11.sp, lineHeight = 15.sp)
+        }
+    }
+}
+
+@Composable fun SocialCardImage(title: String, sub: String, iconRes: Int, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+        .glassSoft().clickable(onClick = onClick).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF0E0E12)),
+            contentAlignment = Alignment.Center) {
+            Image(
+                painter = painterResource(id = iconRes),
+                contentDescription = "WhatsApp",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(26.dp)
+            )
         }
         Spacer(Modifier.width(12.dp))
         Column {
