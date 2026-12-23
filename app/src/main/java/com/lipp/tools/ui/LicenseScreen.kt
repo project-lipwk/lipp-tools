@@ -79,7 +79,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                     cursorBrush = SolidColor(LippBlue),
                     modifier = Modifier.fillMaxWidth(),
                     decorationBox = { inner ->
-                        if (key.isEmpty()) Text("LIPPX-XXXX-XXXX", color = LippDim, fontSize = 16.sp,
+                        if (key.isEmpty()) Text("LIPPX-XXXX-XXXX-XXXX", color = LippDim, fontSize = 16.sp,
                             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         inner()
                     }

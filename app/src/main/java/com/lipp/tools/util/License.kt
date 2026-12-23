@@ -95,7 +95,7 @@ object License {
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         val rnd = SecureRandom()
         fun block() = (1..4).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
-        val key = "LIPPX-${block()}-${block()}"
+        val key = "LIPPX-${block()}-${block()}-${block()}"
         val expires = if (durationDays == null) Long.MAX_VALUE
             else System.currentTimeMillis() + durationDays.toLong() * 24 * 60 * 60 * 1000L
         return key + "|" + role.name + "|" + expires
