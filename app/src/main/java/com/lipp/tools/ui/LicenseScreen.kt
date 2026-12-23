@@ -30,7 +30,7 @@ import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
 private const val WA_SELLER_NUMBER = "6288213825674"
-private const val WA_SELLER_TEXT = "Halo, saya mau beli lisensi Lipp Tools"
+private const val WA_SELLER_TEXT = "Halo, saya mau beli lissensi Nova X"
 
 @Composable
 fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
@@ -149,7 +149,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
 
         Spacer(Modifier.height(14.dp))
         Text(
-            "Belum punya Token Lisensi? Tap DAPATKAN LISENSI untuk chat admin via WhatsApp di +62 882-1382-5674 dan beli key resmi Lipp Tools.",
+            "Belum punya Token Lisensi? Tap DAPATKAN LISENSI untuk chat admin via WhatsApp di +62 882-1382-5674 dan beli key resmi Nova X.",
             color = LippDim, fontSize = 11.sp, lineHeight = 15.sp, textAlign = TextAlign.Center
         )
 

@@ -23,7 +23,7 @@
         android:allowBackup="true"
         android:icon="@drawable/ic_lipp_logo"
         android:roundIcon="@drawable/ic_lipp_logo"
-        android:label="Lipp Tools"
+        android:label="Nova X"
         android:supportsRtl="true"
         android:theme="@style/Theme.LippTools">
 

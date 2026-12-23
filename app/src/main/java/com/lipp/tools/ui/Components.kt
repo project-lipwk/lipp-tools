@@ -46,7 +46,7 @@ fun TopHeader() {
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("Lipp Tools", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Nova X", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text("V.1.0 | 20261215", color = LippDim, fontSize = 11.sp)
         }
         Box(
