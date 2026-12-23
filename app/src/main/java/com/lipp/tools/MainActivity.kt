@@ -41,20 +41,26 @@ class MainActivity : ComponentActivity() {
         ShizukuManager.init(this)
         ShizukuManager.requestPermission()
         resetFeatureFlagsIfNoShizuku()
+        val prefs = Prefs(this)
         setContent {
             LippTheme {
-                var tab by remember { mutableStateOf(Tab.TWEAKS) }
-                Column(Modifier.fillMaxSize().background(LippDark)) {
-                    Box(Modifier.weight(1f)) {
-                        when (tab) {
-                            Tab.TWEAKS -> TweaksScreen()
-                            Tab.VISUAL -> VisualScreen()
-                            Tab.LIBRARY -> GameLibraryScreen()
-                            Tab.MONITOR -> SensiUpScreen()
-                            Tab.SETTINGS -> SettingsScreen()
+                var licensed by remember { mutableStateOf(prefs.licenseValid) }
+                if (!licensed) {
+                    LicenseScreen(onValid = { licensed = true })
+                } else {
+                    var tab by remember { mutableStateOf(Tab.TWEAKS) }
+                    Column(Modifier.fillMaxSize().background(LippDark)) {
+                        Box(Modifier.weight(1f)) {
+                            when (tab) {
+                                Tab.TWEAKS -> TweaksScreen()
+                                Tab.VISUAL -> VisualScreen()
+                                Tab.LIBRARY -> GameLibraryScreen()
+                                Tab.MONITOR -> SensiUpScreen()
+                                Tab.SETTINGS -> SettingsScreen()
+                            }
                         }
+                        BottomBar(tab) { tab = it }
                     }
-                    BottomBar(tab) { tab = it }
                 }
             }
         }
@@ -66,7 +72,6 @@ class MainActivity : ComponentActivity() {
         resetFeatureFlagsIfNoShizuku()
     }
 
-    // Kalau activity di-destroy bukan karena rotation/config change → matikan semua
     override fun onDestroy() {
         super.onDestroy()
         if (!isChangingConfigurations) {
