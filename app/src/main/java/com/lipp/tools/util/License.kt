@@ -6,7 +6,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import android.util.Base64
 
-enum class KeyRole { MEMBER, ADMIN, DEVELOPER }
+enum class KeyRole { MEMBER, ADMIN, OWNER, DEVELOPER }
 
 data class KeyData(
     val key: String,
@@ -41,6 +41,7 @@ object License {
         val key = parts[0].uppercase()
         val role = when (parts[1].uppercase()) {
             "DEVELOPER" -> KeyRole.DEVELOPER
+            "OWNER" -> KeyRole.OWNER
             "ADMIN" -> KeyRole.ADMIN
             else -> KeyRole.MEMBER
         }
@@ -52,6 +53,7 @@ object License {
     fun allGenerated(ctx: Context): List<KeyData> =
         Prefs(ctx).generatedKeys.mapNotNull { parseGenerated(it) }
 
+    // Cuma DEVELOPER yang bisa lihat semua. OWNER & ADMIN cuma lihat milik sendiri.
     fun allGeneratedByOwner(ctx: Context, ownerKey: String): List<KeyData> {
         val owner = ownerKey.trim().uppercase()
         if (isDeveloper(owner)) return allGenerated(ctx)
@@ -72,7 +74,7 @@ object License {
 
     fun isAdminByCtx(ctx: Context, key: String): Boolean {
         val role = lookup(ctx, key)?.role ?: return false
-        return role == KeyRole.ADMIN || role == KeyRole.DEVELOPER
+        return role != KeyRole.MEMBER
     }
 
     fun roleOf(ctx: Context, key: String): KeyRole? = lookup(ctx, key)?.role
@@ -99,17 +101,19 @@ object License {
     }
 
     // Generate:
-    //   MEMBER   -> LIPPX-XXXX-XXXX-XXXX
-    //   ADMIN    -> LIPPX-ADMIN-XXXX-XXXX
-    //   DEVELOPER -> tidak di-generate lewat admin panel
+    //   MEMBER    -> LIPPX-XXXX-XXXX-XXXX
+    //   ADMIN     -> LIPPX-ADMIN-XXXX-XXXX
+    //   OWNER     -> LIPPX-OWNER-XXXX-XXXX
+    //   DEVELOPER -> LIPPX-DEV-XXXX-XXXX
     fun generateKey(role: KeyRole, durationDays: Int?, ownerKey: String): String {
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         val rnd = SecureRandom()
         fun block() = (1..4).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
         val key = when (role) {
             KeyRole.ADMIN -> "LIPPX-ADMIN-${block()}-${block()}"
-            KeyRole.MEMBER -> "LIPPX-${block()}-${block()}-${block()}"
+            KeyRole.OWNER -> "LIPPX-OWNER-${block()}-${block()}"
             KeyRole.DEVELOPER -> "LIPPX-DEV-${block()}-${block()}"
+            KeyRole.MEMBER -> "LIPPX-${block()}-${block()}-${block()}"
         }
         val expires = if (durationDays == null) Long.MAX_VALUE
             else System.currentTimeMillis() + durationDays.toLong() * 24 * 60 * 60 * 1000L
