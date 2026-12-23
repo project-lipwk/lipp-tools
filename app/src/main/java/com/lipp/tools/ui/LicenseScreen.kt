@@ -98,7 +98,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                         prefs.rememberMe = remember
                         prefs.licenseRole = role.name
                         prefs.licenseExpiry = exp
-                        prefs.isAdmin = role == KeyRole.ADMIN
+                        prefs.isAdmin = role != KeyRole.MEMBER
                         onValid(remember)
                     } else {
                         val role = License.roleOf(ctx, k)

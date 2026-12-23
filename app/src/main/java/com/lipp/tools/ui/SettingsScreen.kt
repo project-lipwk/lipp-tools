@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lipp.tools.R
 import com.lipp.tools.shizuku.ShizukuManager
+import com.lipp.tools.util.KeyRole
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 import kotlinx.coroutines.delay
@@ -50,8 +51,14 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         }
     }
 
-    val role = if (prefs.isAdmin) "ADMIN" else "MEMBER"
-    val roleIcon = if (prefs.isAdmin) Icons.Default.AdminPanelSettings else Icons.Default.Person
+    val roleStr = prefs.licenseRole.ifEmpty {
+        if (prefs.isAdmin) "ADMIN" else "MEMBER"
+    }
+    val roleIcon = when (roleStr.uppercase()) {
+        "DEVELOPER" -> Icons.Default.Code
+        "ADMIN" -> Icons.Default.AdminPanelSettings
+        else -> Icons.Default.Person
+    }
     val expiryText = remember(tick, prefs.licenseValid, prefs.licenseExpiry, prefs.licenseKey) {
         when {
             prefs.licenseKey.isEmpty() -> "—"
@@ -101,7 +108,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         }
 
         SectionTitle("Profile")
-        InfoRow("Role:", role, roleIcon)
+        InfoRow("Role:", roleStr, roleIcon)
         InfoRow("Expired remaining:", expiryText, expiryIcon)
         InfoRow("Key:", prefs.licenseKey.ifEmpty { "-" }, Icons.Default.VpnKey)
 

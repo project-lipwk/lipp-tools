@@ -6,7 +6,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import android.util.Base64
 
-enum class KeyRole { MEMBER, ADMIN }
+enum class KeyRole { MEMBER, ADMIN, DEVELOPER }
 
 data class KeyData(
     val key: String,
@@ -15,7 +15,8 @@ data class KeyData(
 )
 
 object License {
-    private val ADMIN_KEYS = listOf("LIPP-DEV-LIPP-TOOLS")
+    // Developer key — jangan di-share, cuma buat developer utama
+    private val DEVELOPER_KEYS = listOf("LIPPX-DEV-NOVAX")
 
     private val encoded = listOf(
         "TElQUC1URVNULTEyMzQtQUJDRA==",
@@ -27,16 +28,22 @@ object License {
     private fun decode(s: String): String =
         String(Base64.decode(s, Base64.DEFAULT)).uppercase()
 
-    fun isAdmin(key: String): Boolean {
+    fun isDeveloper(key: String): Boolean {
         val k = key.trim().uppercase()
-        return ADMIN_KEYS.any { it.uppercase() == k }
+        return DEVELOPER_KEYS.any { it.uppercase() == k }
     }
+
+    fun isAdmin(key: String): Boolean = isDeveloper(key)
 
     private fun parseGenerated(entry: String): KeyData? {
         val parts = entry.split("|")
         if (parts.size != 3) return null
         val key = parts[0].uppercase()
-        val role = when (parts[1].uppercase()) { "ADMIN" -> KeyRole.ADMIN; else -> KeyRole.MEMBER }
+        val role = when (parts[1].uppercase()) {
+            "DEVELOPER" -> KeyRole.DEVELOPER
+            "ADMIN" -> KeyRole.ADMIN
+            else -> KeyRole.MEMBER
+        }
         val exp = parts[2].toLongOrNull() ?: Long.MAX_VALUE
         return KeyData(key, role, exp)
     }
@@ -46,7 +53,7 @@ object License {
 
     fun lookup(ctx: Context, key: String): KeyData? {
         val k = key.trim().uppercase()
-        if (ADMIN_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE)
+        if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE)
         if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE)
         return allGenerated(ctx).firstOrNull { it.key == k }
     }
@@ -56,8 +63,10 @@ object License {
         return System.currentTimeMillis() <= data.expiresAt
     }
 
-    fun isAdminByCtx(ctx: Context, key: String): Boolean =
-        lookup(ctx, key)?.role == KeyRole.ADMIN
+    fun isAdminByCtx(ctx: Context, key: String): Boolean {
+        val role = lookup(ctx, key)?.role ?: return false
+        return role == KeyRole.ADMIN || role == KeyRole.DEVELOPER
+    }
 
     fun roleOf(ctx: Context, key: String): KeyRole? = lookup(ctx, key)?.role
     fun expiryOf(ctx: Context, key: String): Long? = lookup(ctx, key)?.expiresAt
@@ -69,7 +78,6 @@ object License {
         return (diff / (24 * 60 * 60 * 1000L)).toInt()
     }
 
-    // Format sisa waktu: Permanen / X day (floor) / HH:MM:SS / EXPIRED
     fun formatRemaining(expiresAt: Long): String {
         if (expiresAt == Long.MAX_VALUE) return "Permanen"
         val diff = expiresAt - System.currentTimeMillis()
