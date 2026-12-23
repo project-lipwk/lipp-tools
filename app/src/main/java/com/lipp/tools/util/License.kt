@@ -7,7 +7,10 @@ import java.security.SecureRandom
 import android.util.Base64
 
 object License {
-    const val ADMIN_KEY = "LIPP-DEV-LIPP-TOOLS"
+    // Semua admin key di sini — tambah kalo mau banyak admin
+    private val ADMIN_KEYS = listOf(
+        "LIPP-DEV-LIPP-TOOLS"
+    )
 
     private val encoded = listOf(
         "TElQUC1URVNULTEyMzQtQUJDRA==",   // LIPP-TEST-1234-ABCD
@@ -19,21 +22,22 @@ object License {
     private fun decode(s: String): String =
         String(Base64.decode(s, Base64.DEFAULT)).uppercase()
 
-    fun isAdmin(key: String): Boolean = key.trim().uppercase() == ADMIN_KEY
+    fun isAdmin(key: String): Boolean {
+        val k = key.trim().uppercase()
+        return ADMIN_KEYS.any { it.uppercase() == k }
+    }
 
     fun isValid(ctx: Context, key: String): Boolean {
         val k = key.trim().uppercase()
-        if (k == ADMIN_KEY) return true
+        if (isAdmin(k)) return true
         val list = encoded.map { decode(it) }
         if (k in list) return true
-        // cek key yang di-generate admin (disimpan di prefs — berlaku di HP yang sama)
         val prefs = Prefs(ctx)
-        val gen = prefs.generatedKeys
-        return k in gen
+        return k in prefs.generatedKeys
     }
 
     fun generateKey(): String {
-        val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // hindari 0/O/1/I
+        val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         val rnd = SecureRandom()
         fun block() = (1..4).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
         return "LIPP-${block()}-${block()}-${block()}"

@@ -26,12 +26,11 @@ import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.Prefs
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onLogout: () -> Unit = {}) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     var alive by remember { mutableStateOf(ShizukuManager.isAlive()) }
     var granted by remember { mutableStateOf(ShizukuManager.isGranted()) }
-    var showAdmin by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -39,11 +38,6 @@ fun SettingsScreen() {
             granted = ShizukuManager.isGranted()
             kotlinx.coroutines.delay(2000)
         }
-    }
-
-    if (showAdmin) {
-        AdminScreen(onBack = { showAdmin = false })
-        return
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -80,27 +74,31 @@ fun SettingsScreen() {
             }
         }
 
-        // Admin panel button
-        if (prefs.isAdmin) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-                .glassCard().clickable { showAdmin = true }.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(LippBlue.copy(0.2f)),
-                    contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.AdminPanelSettings, null, tint = LippBlue, modifier = Modifier.size(24.dp))
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Admin Panel", color = LippBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Generate & kelola license key", color = LippDim, fontSize = 11.sp)
-                }
-                Icon(Icons.Default.ChevronRight, null, tint = LippDim)
-            }
-        }
-
         SectionTitle("Profile")
         InfoRow("Lisensi:", if (prefs.isAdmin) "ADMIN" else if (prefs.licenseValid) "Aktif" else "Belum", Icons.Default.Key)
         InfoRow("Key:", prefs.licenseKey.ifEmpty { "-" }, Icons.Default.VpnKey)
+        InfoRow("Remember me:", if (prefs.rememberMe) "ON" else "OFF", Icons.Default.Save)
+
+        // Logout
+        Box(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color(0xFF2A1414))
+                .clickable {
+                    prefs.licenseValid = false
+                    prefs.licenseKey = ""
+                    prefs.isAdmin = false
+                    prefs.rememberMe = false
+                    onLogout()
+                }.padding(14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Logout, null, tint = Color.Red, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("LOGOUT / GANTI KEY", color = Color.Red, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        }
 
         SectionTitle("Device Specification")
         InfoRow("Phone:", "${Build.MANUFACTURER} ${Build.MODEL}", Icons.Default.PhoneAndroid)

@@ -32,7 +32,8 @@ enum class Tab(val label: String, val icon: ImageVector) {
     VISUAL("Visual", Icons.Default.Bolt),
     LIBRARY("Library", Icons.Default.SportsEsports),
     MONITOR("SensiUp", Icons.Default.AspectRatio),
-    SETTINGS("Settings", Icons.Default.Settings)
+    SETTINGS("Settings", Icons.Default.Settings),
+    ADMIN("Admin", Icons.Default.AdminPanelSettings)
 }
 
 class MainActivity : ComponentActivity() {
@@ -45,10 +46,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             LippTheme {
                 var licensed by remember { mutableStateOf(prefs.licenseValid) }
+                var isAdmin by remember { mutableStateOf(prefs.isAdmin) }
+                var loggedOutSignal by remember { mutableStateOf(0) }
+
                 if (!licensed) {
-                    LicenseScreen(onValid = { licensed = true })
+                    LicenseScreen(onValid = { remember ->
+                        licensed = true
+                        isAdmin = prefs.isAdmin
+                    })
                 } else {
                     var tab by remember { mutableStateOf(Tab.TWEAKS) }
+                    val tabs = if (isAdmin) Tab.values().toList() else Tab.values().filter { it != Tab.ADMIN }
                     Column(Modifier.fillMaxSize().background(LippDark)) {
                         Box(Modifier.weight(1f)) {
                             when (tab) {
@@ -56,10 +64,15 @@ class MainActivity : ComponentActivity() {
                                 Tab.VISUAL -> VisualScreen()
                                 Tab.LIBRARY -> GameLibraryScreen()
                                 Tab.MONITOR -> SensiUpScreen()
-                                Tab.SETTINGS -> SettingsScreen()
+                                Tab.SETTINGS -> SettingsScreen(onLogout = {
+                                    licensed = false
+                                    isAdmin = false
+                                    tab = Tab.TWEAKS
+                                })
+                                Tab.ADMIN -> AdminScreen()
                             }
                         }
-                        BottomBar(tab) { tab = it }
+                        BottomBar(tab, tabs) { tab = it }
                     }
                 }
             }
@@ -92,7 +105,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
+fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(22.dp))
@@ -102,7 +115,7 @@ fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
             .padding(vertical = 8.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Tab.values().forEach { t ->
+            tabs.forEach { t ->
                 val active = t == current
                 Column(
                     Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),

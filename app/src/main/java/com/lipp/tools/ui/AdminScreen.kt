@@ -28,7 +28,7 @@ import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
 @Composable
-fun AdminScreen(onBack: () -> Unit) {
+fun AdminScreen() {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     var keys by remember { mutableStateOf(prefs.generatedKeys.toList().sorted()) }
@@ -41,18 +41,12 @@ fun AdminScreen(onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().background(LippDark).verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, null, tint = LippText)
-            }
-            Column {
-                Text("ADMIN PANEL", color = LippBlue, fontSize = 12.sp, letterSpacing = 3.sp)
-                Text("License Generator", color = LippText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
+        Column {
+            Text("ADMIN PANEL", color = LippBlue, fontSize = 12.sp, letterSpacing = 3.sp)
+            Text("License Generator", color = LippText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(16.dp))
 
-        // info
         Column(Modifier.fillMaxWidth().glassCard().padding(14.dp)) {
             Text("Admin key: aktif", color = LippBlue, fontWeight = FontWeight.Bold)
             Text("Total key ter-generate: ${keys.size}", color = LippDim, fontSize = 12.sp)
@@ -62,7 +56,6 @@ fun AdminScreen(onBack: () -> Unit) {
 
         Spacer(Modifier.height(14.dp))
 
-        // generate button
         Box(
             Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50)).background(LippBlue)
                 .clickable {

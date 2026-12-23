@@ -9,6 +9,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,11 +29,12 @@ import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
 @Composable
-fun LicenseScreen(onValid: () -> Unit) {
+fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     var key by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    var remember by remember { mutableStateOf(prefs.rememberMe) }
 
     Column(
         Modifier.fillMaxSize().background(LippDark).padding(24.dp),
@@ -76,9 +79,10 @@ fun LicenseScreen(onValid: () -> Unit) {
                     if (k.isEmpty()) { error = "Key kosong"; return@clickable }
                     if (License.isValid(ctx, k)) {
                         prefs.licenseKey = k
-                        prefs.licenseValid = true
-                        if (License.isAdmin(k)) prefs.isAdmin = true
-                        onValid()
+                        prefs.licenseValid = remember
+                        prefs.rememberMe = remember
+                        prefs.isAdmin = License.isAdmin(k)
+                        onValid(remember)
                     } else {
                         error = "Key tidak valid"
                     }
@@ -109,7 +113,32 @@ fun LicenseScreen(onValid: () -> Unit) {
             Text("DAPATKAN LISENSI", color = LippBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp)
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
+
+        // REMEMBER ME checkbox
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFF14161C))
+                .clickable { remember = !remember }
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(22.dp).clip(RoundedCornerShape(4.dp))
+                    .background(if (remember) LippBlue else Color.Transparent)
+                    .border(2.dp, LippBlue, RoundedCornerShape(4.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (remember) Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Ingat Saya", color = LippText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Tidak perlu masukkan key lagi saat buka app", color = LippDim, fontSize = 10.sp)
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
         Text(
             "Belum punya Token Lisensi? Dapatkan Token Lisensi resmi melalui website DX GET KEY atau hubungi admin di channel WhatsApp.",
             color = LippDim, fontSize = 11.sp, lineHeight = 15.sp, textAlign = TextAlign.Center

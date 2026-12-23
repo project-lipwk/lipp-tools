@@ -129,6 +129,9 @@ class Prefs(ctx: Context) {
     var isAdmin: Boolean
         get() = sp.getBoolean("is_admin", false)
         set(v) { sp.edit().putBoolean("is_admin", v).apply() }
+    var rememberMe: Boolean
+        get() = sp.getBoolean("remember_me", false)
+        set(v) { sp.edit().putBoolean("remember_me", v).apply() }
     var generatedKeys: Set<String>
         get() = HashSet(sp.getStringSet("gen_keys", emptySet()) ?: emptySet())
         set(v) { sp.edit().putStringSet("gen_keys", HashSet(v)).apply() }
