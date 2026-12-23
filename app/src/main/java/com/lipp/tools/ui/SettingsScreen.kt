@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lipp.tools.shizuku.ShizukuManager
+import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
 @Composable
@@ -38,6 +39,14 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             granted = ShizukuManager.isGranted()
             kotlinx.coroutines.delay(2000)
         }
+    }
+
+    val role = prefs.licenseRole
+    val days = License.daysRemaining(prefs.licenseExpiry)
+    val expLabel = when {
+        !prefs.licenseValid -> "Belum"
+        days == null -> "Permanen"
+        else -> "$days hari lagi"
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -75,11 +84,11 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         }
 
         SectionTitle("Profile")
-        InfoRow("Lisensi:", if (prefs.isAdmin) "ADMIN" else if (prefs.licenseValid) "Aktif" else "Belum", Icons.Default.Key)
+        InfoRow("Lisensi:", role, Icons.Default.Key)
+        InfoRow("Expired remaining:", expLabel, Icons.Default.CalendarToday)
         InfoRow("Key:", prefs.licenseKey.ifEmpty { "-" }, Icons.Default.VpnKey)
         InfoRow("Remember me:", if (prefs.rememberMe) "ON" else "OFF", Icons.Default.Save)
 
-        // Logout
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
                 .clip(RoundedCornerShape(14.dp))
@@ -89,6 +98,8 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
                     prefs.licenseKey = ""
                     prefs.isAdmin = false
                     prefs.rememberMe = false
+                    prefs.licenseRole = "MEMBER"
+                    prefs.licenseExpiry = Long.MAX_VALUE
                     onLogout()
                 }.padding(14.dp),
             contentAlignment = Alignment.Center

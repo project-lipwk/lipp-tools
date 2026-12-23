@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lipp.tools.util.KeyRole
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 
@@ -70,7 +71,6 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
 
-        // LANJUTKAN
         Box(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(50))
                 .background(Brush.horizontalGradient(listOf(LippBlue, LippBlueDark)))
@@ -78,13 +78,18 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                     val k = key.trim().uppercase()
                     if (k.isEmpty()) { error = "Key kosong"; return@clickable }
                     if (License.isValid(ctx, k)) {
+                        val role = License.roleOf(ctx, k) ?: KeyRole.MEMBER
+                        val exp = License.expiryOf(ctx, k) ?: Long.MAX_VALUE
                         prefs.licenseKey = k
                         prefs.licenseValid = remember
                         prefs.rememberMe = remember
-                        prefs.isAdmin = License.isAdmin(k)
+                        prefs.licenseRole = role.name
+                        prefs.licenseExpiry = exp
+                        prefs.isAdmin = role == KeyRole.ADMIN
                         onValid(remember)
                     } else {
-                        error = "Key tidak valid"
+                        val role = License.roleOf(ctx, k)
+                        error = if (role != null) "Key kadaluarsa" else "Key tidak valid"
                     }
                 },
             contentAlignment = Alignment.Center
@@ -94,7 +99,6 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
 
         Spacer(Modifier.height(12.dp))
 
-        // DAPATKAN LISENSI
         Box(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(50))
                 .background(Color(0xFF232329))
@@ -115,7 +119,6 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
 
         Spacer(Modifier.height(14.dp))
 
-        // REMEMBER ME checkbox
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                 .background(Color(0xFF14161C))
