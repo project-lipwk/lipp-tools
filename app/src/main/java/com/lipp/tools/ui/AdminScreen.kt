@@ -191,7 +191,7 @@ fun AdminScreen() {
                 cursorBrush = SolidColor(LippBlue),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 decorationBox = { inner ->
-                    if (customKey.isEmpty()) Text("Contoh: LIPPX-KUSTOM-KEY-123",
+                    if (customKey.isEmpty()) Text("LIPPX-XXXX-XXXX-XXXX",
                         color = LippDim, fontSize = 12.sp)
                     inner()
                 }
