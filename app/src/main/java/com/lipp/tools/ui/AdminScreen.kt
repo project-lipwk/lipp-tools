@@ -266,9 +266,9 @@ fun AdminScreen() {
                         else System.currentTimeMillis() + duration!!.toLong() * 86400_000L
                     }
                     val keyStr: String = if (customKey.isNotBlank()) {
-                        customKey.trim().uppercase()
+                        License.makeCustomKey(customKey, role, expires)
                     } else {
-                        License.generateKey(role, 0, myKey).substringBefore("|")
+                        License.makeShortKey(role)
                     }
                     val idStr = randomId()
                     val entry = buildEntry(keyStr, role.name, expires, myKey, idStr)

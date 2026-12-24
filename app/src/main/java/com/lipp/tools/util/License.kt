@@ -128,10 +128,54 @@ object License {
         }
     }
 
+
+    // ===== CUSTOM KEY + CUSTOM DAY (valid lintas HP) =====
+    private fun customSig(role: KeyRole, exp: Long, body: String): String {
+        val payload = "CUSTOM:$role:$exp:$body"
+        val b = hmacBytes(payload)
+        val sb = StringBuilder()
+        for (i in 0 until 8) sb.append(CHARS[(b[i].toInt() and 0xFF) % CHARS.length])
+        return sb.toString()
+    }
+
+    fun makeCustomKey(body: String, role: KeyRole, expiresAt: Long): String {
+        val b = body.trim().uppercase()
+        val expStr = if (expiresAt == Long.MAX_VALUE) "PERMN" else (expiresAt / 1000).toString()
+        val sig = customSig(role, expiresAt, b)
+        val roleTag = when (role) {
+            KeyRole.ADMIN -> "ADM"
+            KeyRole.OWNER -> "OWN"
+            KeyRole.DEVELOPER -> "DEV"
+            KeyRole.MEMBER -> "MEM"
+        }
+        return "LIPPX-$roleTag-$expStr-$b-$sig"
+    }
+
+    fun verifyCustomKey(key: String): KeyData? {
+        val k = key.trim().uppercase()
+        val parts = k.split("-")
+        if (parts.size < 5 || parts[0] != "LIPPX") return null
+        val role = when (parts[1]) {
+            "ADM" -> KeyRole.ADMIN
+            "OWN" -> KeyRole.OWNER
+            "DEV" -> KeyRole.DEVELOPER
+            "MEM" -> KeyRole.MEMBER
+            else -> return null
+        }
+        val expStr = parts[2]
+        val exp = if (expStr == "PERMN") Long.MAX_VALUE else (expStr.toLongOrNull() ?: return null) * 1000L
+        val sig = parts.last()
+        val body = parts.subList(3, parts.size - 1).joinToString("-")
+        if (customSig(role, exp, body) != sig) return null
+        if (exp != Long.MAX_VALUE && System.currentTimeMillis() > exp) return null
+        return KeyData(k, role, exp, "CUSTOM", "")
+    }
+
     fun lookup(ctx: Context, key: String): KeyData? {
         val k = key.trim().uppercase()
         if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k, "DEV00000")
         if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HARDCODED", "OLD00000")
+        verifyCustomKey(k)?.let { return it }
         verifyShortKey(k)?.let { return it }
         return allGenerated(ctx).firstOrNull { it.key == k }
     }
