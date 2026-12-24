@@ -35,6 +35,8 @@ val levelLabels = listOf("Slow", "Normal", "Balanced", "High", "Ultra")
 
 @Composable
 fun TweaksScreen() {
+    CubikCard()
+
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     var mouse by remember { mutableStateOf(prefs.mouseTweaks) }

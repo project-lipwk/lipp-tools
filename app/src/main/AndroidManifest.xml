@@ -19,6 +19,7 @@
         <package android:name="moe.shizuku.privileged.api"/>
     </queries>
 
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
     <application
         android:allowBackup="true"
         android:icon="@drawable/ic_lipp_logo"
@@ -47,5 +48,6 @@
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
+        <service android:name=".service.CubikService" android:foregroundServiceType="mediaProjection" android:exported="false"/>
     </application>
 </manifest>
