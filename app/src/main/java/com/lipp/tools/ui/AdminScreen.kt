@@ -208,7 +208,7 @@ fun AdminScreen() {
                 null to "Permanen",
                 1 to "1 hari",
                 7 to "7 hari",
-                30 to "30 hari"
+                30 to "30 hari", "1 tahun"
             ).forEach { (d, label) ->
                 val sel = duration == d && customDay.isEmpty()
                 Box(
