@@ -102,6 +102,7 @@ fun AdminScreen() {
 
     // Hapus entry by key (dari Prefs)
     fun removeEntry(kd: KeyData) {
+        // force remove semua role termasuk DEVELOPER
         val entry = "${kd.key}|${roleLabel(kd.role)}|${kd.expiresAt}|${kd.owner}|${kd.id}"
         License.removeGeneratedKey(ctx, entry)
         refresh()
@@ -432,7 +433,7 @@ fun AdminScreen() {
                         }
                         Spacer(Modifier.height(10.dp))
                         groupKeys.forEach { kd ->
-                            KeyListRow(kd, isDev, onCopy = { copy(kd.key) }, onDelete = { removeEntry(kd) }, onEdit = {
+                            KeyListRow(kd, true, onCopy = { copy(kd.key) }, onDelete = { removeEntry(kd) }, onEdit = {
                                 editingKd = kd
                                 editKeyText = kd.key
                                 editDayText = if (kd.expiresAt == Long.MAX_VALUE) "" else
@@ -443,7 +444,7 @@ fun AdminScreen() {
                 }
             } else {
                 keys.forEach { kd ->
-                    KeyListRow(kd, isDev, onCopy = { copy(kd.key) }, onDelete = { removeEntry(kd) }, onEdit = {
+                    KeyListRow(kd, true, onCopy = { copy(kd.key) }, onDelete = { removeEntry(kd) }, onEdit = {
                         editingKd = kd
                         editKeyText = kd.key
                         editDayText = if (kd.expiresAt == Long.MAX_VALUE) "" else
