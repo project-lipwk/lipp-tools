@@ -34,6 +34,7 @@ import com.lipp.tools.service.OverlayService
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.ui.*
 import com.lipp.tools.util.Permissions
+import com.lipp.tools.util.KeyRole
 import com.lipp.tools.util.Prefs
 import com.lipp.tools.util.UpdateManager
 import kotlinx.coroutines.delay
@@ -74,7 +75,9 @@ class MainActivity : ComponentActivity() {
             return@setContent
         }
         val info = updateInfo
-        if (info != null && info.maintenance) {
+        val prefs = com.lipp.tools.util.Prefs(this)
+        val isDev = prefs.licenseRole == "DEVELOPER" || com.lipp.tools.util.License.isDeveloper(prefs.licenseKey)
+        if (info != null && info.maintenance && !isDev) {
             androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Black) {
                 androidx.compose.foundation.layout.Column(
                     androidx.compose.ui.Modifier.fillMaxSize().padding(24.dp),
