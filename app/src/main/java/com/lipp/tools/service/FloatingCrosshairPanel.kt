@@ -210,29 +210,11 @@ class FloatingCrosshairPanel(
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
         var dragAllowed = true
-        btnClose.setOnTouchListener { _, ev ->
-            when (ev.action) {
-                MotionEvent.ACTION_DOWN -> { dragAllowed = false; false }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { dragAllowed = true; false }
-                else -> false
-            }
+        btnClose.
         }
-        fpsText?.setOnTouchListener { _, ev ->
-            when (ev.action) {
-                MotionEvent.ACTION_DOWN -> { dragAllowed = false; false }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { dragAllowed = true; false }
-                else -> false
-            }
+        fpsText?.
         }
-        container.setOnTouchListener { _, ev ->
-            if (!dragAllowed) return@setOnTouchListener false
-            when (ev.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    startX = lp.x; startY = lp.y
-                    touchX = ev.rawX.toInt(); touchY = ev.rawY.toInt()
-                    container.animate().scaleX(1.04f).scaleY(1.04f).setDuration(120).start()
-                    true
-                }
+        container.
                 MotionEvent.ACTION_MOVE -> {
                     lp.x = startX + (ev.rawX.toInt() - touchX)
                     lp.y = startY + (ev.rawY.toInt() - touchY)
