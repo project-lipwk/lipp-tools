@@ -1,4 +1,6 @@
 package com.lipp.tools.ui
+import com.lipp.tools.util.Prefs
+import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

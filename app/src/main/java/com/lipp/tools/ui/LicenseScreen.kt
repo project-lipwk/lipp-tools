@@ -112,6 +112,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                     if (License.isValid(ctx, k)) {
                         val role = License.roleOf(ctx, k) ?: KeyRole.MEMBER
                         val exp = License.expiryOf(ctx, k) ?: Long.MAX_VALUE
+                        prefs.licenseId = License.lookup(ctx, k)?.id ?: ""
                         prefs.licenseKey = k
                         prefs.licenseValid = remember
                         prefs.rememberMe = remember

@@ -61,6 +61,9 @@ class Prefs(ctx: Context) {
     var chPosY: Int
         get() = sp.getInt("ch_py", 0)
         set(v) { sp.edit().putInt("ch_py", v).apply() }
+    var chPosSet: Boolean
+        get() = sp.getBoolean("ch_pos_set", false)
+        set(v) { sp.edit().putBoolean("ch_pos_set", v).apply() }
     var chMoveMode: Boolean
         get() = sp.getBoolean("ch_move", false)
         set(v) { sp.edit().putBoolean("ch_move", v).apply() }
@@ -126,6 +129,9 @@ class Prefs(ctx: Context) {
     var licenseKey: String
         get() = sp.getString("license_key", "") ?: ""
         set(v) { sp.edit().putString("license_key", v).apply() }
+    var licenseId: String
+        get() = sp.getString("license_id", "") ?: ""
+        set(v) { sp.edit().putString("license_id", v).apply() }
     var licenseExpiry: Long
         get() = sp.getLong("license_expiry", Long.MAX_VALUE)
         set(v) { sp.edit().putLong("license_expiry", v).apply() }

@@ -38,7 +38,7 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            if (prefs.chPosX == 0 && prefs.chPosY == 0) gravity = Gravity.CENTER
+            if (!prefs.chPosSet) gravity = Gravity.CENTER
             else { x = prefs.chPosX; y = prefs.chPosY }
         }
         lp = params
@@ -103,7 +103,7 @@ class CrosshairCanvas(
                 runCatching { wm.updateViewLayout(this, lp) }
             }
             MotionEvent.ACTION_UP -> {
-                prefs.chPosX = lp.x; prefs.chPosY = lp.y
+                prefs.chPosX = lp.x; prefs.chPosY = lp.y; prefs.chPosSet = true
             }
         }
         return true
