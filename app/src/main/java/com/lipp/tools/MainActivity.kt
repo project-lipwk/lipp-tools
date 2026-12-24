@@ -1,6 +1,9 @@
 package com.lipp.tools
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import com.lipp.tools.util.UpdateManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -46,6 +49,58 @@ class MainActivity : ComponentActivity() {
         resetFeatureFlagsIfNoShizuku()
         val prefs = Prefs(this)
         setContent {
+        var updateInfo by remember { mutableStateOf<com.lipp.tools.util.UpdateInfo?>(null) }
+        var checked by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            updateInfo = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                UpdateManager.fetch()
+            }
+            checked = true
+        }
+        if (!checked) {
+            androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Black) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    androidx.compose.material3.CircularProgressIndicator(color = androidx.compose.ui.graphics.Color(0xFF2196F3))
+                }
+            }
+            return@setContent
+        }
+        val info = updateInfo
+        if (info != null && info.maintenance) {
+            androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Black) {
+                androidx.compose.foundation.layout.Column(
+                    androidx.compose.ui.Modifier.fillMaxSize().padding(24.dp),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.material3.Text("MAINTENANCE", color = androidx.compose.ui.graphics.Color(0xFF2196F3), fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(12.dp))
+                    androidx.compose.material3.Text(info.message.ifBlank { "Server sedang maintenance, coba lagi nanti." }, color = androidx.compose.ui.graphics.Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+            return@setContent
+        }
+        val currentVer = BuildConfig.VERSION_CODE
+        if (info != null && info.latestVersion > currentVer) {
+            androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Black) {
+                androidx.compose.foundation.layout.Column(
+                    androidx.compose.ui.Modifier.fillMaxSize().padding(24.dp),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.material3.Text("UPDATE TERSEDIA", color = androidx.compose.ui.graphics.Color(0xFF2196F3), fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(12.dp))
+                    androidx.compose.material3.Text(info.message.ifBlank { "Versi baru tersedia." }, color = androidx.compose.ui.graphics.Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(20.dp))
+                    androidx.compose.material3.Button(onClick = {
+                        val i = Intent(Intent.ACTION_VIEW, Uri.parse(info.apkUrl))
+                        startActivity(i)
+                    }) { androidx.compose.material3.Text("DOWNLOAD UPDATE") }
+                }
+            }
+            return@setContent
+        }
+
             LippTheme {
                 // Cek valid saat pertama buka: licenseValid && belum expired
                 var licensed by remember {
