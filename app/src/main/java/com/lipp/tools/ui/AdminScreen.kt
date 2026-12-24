@@ -269,6 +269,7 @@ fun AdminScreen() {
                     focusedTextColor = LippText,
                     unfocusedTextColor = LippText
                 )
+        Spacer(Modifier.height(12.dp))
             )
         }
 
