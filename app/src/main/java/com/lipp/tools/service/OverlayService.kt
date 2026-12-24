@@ -92,7 +92,6 @@ class OverlayService : Service() {
             if (on) ctx.startForegroundService(i) else ctx.stopService(i)
         }
         fun refresh(ctx: Context, keepPanel: Boolean = false) {
-        if (keepPanel) prefs.panelExpanded = true
             ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("refresh", true))
         }
         fun shutdown(ctx: Context) {
