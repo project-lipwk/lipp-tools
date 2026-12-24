@@ -52,7 +52,7 @@ fun AdminScreen() {
             .map { r ->
                 r to when (r) {
                     KeyRole.MEMBER -> "LIPPX-XXXX-XXXX-XXXX"
-                    KeyRole.ADMIN -> "LIPPX-ADMIN-XXXX-XXXX"
+                    KeyRole.ADMIN -> "LIPPX-RESELLER-XXXX-XXXX"
                     KeyRole.OWNER -> "LIPPX-OWNER-XXXX-XXXX"
                     KeyRole.DEVELOPER -> "LIPPX-DEV-XXXX-XXXX"
                 }
@@ -185,7 +185,7 @@ fun AdminScreen() {
                 singleLine = true,
                 textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                 cursorBrush = SolidColor(LippBlue),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                modifier = Modifier.fillMaxWidth().height(46.dp).padding(bottom = 4.dp),
                 decorationBox = { inner ->
                     if (customKey.isEmpty()) Text("Contoh: LIPPX-KUSTOM-KEY-123",
                         color = LippDim, fontSize = 12.sp)
@@ -240,7 +240,7 @@ fun AdminScreen() {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                 cursorBrush = SolidColor(LippBlue),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                modifier = Modifier.fillMaxWidth().height(46.dp).padding(bottom = 4.dp),
                 decorationBox = { inner ->
                     if (customDay.isEmpty()) Text("Kosongin = pakai preset durasi",
                         color = LippDim, fontSize = 12.sp)
@@ -259,7 +259,7 @@ fun AdminScreen() {
             OutlinedTextField(
                 value = deviceIdInput,
                 onValueChange = { deviceIdInput = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(16) },
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                modifier = Modifier.fillMaxWidth().height(46.dp).padding(bottom = 4.dp),
                 singleLine = true,
                 placeholder = {
                     if (deviceIdInput.isEmpty()) Text("Kosongin = key biasa (semua HP)", color = LippDim, fontSize = 12.sp)
@@ -407,7 +407,7 @@ fun AdminScreen() {
                     val ownerName = when (ownerRole) {
                         KeyRole.DEVELOPER -> "DEVELOPER"
                         KeyRole.OWNER -> "OWNER"
-                        KeyRole.ADMIN -> "ADMIN"
+                        KeyRole.ADMIN -> "RESELLER"
                         KeyRole.MEMBER -> "MEMBER"
                     }
                     val groupKeys = grouped[ownerKey] ?: emptyList()
@@ -487,7 +487,7 @@ fun AdminScreen() {
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                             cursorBrush = SolidColor(LippBlue),
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                            modifier = Modifier.fillMaxWidth().height(46.dp).padding(bottom = 4.dp),
                             decorationBox = { inner ->
                                 if (editDayText.isEmpty()) Text("0 = permanen / kosongin",
                                     color = LippDim, fontSize = 12.sp)
