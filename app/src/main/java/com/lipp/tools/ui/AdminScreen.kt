@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lipp.tools.util.KeyData
 import com.lipp.tools.util.KeyRole
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
@@ -36,10 +37,30 @@ fun AdminScreen() {
     val selfRole = remember { License.roleOf(ctx, myKey) ?: KeyRole.MEMBER }
     val isDev = selfRole == KeyRole.DEVELOPER
     val isOwner = selfRole == KeyRole.OWNER
+    val isAdmin = selfRole == KeyRole.ADMIN
+
+    val allowedRoles: List<Pair<KeyRole, String>> = remember(selfRole) {
+        KeyRole.values().filter { License.canGenerate(selfRole, it) }
+            .map { r ->
+                r to when (r) {
+                    KeyRole.MEMBER -> "LIPPX-XXXX-XXXX-XXXX"
+                    KeyRole.ADMIN -> "LIPPX-ADMIN-XXXX-XXXX"
+                    KeyRole.OWNER -> "LIPPX-OWNER-XXXX-XXXX"
+                    KeyRole.DEVELOPER -> "LIPPX-DEV-XXXX-XXXX"
+                }
+            }
+    }
+
     var keys by remember { mutableStateOf(License.allGeneratedByOwner(ctx, myKey)) }
     var latest by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var role by remember { mutableStateOf(KeyRole.MEMBER) }
+    var role by remember { mutableStateOf(allowedRoles.firstOrNull()?.first ?: KeyRole.MEMBER) }
     var duration by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(selfRole) {
+        if (role !in allowedRoles.map { it.first }) {
+            role = allowedRoles.firstOrNull()?.first ?: KeyRole.MEMBER
+        }
+    }
 
     fun copy(text: String) {
         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -61,40 +82,45 @@ fun AdminScreen() {
                 when {
                     isDev -> "Developer: akses penuh (lihat semua key)"
                     isOwner -> "Owner: lihat key milik sendiri"
-                    else -> "Admin: lihat key milik sendiri"
+                    isAdmin -> "Admin: lihat key milik sendiri"
+                    else -> "Member"
                 },
                 color = LippBlue, fontWeight = FontWeight.Bold
             )
             Text("Total key terlihat: ${keys.size}", color = LippDim, fontSize = 12.sp)
             Text(
-                if (isDev) "Developer bisa lihat semua key (developer + owner + admin + member)."
-                else "Hanya bisa lihat key yang kamu generate sendiri (owner = key kamu).",
+                when {
+                    isDev -> "Developer bisa lihat semua key, generate MEMBER/ADMIN/OWNER."
+                    isOwner -> "Owner bisa generate MEMBER/ADMIN · lihat key miliknya sendiri."
+                    isAdmin -> "Admin cuma bisa generate MEMBER · lihat key miliknya sendiri."
+                    else -> "Role nggak diizinin generate key."
+                },
                 color = LippDim, fontSize = 11.sp, lineHeight = 15.sp
             )
         }
 
         Spacer(Modifier.height(14.dp))
 
-        // Role selector — MEMBER / ADMIN / OWNER
-        Text("ROLE", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
+        Text("ROLE (${allowedRoles.size} tersedia)", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(
-                Triple(KeyRole.MEMBER, "Member", "LIPPX-XXXX-XXXX-XXXX"),
-                Triple(KeyRole.ADMIN, "Admin", "LIPPX-ADMIN-XXXX-XXXX"),
-                Triple(KeyRole.OWNER, "Owner", "LIPPX-OWNER-XXXX-XXXX")
-            ).forEach { (r, label, hint) ->
-                val sel = role == r
-                Box(
-                    Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(12.dp))
-                        .background(if (sel) LippBlue.copy(0.25f) else Color(0xFF14161C))
-                        .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(12.dp))
-                        .clickable { role = r },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(label, color = if (sel) LippBlue else LippText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text(hint, color = LippDim, fontSize = 7.sp)
+
+        if (allowedRoles.isEmpty()) {
+            Text("Role kamu nggak bisa generate key apa pun.", color = Color.Red, fontSize = 12.sp)
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                allowedRoles.forEach { (r, hint) ->
+                    val sel = role == r
+                    Box(
+                        Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(12.dp))
+                            .background(if (sel) LippBlue.copy(0.25f) else Color(0xFF14161C))
+                            .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(12.dp))
+                            .clickable { role = r },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(r.name, color = if (sel) LippBlue else LippText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(hint, color = LippDim, fontSize = 7.sp)
+                        }
                     }
                 }
             }
@@ -126,9 +152,15 @@ fun AdminScreen() {
 
         Spacer(Modifier.height(16.dp))
 
+        val canGen = allowedRoles.isNotEmpty()
         Box(
-            Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50)).background(LippBlue)
-                .clickable {
+            Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50))
+                .background(if (canGen) LippBlue else Color(0xFF232329))
+                .clickable(enabled = canGen) {
+                    if (!License.canGenerate(selfRole, role)) {
+                        Toast.makeText(ctx, "Role kamu nggak bisa generate role ${role.name}", Toast.LENGTH_SHORT).show()
+                        return@clickable
+                    }
                     val entry = License.generateKey(role, duration, myKey)
                     License.addGeneratedKey(ctx, entry)
                     refresh()
@@ -141,8 +173,11 @@ fun AdminScreen() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Add, null, tint = Color.White)
                 Spacer(Modifier.width(8.dp))
-                Text("GENERATE ${role.name}${if (duration != null) " · ${duration}d" else " · PERMANENT"}",
-                    color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
+                Text(
+                    if (canGen) "GENERATE ${role.name}${if (duration != null) " · ${duration}d" else " · PERMANENT"}"
+                    else "TIDAK BISA GENERATE",
+                    color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp
+                )
             }
         }
 
@@ -190,12 +225,91 @@ fun AdminScreen() {
                 if (isDev) "Belum ada key" else "Belum ada key yang kamu buat sendiri",
                 color = LippDim, fontSize = 12.sp
             )
+        } else if (isDev) {
+            // DEVELOPER: kelompokkan per owner, tampilkan siapa yang generate
+            val grouped = keys.groupBy { it.owner }
+            // urutan: developer key dulu, owner, admin, lalu lainnya
+            val devKey = License.lookup(ctx, myKey)?.key ?: ""
+            val sortedOwners = grouped.keys.sortedWith(
+                compareBy<String> { owner ->
+                    val selfRoleOfOwner = License.lookup(ctx, owner)?.role
+                    when (selfRoleOfOwner) {
+                        KeyRole.DEVELOPER -> 0
+                        KeyRole.OWNER -> 1
+                        KeyRole.ADMIN -> 2
+                        else -> 3
+                    }
+                }.thenBy { it }
+            )
+            sortedOwners.forEach { ownerKey ->
+                val ownerRole = License.lookup(ctx, ownerKey)?.role ?: KeyRole.MEMBER
+                val ownerName = when (ownerRole) {
+                    KeyRole.DEVELOPER -> "DEVELOPER"
+                    KeyRole.OWNER -> "OWNER"
+                    KeyRole.ADMIN -> "ADMIN"
+                    KeyRole.MEMBER -> "MEMBER"
+                }
+                val groupKeys = grouped[ownerKey] ?: emptyList()
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        .clip(RoundedCornerShape(12.dp)).background(Color(0xFF0E0E12))
+                        .border(1.dp, LippBlue.copy(0.3f), RoundedCornerShape(12.dp))
+                        .padding(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.Person,
+                            null,
+                            tint = LippBlue,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Generated by $ownerName",
+                                color = LippBlue,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "${ownerKey.take(26)} · ${groupKeys.size} key",
+                                color = LippDim,
+                                fontSize = 9.sp
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    groupKeys.forEach { kd ->
+                        val entry = "${kd.key}|${kd.role.name}|${kd.expiresAt}|${kd.owner}"
+                        val days = License.daysRemaining(kd.expiresAt)
+                        val expLabel = if (days == null) "permanen" else "$days hari"
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                .clip(RoundedCornerShape(8.dp)).background(Color(0xFF14161C))
+                                .clickable { copy(kd.key) }.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(kd.key, color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("${kd.role.name} · $expLabel", color = LippDim, fontSize = 9.sp)
+                            }
+                            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0x33FF0000))
+                                .clickable {
+                                    License.removeGeneratedKey(ctx, entry)
+                                    refresh()
+                                }.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                Icon(Icons.Default.Delete, null, tint = Color.Red, modifier = Modifier.size(14.dp))
+                            }
+                        }
+                    }
+                }
+            }
         } else {
+            // OWNER / ADMIN: cuma lihat milik sendiri — list biasa
             keys.forEach { kd ->
                 val entry = "${kd.key}|${kd.role.name}|${kd.expiresAt}|${kd.owner}"
                 val days = License.daysRemaining(kd.expiresAt)
                 val expLabel = if (days == null) "permanen" else "$days hari"
-                val ownerShort = if (isDev) " · owner: ${kd.owner.take(18)}" else ""
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp)
                         .clip(RoundedCornerShape(10.dp)).background(Color(0xFF14161C))
@@ -204,7 +318,7 @@ fun AdminScreen() {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(kd.key, color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text("${kd.role.name} · $expLabel$ownerShort", color = LippDim, fontSize = 9.sp)
+                        Text("${kd.role.name} · $expLabel", color = LippDim, fontSize = 9.sp)
                     }
                     Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0x33FF0000))
                         .clickable {
