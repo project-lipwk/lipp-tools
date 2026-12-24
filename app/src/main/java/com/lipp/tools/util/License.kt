@@ -121,6 +121,20 @@ object License {
         return "$key|${role.name}|$expires|$owner"
     }
 
+    // Cek apakah role self diizinin generate role target
+    // DEVELOPER -> MEMBER, ADMIN, OWNER
+    // OWNER     -> MEMBER, ADMIN
+    // ADMIN     -> MEMBER
+    // MEMBER    -> nggak bisa
+    fun canGenerate(self: KeyRole, target: KeyRole): Boolean {
+        return when (self) {
+            KeyRole.DEVELOPER -> target != KeyRole.DEVELOPER
+            KeyRole.OWNER -> target == KeyRole.MEMBER || target == KeyRole.ADMIN
+            KeyRole.ADMIN -> target == KeyRole.MEMBER
+            KeyRole.MEMBER -> false
+        }
+    }
+
     fun addGeneratedKey(ctx: Context, entry: String) {
         val prefs = Prefs(ctx)
         val cur = prefs.generatedKeys.toMutableSet()
