@@ -12,6 +12,7 @@ import com.lipp.tools.util.Prefs
 
 class OverlayService : Service() {
     private var crosshair: CrosshairOverlay? = null
+    private var floatingPanel: FloatingCrosshairPanel? = null
     private var rogMonitor: RogMonitorOverlay? = null
     private lateinit var prefs: Prefs
 
@@ -34,7 +35,8 @@ class OverlayService : Service() {
     }
 
     private fun refreshOverlays() {
-        crosshair?.hide(); rogMonitor?.hide()
+        crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide()
+        if (prefs.crosshairOn) { floatingPanel = FloatingCrosshairPanel(this, prefs).also { it.show() } }
         if (prefs.crosshairOn) crosshair = CrosshairOverlay(this, prefs).also {
             it.show(prefs.crosshairColor, prefs.crosshairSize, prefs.crosshairType, prefs.crosshairAlpha)
         }
@@ -50,7 +52,7 @@ class OverlayService : Service() {
     }
 
     private fun shutdownAll() {
-        crosshair?.hide(); crosshair = null
+        crosshair?.hide(); crosshair = null; floatingPanel?.hide(); floatingPanel = null
         rogMonitor?.hide(); rogMonitor = null
         if (ShizukuManager.isGranted()) {
             if (prefs.mouseTweaks) AdbTweaks.revertMouse()
@@ -82,7 +84,7 @@ class OverlayService : Service() {
             .setContentText("Overlay aktif").setOngoing(true).build()
     }
 
-    override fun onDestroy() { super.onDestroy(); crosshair?.hide(); rogMonitor?.hide() }
+    override fun onDestroy() { super.onDestroy(); crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide() }
 
     companion object {
         fun toggle(ctx: Context, on: Boolean) {
