@@ -1,8 +1,15 @@
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.padding
 package com.lipp.tools
 
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
+import com.lipp.tools.BuildConfig
 import com.lipp.tools.util.UpdateManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -80,7 +87,9 @@ class MainActivity : ComponentActivity() {
             }
             return@setContent
         }
-        val currentVer = BuildConfig.VERSION_CODE
+        val currentVer = try {
+            packageManager.getPackageInfo(packageName, 0).versionCode
+        } catch (_: Throwable) { 0 }
         if (info != null && info.latestVersion > currentVer) {
             androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Black) {
                 androidx.compose.foundation.layout.Column(
