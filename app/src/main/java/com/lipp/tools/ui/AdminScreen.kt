@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +35,7 @@ import com.lipp.tools.util.KeyRole
 import com.lipp.tools.util.License
 import com.lipp.tools.util.Prefs
 import java.security.SecureRandom
+import androidx.compose.foundation.layout.Spacer
 
 @Composable
 fun AdminScreen() {
