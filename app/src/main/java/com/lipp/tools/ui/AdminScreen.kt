@@ -272,6 +272,7 @@ fun AdminScreen() {
             )
         }
 
+        Spacer(Modifier.height(18.dp))
         val canGen = allowedRoles.isNotEmpty()
         Box(
             Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50))
