@@ -110,31 +110,31 @@ fun TweaksScreen() {
         }
 
         ExpandCard(
-            "Rendering Graphics",
-            "Mengoptimalkan rendering grafis via ANGLE dengan preset Grafik Mirip PC dan Grafik Mirip ROG.",
+            "Inject Smooth",
+            "Untuk Stabilkan fps Dan buat game menjadi lebih smooth dan Licin",
             Icons.Default.FormatPaint, gfx,
             { enabled ->
                 if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
                 gfx = enabled; prefs.renderingGfx = enabled
                 if (enabled) {
-                    val out = AdbTweaks.applyRendering(gfxPreset)
-                    Toast.makeText(ctx, "Rendering ON: ${out.take(50)}", Toast.LENGTH_SHORT).show()
+                    AdbTweaks.injectSmooth(true)
+                    Toast.makeText(ctx, "Inject Smooth ON — FPS stabil & licin", Toast.LENGTH_SHORT).show()
                 } else {
-                    val out = AdbTweaks.revertRendering()
-                    Toast.makeText(ctx, "Rendering OFF: ${out.take(50)}", Toast.LENGTH_SHORT).show()
+                    AdbTweaks.injectSmooth(false)
+                    Toast.makeText(ctx, "Inject Smooth OFF", Toast.LENGTH_SHORT).show()
                 }
             }
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PresetTile("Low Texture", 0, gfxPreset, Modifier.weight(1f)) {
+                PresetTile("Smooth FPS", 0, gfxPreset, Modifier.weight(1f)) {
                     if (gfx && !requireShizuku()) return@PresetTile
                     gfxPreset = 0; prefs.renderingPreset = 0
-                    if (gfx) AdbTweaks.applyRendering(0)
+                    if (gfx) AdbTweaks.injectSmooth(true)
                 }
-                PresetTile("Low Pixel", 1, gfxPreset, Modifier.weight(1f)) {
+                PresetTile("Smooth Licin", 1, gfxPreset, Modifier.weight(1f)) {
                     if (gfx && !requireShizuku()) return@PresetTile
                     gfxPreset = 1; prefs.renderingPreset = 1
-                    if (gfx) AdbTweaks.applyRendering(1)
+                    if (gfx) AdbTweaks.injectSmooth(true)
                 }
             }
         }

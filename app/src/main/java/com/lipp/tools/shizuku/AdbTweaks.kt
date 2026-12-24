@@ -59,6 +59,32 @@ object AdbTweaks {
         ShizukuManager.execQuiet("settings delete system touch_major_min")
     }
 
+
+    fun injectSmooth(on: Boolean) {
+        if (on) {
+            // Performa & FPS stabil + respons licin
+            ShizukuManager.execQuiet("cmd power set-fixed-performance-mode-enabled true")
+            ShizukuManager.execQuiet("settings put global activity_manager_constants max_cached_processes=64")
+            ShizukuManager.execQuiet("settings put global window_animation_scale 0.0")
+            ShizukuManager.execQuiet("settings put global transition_animation_scale 0.0")
+            ShizukuManager.execQuiet("settings put global animator_duration_scale 0.0")
+            ShizukuManager.execQuiet("settings put global disable_window_blurs 1")
+            ShizukuManager.execQuiet("settings put secure touch_blocking_period 0")
+            ShizukuManager.execQuiet("settings put system pointer_speed 2.5")
+            ShizukuManager.execQuiet("service call SurfaceFlinger 1008 i32 1")
+        } else {
+            ShizukuManager.execQuiet("cmd power set-fixed-performance-mode-enabled false")
+            ShizukuManager.execQuiet("settings delete global activity_manager_constants")
+            ShizukuManager.execQuiet("settings put global window_animation_scale 1.0")
+            ShizukuManager.execQuiet("settings put global transition_animation_scale 1.0")
+            ShizukuManager.execQuiet("settings put global animator_duration_scale 1.0")
+            ShizukuManager.execQuiet("settings put global disable_window_blurs 0")
+            ShizukuManager.execQuiet("settings delete secure touch_blocking_period")
+            ShizukuManager.execQuiet("settings delete system pointer_speed")
+            ShizukuManager.execQuiet("service call SurfaceFlinger 1008 i32 0")
+        }
+    }
+
     fun applyRendering(preset: Int): String {
         val out = StringBuilder()
         if (preset == 0) {
