@@ -175,11 +175,14 @@ class FloatingCrosshairPanel(
         btnCfg.setOnClickListener {
             // Animasi ala iOS: rotasi 90° + scale bounce
             btnCfg.animate()
-                .rotationBy(90f)
-                .scaleX(0.85f).scaleY(0.85f)
-                .setDuration(120)
+                .scaleX(0.8f).scaleY(0.8f)
+                .setDuration(90)
                 .withEndAction {
-                    btnCfg.animate().scaleX(1f).scaleY(1f).setDuration(180).start()
+                    btnCfg.animate()
+                        .scaleX(1f).scaleY(1f)
+                        .setDuration(160)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(1.6f))
+                        .start()
                 }
                 .start()
             val vis = if (panel.visibility == View.GONE) View.VISIBLE else View.GONE
