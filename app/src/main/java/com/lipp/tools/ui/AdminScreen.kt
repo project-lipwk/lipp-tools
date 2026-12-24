@@ -117,7 +117,7 @@ fun AdminScreen() {
             Text("ADMIN PANEL", color = LippBlue, fontSize = 12.sp, letterSpacing = 3.sp)
             Text("License Generator", color = LippText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(16.dp))
+        Spacer(Modifier.height(16.dp))
 
         Column(Modifier.fillMaxWidth().glassCard().padding(14.dp)) {
             Text(
@@ -141,10 +141,10 @@ fun AdminScreen() {
             )
         }
 
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(14.dp))
+        Spacer(Modifier.height(14.dp))
 
         Text("ROLE (${allowedRoles.size} tersedia)", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+        Spacer(Modifier.height(10.dp))
 
         if (allowedRoles.isEmpty()) {
             Text("Role kamu nggak bisa generate key apa pun.", color = Color.Red, fontSize = 12.sp)
@@ -168,11 +168,11 @@ fun AdminScreen() {
             }
         }
 
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(14.dp))
+        Spacer(Modifier.height(14.dp))
 
         // Custom key input
         Text("CUSTOM KEY (opsional — kosongin buat random)", color = LippDim, fontSize = 11.sp, letterSpacing = 1.sp)
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+        Spacer(Modifier.height(10.dp))
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                 .background(Color(0xFF14161C))
@@ -194,11 +194,11 @@ fun AdminScreen() {
             )
         }
 
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(14.dp))
+        Spacer(Modifier.height(14.dp))
 
         // Duration selector (preset)
         Text("DURASI PRESET", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+        Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(
                 null to "Permanen",
@@ -222,11 +222,11 @@ fun AdminScreen() {
             }
         }
 
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+        Spacer(Modifier.height(10.dp))
 
         // Custom day input
         Text("CUSTOM DAY (opsional — misal 25)", color = LippDim, fontSize = 11.sp, letterSpacing = 1.sp)
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+        Spacer(Modifier.height(10.dp))
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                 .background(Color(0xFF14161C))
@@ -249,13 +249,13 @@ fun AdminScreen() {
             )
         }
 
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(16.dp))
+        Spacer(Modifier.height(16.dp))
 
 
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(14.dp))
+        Spacer(Modifier.height(14.dp))
         Column {
             Text("DEVICE ID (OPSIONAL)", color = LippDim, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+            Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = deviceIdInput,
                 onValueChange = { deviceIdInput = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(16) },
@@ -271,11 +271,11 @@ fun AdminScreen() {
                     focusedTextColor = LippText,
                     unfocusedTextColor = LippText
                 )
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(12.dp))
+        Spacer(Modifier.height(12.dp))
             )
         }
 
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(18.dp))
+        Spacer(Modifier.height(18.dp))
         val canGen = allowedRoles.isNotEmpty()
         Box(
             Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50))
@@ -334,14 +334,14 @@ fun AdminScreen() {
         }
 
         latest?.let { (rawKey, entry) ->
-            androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(14.dp))
+            Spacer(Modifier.height(14.dp))
             val data = entry.split("|")
             val idStr = if (data.size >= 5) data[4] else "—"
             Column(Modifier.fillMaxWidth().glassSoft().padding(14.dp)) {
                 Text("Key baru:", color = LippDim, fontSize = 11.sp)
-                androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(4.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(rawKey, color = LippBlue, fontSize = 16.sp, fontWeight = FontWeight.Black)
-                androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(4.dp))
+                Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("ID: ", color = LippDim, fontSize = 10.sp)
                     Text(idStr, color = LippBlue, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
@@ -354,7 +354,7 @@ fun AdminScreen() {
                     val ownerShort = if (isDev) " · owner: ${if (data.size >= 4) data[3].take(18) else "?"}" else ""
                     Text("${roleStr} · $expLabel$ownerShort", color = LippDim, fontSize = 10.sp)
                 }
-                androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF232329))
                         .clickable { copy(rawKey) }.padding(horizontal = 14.dp, vertical = 8.dp)) {
@@ -378,9 +378,9 @@ fun AdminScreen() {
             }
         }
 
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(18.dp))
+        Spacer(Modifier.height(18.dp))
         Text("GENERATED KEYS (${keys.size})", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+        Spacer(Modifier.height(10.dp))
 
         if (keys.isEmpty()) {
             Text(
@@ -425,7 +425,7 @@ fun AdminScreen() {
                                 Text("${ownerKey.take(26)} · ${groupKeys.size} key", color = LippDim, fontSize = 9.sp)
                             }
                         }
-                        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+                        Spacer(Modifier.height(10.dp))
                         groupKeys.forEach { kd ->
                             KeyListRow(kd, isDev, onCopy = { copy(kd.key) }, onDelete = { removeEntry(kd) }, onEdit = {
                                 editingKd = kd
@@ -447,7 +447,7 @@ fun AdminScreen() {
                 }
             }
         }
-        androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(24.dp))
+        Spacer(Modifier.height(24.dp))
     }
 
     // Dialog edit entry
@@ -459,7 +459,7 @@ fun AdminScreen() {
             text = {
                 Column {
                     Text("Key:", color = LippDim, fontSize = 11.sp)
-                    androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(4.dp))
+                    Spacer(Modifier.height(4.dp))
                     Box(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
                             .background(Color(0xFF0E0E12)).padding(10.dp)
@@ -473,9 +473,9 @@ fun AdminScreen() {
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-                    androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+                    Spacer(Modifier.height(10.dp))
                     Text("Sisa hari (kosongin = permanen):", color = LippDim, fontSize = 11.sp)
-                    androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(4.dp))
+                    Spacer(Modifier.height(4.dp))
                     Box(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
                             .background(Color(0xFF0E0E12)).padding(10.dp)
@@ -495,7 +495,7 @@ fun AdminScreen() {
                             }
                         )
                     }
-                    androidx.compose.foundation.layout.Spacer(androidx.compose.foundation.layout.height(10.dp))
+                    Spacer(Modifier.height(10.dp))
                     Text("ID: ${kd.id.ifEmpty { "—" }} · Role: ${kd.role.name} · Owner: ${kd.owner.take(20)}",
                         color = LippDim, fontSize = 10.sp)
                 }
