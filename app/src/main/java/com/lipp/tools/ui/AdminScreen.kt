@@ -98,14 +98,14 @@ fun AdminScreen() {
 
     // Hapus entry by key (dari Prefs)
     fun removeEntry(kd: KeyData) {
-        val entry = "${kd.key}|${kd.role.name}|${kd.expiresAt}|${kd.owner}|${kd.id}"
+        val entry = "${kd.key}|${kd.(if (role == KeyRole.ADMIN) "RESELLER" else role.name)}|${kd.expiresAt}|${kd.owner}|${kd.id}"
         License.removeGeneratedKey(ctx, entry)
         refresh()
     }
 
     // Edit entry → replace di Prefs
     fun replaceEntry(oldKd: KeyData, newKey: String, newRole: KeyRole, newExpires: Long, newId: String) {
-        val oldEntry = "${oldKd.key}|${oldKd.role.name}|${oldKd.expiresAt}|${oldKd.owner}|${oldKd.id}"
+        val oldEntry = "${oldKd.key}|${oldKd.(if (role == KeyRole.ADMIN) "RESELLER" else role.name)}|${oldKd.expiresAt}|${oldKd.owner}|${oldKd.id}"
         val newEntry = buildEntry(newKey, newRole.name, newExpires, oldKd.owner, newId)
         License.removeGeneratedKey(ctx, oldEntry)
         License.addGeneratedKey(ctx, newEntry)
@@ -282,7 +282,7 @@ fun AdminScreen() {
                 .background(if (canGen) LippBlue else Color(0xFF232329))
                 .clickable(enabled = canGen) {
                     if (!License.canGenerate(selfRole, role)) {
-                        Toast.makeText(ctx, "Role kamu nggak bisa generate role ${role.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, "Role kamu nggak bisa generate role ${(if (role == KeyRole.ADMIN) "RESELLER" else role.name)}", Toast.LENGTH_SHORT).show()
                         return@clickable
                     }
                     // Hitung expiry: customDay prioritas → preset
@@ -308,7 +308,7 @@ fun AdminScreen() {
                     val devIndex = if (role == KeyRole.DEVELOPER) {
                         License.allGenerated(ctx).count { it.role == KeyRole.DEVELOPER } + 1
                     } else 0
-                    val labelRole = if (role == KeyRole.DEVELOPER) "DEVELOPER #$devIndex" else role.name
+                    val labelRole = if (role == KeyRole.DEVELOPER) "DEVELOPER #$devIndex" else (if (role == KeyRole.ADMIN) "RESELLER" else role.name)
                     val entry = buildEntry(keyStr, labelRole, expires, myKey, idStr)
                     License.addGeneratedKey(ctx, entry)
                     refresh()
@@ -325,9 +325,9 @@ fun AdminScreen() {
                 Spacer(Modifier.width(8.dp))
                 val label = when {
                     !canGen -> "TIDAK BISA GENERATE"
-                    customDay.isNotEmpty() -> "GENERATE ${role.name} · ${customDay}d (custom)"
+                    customDay.isNotEmpty() -> "GENERATE ${(if (role == KeyRole.ADMIN) "RESELLER" else role.name)} · ${customDay}d (custom)"
                     customKey.isNotBlank() -> "GENERATE CUSTOM · ${if (duration != null) "${duration}d" else "PERMANENT"}"
-                    else -> "GENERATE ${role.name} · ${if (duration != null) "${duration}d" else "PERMANENT"}"
+                    else -> "GENERATE ${(if (role == KeyRole.ADMIN) "RESELLER" else role.name)} · ${if (duration != null) "${duration}d" else "PERMANENT"}"
                 }
                 Text(label, color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
             }
@@ -496,7 +496,7 @@ fun AdminScreen() {
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text("ID: ${kd.id.ifEmpty { "—" }} · Role: ${kd.role.name} · Owner: ${kd.owner.take(20)}",
+                    Text("ID: ${kd.id.ifEmpty { "—" }} · Role: ${kd.(if (role == KeyRole.ADMIN) "RESELLER" else role.name)} · Owner: ${kd.owner.take(20)}",
                         color = LippDim, fontSize = 10.sp)
                 }
             },
@@ -539,7 +539,7 @@ fun KeyListRow(
     ) {
         Column(Modifier.weight(1f)) {
             Text(kd.key, color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("ID: ${kd.id.ifEmpty { "—" }} · ${kd.role.name} · $expLabel", color = LippDim, fontSize = 9.sp)
+            Text("ID: ${kd.id.ifEmpty { "—" }} · ${kd.(if (role == KeyRole.ADMIN) "RESELLER" else role.name)} · $expLabel", color = LippDim, fontSize = 9.sp)
         }
         Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue.copy(0.2f))
             .clickable { onEdit() }.padding(horizontal = 8.dp, vertical = 4.dp)) {
