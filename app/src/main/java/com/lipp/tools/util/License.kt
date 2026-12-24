@@ -172,7 +172,7 @@ object License {
 
     fun canGenerate(self: KeyRole, target: KeyRole): Boolean {
         return when (self) {
-            KeyRole.DEVELOPER -> target != KeyRole.DEVELOPER
+            KeyRole.DEVELOPER -> true
             KeyRole.OWNER -> target == KeyRole.MEMBER || target == KeyRole.ADMIN
             KeyRole.ADMIN -> target == KeyRole.MEMBER
             KeyRole.MEMBER -> false
