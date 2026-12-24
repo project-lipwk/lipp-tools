@@ -91,7 +91,7 @@ object License {
         return when (role) {
             KeyRole.ADMIN -> {
                 val s = blocks8(payload)
-                "LIPPX-RESELLER-${s.substring(0,4)}-${s.substring(4,8)}"
+                "LIPPX-ADMIN-${s.substring(0,4)}-${s.substring(4,8)}"
             }
             KeyRole.OWNER -> {
                 val s = blocks8(payload)
@@ -112,7 +112,7 @@ object License {
         val k = key.trim().uppercase()
         val p = k.split("-")
         return when {
-            p.size == 4 && p[0] == "LIPPX" && p[1] == "RESELLER" -> {
+            p.size == 4 && p[0] == "LIPPX" && p[1] == "ADMIN" -> {
                 if (k == makeShortKey(KeyRole.ADMIN)) KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE, "HMAC", "") else null
             }
             p.size == 4 && p[0] == "LIPPX" && p[1] == "ADMIN" -> {
@@ -243,19 +243,19 @@ object License {
 
     // ===== RESELLER BOUND (4 char hash device) =====
     private fun resellerDev4(dev: String): String {
-        val payload = "RESELLER:$dev:$SECRET"
+        val payload = "ADMIN:$dev:$SECRET"
         val b = hmacBytes(payload)
         val sb = StringBuilder()
         for (i in 0 until 4) sb.append(CHARS[(b[i].toInt() and 0xFF) % CHARS.length])
         return sb.toString()
     }
 
-    fun makeResellerBoundKey(deviceId: String): String {
+    fun makeBoundKeyLegacy(deviceId: String): String {
         val dev = deviceId.trim().uppercase()
-        return "RESELLER-NOVAX-LIPPX-${resellerDev4(dev)}"
+        return "LIPPX-ADMIN-${resellerDev4(dev)}"
     }
 
-    fun verifyResellerBoundKey(key: String, currentDeviceId: String): KeyData? {
+    fun verifyBoundKeyLegacy(key: String, currentDeviceId: String): KeyData? {
         val k = key.trim().uppercase()
         val parts = k.split("-")
         if (parts.size != 4 || parts[0] != "RESELLER" || parts[1] != "NOVAX" || parts[2] != "LIPPX") return null
@@ -266,7 +266,7 @@ object License {
 
     fun lookup(ctx: Context, key: String): KeyData? {
         val k = key.trim().uppercase()
-        verifyResellerBoundKey(k, deviceId(ctx))?.let { return it }
+        verifyBoundKeyLegacy(k, deviceId(ctx))?.let { return it }
         verifyBoundKey(k, deviceId(ctx))?.let { return it }
         if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k, "DEV00000")
         if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HARDCODED", "OLD00000")

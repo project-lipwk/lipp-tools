@@ -39,7 +39,7 @@ import androidx.compose.foundation.layout.Spacer
 
 
 fun roleLabel(role: KeyRole): String =
-    if (role == KeyRole.ADMIN) "RESELLER" else role.name
+    if (role == KeyRole.ADMIN) "ADMIN" else role.name
 
 @Composable
 fun AdminScreen() {
@@ -56,7 +56,7 @@ fun AdminScreen() {
             .map { r ->
                 r to when (r) {
                     KeyRole.MEMBER -> "LIPPX-XXXX-XXXX-XXXX"
-                    KeyRole.ADMIN -> "LIPPX-RESELLER-XXXX-XXXX"
+                    KeyRole.ADMIN -> "LIPPX-ADMIN-XXXX-XXXX"
                     KeyRole.OWNER -> "LIPPX-OWNER-XXXX-XXXX"
                     KeyRole.DEVELOPER -> "LIPPX-DEV-XXXX-XXXX"
                 }
@@ -286,7 +286,7 @@ fun AdminScreen() {
                 .background(if (canGen) LippBlue else Color(0xFF232329))
                 .clickable(enabled = canGen) {
                     if (!License.canGenerate(selfRole, role)) {
-                        Toast.makeText(ctx, "Role kamu nggak bisa generate role ${(if (role == KeyRole.ADMIN) "RESELLER" else role.name)}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, "Role kamu nggak bisa generate role ${(if (role == KeyRole.ADMIN) "ADMIN" else role.name)}", Toast.LENGTH_SHORT).show()
                         return@clickable
                     }
                     // Hitung expiry: customDay prioritas → preset
@@ -299,7 +299,7 @@ fun AdminScreen() {
                     }
                     val keyStr: String = if (deviceIdInput.isNotBlank()) {
                         if (role == KeyRole.ADMIN) {
-                            License.makeResellerBoundKey(deviceIdInput)
+                            License.makeAdminBoundKey(deviceIdInput)
                         } else {
                             License.makeBoundKey(role, expires, customKey, deviceIdInput)
                         }
@@ -312,7 +312,7 @@ fun AdminScreen() {
                     val devIndex = if (role == KeyRole.DEVELOPER) {
                         License.allGenerated(ctx).count { it.role == KeyRole.DEVELOPER } + 1
                     } else 0
-                    val labelRole = if (role == KeyRole.DEVELOPER) "DEVELOPER #$devIndex" else (if (role == KeyRole.ADMIN) "RESELLER" else role.name)
+                    val labelRole = if (role == KeyRole.DEVELOPER) "DEVELOPER #$devIndex" else (if (role == KeyRole.ADMIN) "ADMIN" else role.name)
                     val entry = buildEntry(keyStr, labelRole, expires, myKey, idStr)
                     License.addGeneratedKey(ctx, entry)
                     refresh()
@@ -329,9 +329,9 @@ fun AdminScreen() {
                 Spacer(Modifier.width(8.dp))
                 val label = when {
                     !canGen -> "TIDAK BISA GENERATE"
-                    customDay.isNotEmpty() -> "GENERATE ${(if (role == KeyRole.ADMIN) "RESELLER" else role.name)} · ${customDay}d (custom)"
+                    customDay.isNotEmpty() -> "GENERATE ${(if (role == KeyRole.ADMIN) "ADMIN" else role.name)} · ${customDay}d (custom)"
                     customKey.isNotBlank() -> "GENERATE CUSTOM · ${if (duration != null) "${duration}d" else "PERMANENT"}"
-                    else -> "GENERATE ${(if (role == KeyRole.ADMIN) "RESELLER" else role.name)} · ${if (duration != null) "${duration}d" else "PERMANENT"}"
+                    else -> "GENERATE ${(if (role == KeyRole.ADMIN) "ADMIN" else role.name)} · ${if (duration != null) "${duration}d" else "PERMANENT"}"
                 }
                 Text(label, color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
             }
@@ -411,7 +411,7 @@ fun AdminScreen() {
                     val ownerName = when (ownerRole) {
                         KeyRole.DEVELOPER -> "DEVELOPER"
                         KeyRole.OWNER -> "OWNER"
-                        KeyRole.ADMIN -> "RESELLER"
+                        KeyRole.ADMIN -> "ADMIN"
                         KeyRole.MEMBER -> "MEMBER"
                     }
                     val groupKeys = grouped[ownerKey] ?: emptyList()
