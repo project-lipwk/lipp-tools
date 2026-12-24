@@ -1,7 +1,6 @@
 package com.lipp.tools.ui
 
 import android.widget.Toast
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,10 +15,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,14 +39,10 @@ fun VisualScreen() {
     var chColor by remember { mutableStateOf(prefs.crosshairColor) }
     var chSize by remember { mutableStateOf(prefs.crosshairSize.toFloat()) }
     var chAlpha by remember { mutableStateOf(prefs.crosshairAlpha.toFloat()) }
+    var chMove by remember { mutableStateOf(prefs.chMoveMode) }
+    var fakeFps by remember { mutableStateOf(prefs.fakeFps) }
+    var fpsTarget by remember { mutableStateOf(prefs.fakeFpsTarget) }
     var rogMon by remember { mutableStateOf(prefs.rogMonitor) }
-    var monCpu by remember { mutableStateOf(prefs.monCpu) }
-    var monRam by remember { mutableStateOf(prefs.monRam) }
-    var monBat by remember { mutableStateOf(prefs.monBattery) }
-    var monTemp by remember { mutableStateOf(prefs.monTemp) }
-    var monFps by remember { mutableStateOf(prefs.monFps) }
-    var monTime by remember { mutableStateOf(prefs.monTime) }
-    var monGpu by remember { mutableStateOf(prefs.monGpu) }
 
     fun requireOverlay(): Boolean {
         if (!OverlayPerm.canDraw(ctx)) {
@@ -63,179 +56,131 @@ fun VisualScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
 
-        // Crosshair Studio
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Brush.verticalGradient(listOf(Color(0x22FFFFFF), Color(0x05FFFFFF))))
-            .border(1.dp, LippGlassBorder, RoundedCornerShape(16.dp))
-            .background(Color(0xCC16181F))
-            .padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.16f)),
-                    contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.GpsFixed, null, tint = LippBlue, modifier = Modifier.size(22.dp))
+        // 1. Fake emulator fps
+        TweakCard(
+            "Fake emulator fps",
+            "Menampilkan FPS emulator palsu.",
+            Icons.Default.Speed, fakeFps
+        ) { enabled ->
+            if (enabled && !requireOverlay()) { fakeFps = false; prefs.fakeFps = false; return@TweakCard }
+            fakeFps = enabled; prefs.fakeFps = enabled
+            if (enabled) OverlayService.toggle(ctx, true)
+            OverlayService.refresh(ctx)
+            if (!enabled && !prefs.crosshairOn && !prefs.rogMonitor) OverlayService.toggle(ctx, false)
+        }
+        if (fakeFps) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(180, 240).forEach { v ->
+                    val sel = fpsTarget == v
+                    Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp))
+                        .background(if (sel) LippBlue else Color(0xFF0E0E12))
+                        .clickable { fpsTarget = v; prefs.fakeFpsTarget = v; OverlayService.refresh(ctx) },
+                        contentAlignment = Alignment.Center) {
+                        Text("$v FPS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Crosshair", color = LippBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Crosshair Studio", color = LippBlue, fontSize = 11.sp)
-                }
-                Switch(checked = chOn, onCheckedChange = { enabled ->
-                    if (enabled && !requireOverlay()) { chOn = false; prefs.crosshairOn = false; return@Switch }
-                    chOn = enabled; prefs.crosshairOn = enabled
-                    if (enabled) OverlayService.toggle(ctx, true)
-                    OverlayService.refresh(ctx)
-                    if (!enabled && !prefs.rogMonitor) OverlayService.toggle(ctx, false)
-                }, colors = SwitchDefaults.colors(checkedTrackColor = LippBlue, checkedThumbColor = Color.White))
             }
-            if (chOn) {
-                Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (0..4).forEach { i ->
-                            val sel = chType == i
-                            Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp))
-                                .background(if (sel) LippBlue.copy(0.22f) else Color(0xFF0E0E12))
-                                .border(1.dp, if (sel) LippBlue else Color.Transparent, RoundedCornerShape(10.dp))
-                                .clickable { chType = i; prefs.crosshairType = i; OverlayService.refresh(ctx) },
-                                contentAlignment = Alignment.Center) {
-                                Text(crosshairGlyph(i), color = LippText, fontSize = 16.sp)
-                            }
+        }
+
+        // 2. ROG Monitoring
+        TweakCard(
+            "Rog Monitoring",
+            "Menampilkan realtime monitoring handphone dengan nuansa ROG.",
+            Icons.Default.RemoveRedEye, rogMon
+        ) { enabled ->
+            if (enabled && !requireOverlay()) { rogMon = false; prefs.rogMonitor = false; return@TweakCard }
+            rogMon = enabled; prefs.rogMonitor = enabled
+            if (enabled) OverlayService.toggle(ctx, true)
+            OverlayService.refresh(ctx)
+            if (!enabled && !prefs.crosshairOn && !prefs.fakeFps) OverlayService.toggle(ctx, false)
+        }
+
+        // 3. Crosshair Aim-Assist — tanpa preview bulat, tanpa tulisan "Crosshair Studio"
+        TweakCard(
+            "Crosshair Aim-Assist",
+            "Menampilkan crosshair external untuk membantu bidikan lebih presisi.",
+            Icons.Default.GpsFixed, chOn
+        ) { enabled ->
+            if (enabled && !requireOverlay()) { chOn = false; prefs.crosshairOn = false; return@TweakCard }
+            chOn = enabled; prefs.crosshairOn = enabled
+            if (enabled) OverlayService.toggle(ctx, true)
+            OverlayService.refresh(ctx)
+            if (!enabled && !prefs.rogMonitor && !prefs.fakeFps) OverlayService.toggle(ctx, false)
+        }
+
+        if (chOn) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
+                .glassCard().padding(14.dp)) {
+                Text("Type Crosshair", color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    (0..4).forEach { i ->
+                        val sel = chType == i
+                        Box(Modifier.size(38.dp).clip(RoundedCornerShape(50))
+                            .background(if (sel) LippBlue.copy(0.3f) else Color(0xFF0E0E12))
+                            .border(1.dp, if (sel) LippBlue else Color.Transparent, RoundedCornerShape(50))
+                            .clickable { chType = i; prefs.crosshairType = i; OverlayService.refresh(ctx) },
+                            contentAlignment = Alignment.Center) {
+                            Text(crosshairGlyph(i), color = LippText, fontSize = 16.sp)
                         }
                     }
-                    Spacer(Modifier.width(12.dp))
-                    Box(Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(50))
-                        .background(Color(0xFF0E0E12)).border(1.dp, Color.White.copy(0.08f), RoundedCornerShape(50)),
-                        contentAlignment = Alignment.Center) {
-                        CrosshairPreview(color = Color(chColor), size = chSize, alpha = chAlpha, type = chType)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Size", color = LippDim, fontSize = 10.sp)
-                        Text("${"%.1f".format(chSize / 30f)}x", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Slider(value = chSize, onValueChange = { chSize = it; prefs.crosshairSize = it.toInt(); OverlayService.refresh(ctx) },
-                            valueRange = 10f..100f, modifier = Modifier.width(90.dp),
-                            colors = SliderDefaults.colors(thumbColor = LippBlue, activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
-                        Spacer(Modifier.height(12.dp))
-                        Text("Alpha", color = LippDim, fontSize = 10.sp)
-                        Text("${chAlpha.toInt()}%", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Slider(value = chAlpha, onValueChange = { chAlpha = it; prefs.crosshairAlpha = it.toInt(); OverlayService.refresh(ctx) },
-                            valueRange = 0f..100f, modifier = Modifier.width(90.dp),
-                            colors = SliderDefaults.colors(thumbColor = LippBlue, activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
-                    }
                 }
+
                 Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Color Crosshair", color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     crosshairColors.forEach { c ->
-                        Box(Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(Color(c))
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(Color(c))
                             .border(if (chColor == c) 2.dp else 0.dp, Color.White, RoundedCornerShape(8.dp))
                             .clickable { chColor = c; prefs.crosshairColor = c; OverlayService.refresh(ctx) })
                     }
                 }
-            }
-        }
 
-        // ROG Monitoring — deskripsi baru + checkbox
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Brush.verticalGradient(listOf(Color(0x22FFFFFF), Color(0x05FFFFFF))))
-            .border(1.dp, LippGlassBorder, RoundedCornerShape(16.dp))
-            .background(Color(0xCC16181F))
-            .padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.16f)),
-                    contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.RemoveRedEye, null, tint = LippBlue, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.height(14.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Size: ${"%.1f".format(chSize / 30f)}x", color = LippText,
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Slider(value = chSize, onValueChange = {
+                            chSize = it; prefs.crosshairSize = it.toInt(); OverlayService.refresh(ctx)
+                        }, valueRange = 10f..100f,
+                            colors = SliderDefaults.colors(thumbColor = LippBlue,
+                                activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.clip(RoundedCornerShape(50))
+                        .background(if (chMove) LippBlue else Color(0xFF232329))
+                        .border(1.dp, if (chMove) LippBlue else Color(0x44FFFFFF), RoundedCornerShape(50))
+                        .clickable {
+                            chMove = !chMove
+                            prefs.chMoveMode = chMove
+                            OverlayService.refresh(ctx)
+                            Toast.makeText(ctx,
+                                if (chMove) "Mode pindah aktif — geser crosshair di layar"
+                                else "Posisi crosshair tersimpan", Toast.LENGTH_SHORT).show()
+                        }
+                        .padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text(
+                            if (chMove) "Selesai" else "Pindah",
+                            color = if (chMove) Color.White else LippText,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("ROG Monitoring", color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text("Menampilkan realtime monitoring handphone", color = LippDim, fontSize = 11.sp)
-                }
-                Switch(checked = rogMon, onCheckedChange = { enabled ->
-                    if (enabled && !requireOverlay()) { rogMon = false; prefs.rogMonitor = false; return@Switch }
-                    rogMon = enabled; prefs.rogMonitor = enabled
-                    if (enabled) OverlayService.toggle(ctx, true)
-                    OverlayService.refresh(ctx)
-                    if (!enabled && !prefs.crosshairOn) OverlayService.toggle(ctx, false)
-                }, colors = SwitchDefaults.colors(checkedTrackColor = LippBlue, checkedThumbColor = Color.White))
-            }
-            if (rogMon) {
-                Spacer(Modifier.height(10.dp))
-                MonitorCheckRow("CPU", monCpu) { monCpu = it; prefs.monCpu = it; OverlayService.refresh(ctx) }
-                MonitorCheckRow("GPU", monGpu) { monGpu = it; prefs.monGpu = it; OverlayService.refresh(ctx) }
-                MonitorCheckRow("RAM", monRam) { monRam = it; prefs.monRam = it; OverlayService.refresh(ctx) }
-                MonitorCheckRow("Battery", monBat) { monBat = it; prefs.monBattery = it; OverlayService.refresh(ctx) }
-                MonitorCheckRow("Temperature", monTemp) { monTemp = it; prefs.monTemp = it; OverlayService.refresh(ctx) }
-                MonitorCheckRow("FPS", monFps) { monFps = it; prefs.monFps = it; OverlayService.refresh(ctx) }
-                MonitorCheckRow("Time", monTime) { monTime = it; prefs.monTime = it; OverlayService.refresh(ctx) }
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-    }
-}
 
-@Composable
-fun CrosshairPreview(color: Color, size: Float, alpha: Float, type: Int) {
-    val radius = 9f + (size / 100f) * 16f
-    Canvas(Modifier.size(100.dp)) {
-        val cx = this.size.width / 2f
-        val cy = this.size.height / 2f
-        val a = (alpha / 100f).coerceIn(0f, 1f)
-        val stroke = 1.8f
-        val ring = radius * 0.58f
-        val gap = radius * 0.28f
-        val arm = radius * 0.52f
-        val dot = maxOf(radius * 0.10f, 1.8f)
-        when (type) {
-            0 -> {
-                drawCircle(color.copy(alpha = a), ring, Offset(cx, cy), style = Stroke(stroke))
-                drawLine(color.copy(alpha = a), Offset(cx, cy - gap - arm), Offset(cx, cy - gap), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx, cy + gap), Offset(cx, cy + gap + arm), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - gap - arm, cy), Offset(cx - gap, cy), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + gap, cy), Offset(cx + gap + arm, cy), stroke)
-                drawCircle(color.copy(alpha = a), dot, Offset(cx, cy))
-            }
-            1 -> {
-                val b = radius * 0.55f
-                drawLine(color.copy(alpha = a), Offset(cx - b, cy - b), Offset(cx - b * 0.45f, cy - b), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - b, cy - b), Offset(cx - b, cy - b * 0.45f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + b, cy - b), Offset(cx + b * 0.45f, cy - b), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + b, cy - b), Offset(cx + b, cy - b * 0.45f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - b, cy + b), Offset(cx - b * 0.45f, cy + b), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - b, cy + b), Offset(cx - b, cy + b * 0.45f), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + b, cy + b), Offset(cx + b * 0.45f, cy + b), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + b, cy + b), Offset(cx + b, cy + b * 0.45f), stroke)
-                drawCircle(color.copy(alpha = a), dot, Offset(cx, cy))
-            }
-            2 -> drawCircle(color.copy(alpha = a), maxOf(dot, 2.2f), Offset(cx, cy))
-            3 -> {
-                drawCircle(color.copy(alpha = a), ring, Offset(cx, cy), style = Stroke(stroke))
-                drawCircle(color.copy(alpha = a), dot, Offset(cx, cy))
-            }
-            4 -> {
-                drawLine(color.copy(alpha = a), Offset(cx, cy - gap - arm), Offset(cx, cy - gap), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx, cy + gap), Offset(cx, cy + gap + arm), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx - gap - arm, cy), Offset(cx - gap, cy), stroke)
-                drawLine(color.copy(alpha = a), Offset(cx + gap, cy), Offset(cx + gap + arm, cy), stroke)
-                drawCircle(color.copy(alpha = a), dot, Offset(cx, cy))
+                Spacer(Modifier.height(8.dp))
+                Text("Alpha: ${chAlpha.toInt()}%", color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Slider(value = chAlpha, onValueChange = {
+                    chAlpha = it; prefs.crosshairAlpha = it.toInt(); OverlayService.refresh(ctx)
+                }, valueRange = 0f..100f,
+                    colors = SliderDefaults.colors(thumbColor = LippBlue,
+                        activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
             }
         }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
 fun crosshairGlyph(i: Int): String = when (i) { 0 -> "⊕"; 1 -> "◱"; 2 -> "·"; 3 -> "⊙"; 4 -> "+"; else -> "✛" }
-
-@Composable
-fun MonitorCheckRow(label: String, initial: Boolean, onChange: (Boolean) -> Unit) {
-    var checked by remember { mutableStateOf(initial) }
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-        Box(Modifier.size(22.dp).clip(RoundedCornerShape(4.dp))
-            .background(if (checked) LippBlue else Color.Transparent)
-            .border(2.dp, LippBlue, RoundedCornerShape(4.dp))
-            .clickable { checked = !checked; onChange(checked) }, contentAlignment = Alignment.Center) {
-            if (checked) Text("✓", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black)
-        }
-    }
-}
