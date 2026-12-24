@@ -4,6 +4,8 @@ import android.content.Context
 import android.provider.Settings
 import java.security.MessageDigest
 import java.security.SecureRandom
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 import android.util.Base64
 
 enum class KeyRole { MEMBER, ADMIN, OWNER, DEVELOPER }
@@ -66,6 +68,7 @@ object License {
         val k = key.trim().uppercase()
         if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k, "DEV00000")
         if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HARDCODED", "OLD00000")
+        verifyHmacKey(k)?.let { return it }
         return allGenerated(ctx).firstOrNull { it.key == k }
     }
 
@@ -115,6 +118,41 @@ object License {
     //   ADMIN     -> LIPPX-ADMIN-XXXX-XXXX
     //   OWNER     -> LIPPX-OWNER-XXXX-XXXX
     //   DEVELOPER -> LIPPX-DEV-XXXX-XXXX
+    private const val SECRET = "lippx-hmac-2026-secret"
+
+    private fun hmac(payload: String): String {
+        val mac = Mac.getInstance("HmacSHA256")
+        mac.init(SecretKeySpec(SECRET.toByteArray(), "HmacSHA256"))
+        return mac.doFinal(payload.toByteArray()).joinToString("") { "%02x".format(it) }.take(8).uppercase()
+    }
+
+    fun verifyHmacKey(key: String): KeyData? {
+        val parts = key.trim().uppercase().split("-")
+        if (parts.size != 4 || parts[0] != "LIPPX") return null
+        val roleStr = when (parts[1]) {
+            "MEM" -> "MEMBER"
+            "ADM" -> "ADMIN"
+            "OWN" -> "OWNER"
+            "DEV" -> "DEVELOPER"
+            else -> return null
+        }
+        val exp = parts[2].toLongOrNull() ?: return null
+        if (hmac("$roleStr:$exp") != parts[3]) return null
+        if (exp != 0L && System.currentTimeMillis() > exp) return null
+        return KeyData(key, KeyRole.valueOf(roleStr), if (exp == 0L) Long.MAX_VALUE else exp, "HMAC", "")
+    }
+
+    fun makeHmacKey(role: KeyRole, durationDays: Int?): String {
+        val exp = if (durationDays == null) 0L else System.currentTimeMillis() + durationDays.toLong() * 86_400_000L
+        val roleShort = when (role) {
+            KeyRole.MEMBER -> "MEM"
+            KeyRole.ADMIN -> "ADM"
+            KeyRole.OWNER -> "OWN"
+            KeyRole.DEVELOPER -> "DEV"
+        }
+        return "LIPPX-$roleShort-$exp-${hmac("${role.name}:$exp")}"
+    }
+
     fun generateKey(role: KeyRole, durationDays: Int?, ownerKey: String): String {
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         val rnd = SecureRandom()
@@ -129,7 +167,7 @@ object License {
             else System.currentTimeMillis() + durationDays.toLong() * 24 * 60 * 60 * 1000L
         val owner = ownerKey.trim().uppercase()
         val id = generateId()
-        return "$key|${role.name}|$expires|$owner|$id"
+        return makeHmacKey(role, durationDays)
     }
 
     fun canGenerate(self: KeyRole, target: KeyRole): Boolean {
