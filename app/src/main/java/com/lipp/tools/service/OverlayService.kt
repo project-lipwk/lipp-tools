@@ -13,7 +13,6 @@ import com.lipp.tools.util.Prefs
 class OverlayService : Service() {
     private var crosshair: CrosshairOverlay? = null
     private var rogMonitor: RogMonitorOverlay? = null
-    private var fakeFps: FakeFpsOverlay? = null
     private lateinit var prefs: Prefs
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -35,54 +34,40 @@ class OverlayService : Service() {
     }
 
     private fun refreshOverlays() {
-        crosshair?.hide(); rogMonitor?.hide(); fakeFps?.hide()
+        crosshair?.hide(); rogMonitor?.hide()
         if (prefs.crosshairOn) crosshair = CrosshairOverlay(this, prefs).also {
             it.show(prefs.crosshairColor, prefs.crosshairSize, prefs.crosshairType, prefs.crosshairAlpha)
         }
         if (prefs.rogMonitor) rogMonitor = RogMonitorOverlay(this, prefs).also { it.show() }
-        if (prefs.fakeFps) fakeFps = FakeFpsOverlay(this, prefs).also { it.show() }
-
-        if (!prefs.crosshairOn && !prefs.rogMonitor && !prefs.fakeFps) {
-            stopForeground(true)
-            stopSelf()
+        if (!prefs.crosshairOn && !prefs.rogMonitor) {
+            stopForeground(true); stopSelf()
         }
     }
 
-    // Dipanggil saat user swipe app dari recents
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         shutdownAll()
     }
 
     private fun shutdownAll() {
-        // 1. Matikan semua overlay
         crosshair?.hide(); crosshair = null
         rogMonitor?.hide(); rogMonitor = null
-        fakeFps?.hide(); fakeFps = null
-
-        // 2. Revert semua tweak Shizuku yang lagi ON (kalau granted)
         if (ShizukuManager.isGranted()) {
             if (prefs.mouseTweaks) AdbTweaks.revertMouse()
             if (prefs.sensitivityDef) AdbTweaks.revertSensitivity()
             if (prefs.renderingGfx) AdbTweaks.revertRendering()
             if (prefs.touchManager) AdbTweaks.revertTouch()
             if (prefs.surfaceFlinger) AdbTweaks.applySurfaceFlinger(false)
-            // Refresh rate → reset
             AdbTweaks.revertRefreshRate()
         }
-
-        // 3. Reset semua flag di Prefs jadi false
         prefs.crosshairOn = false
         prefs.rogMonitor = false
-        prefs.fakeFps = false
         prefs.mouseTweaks = false
         prefs.sensitivityDef = false
         prefs.renderingGfx = false
         prefs.touchManager = false
         prefs.surfaceFlinger = false
         prefs.chMoveMode = false
-
-        // 4. Stop service
         stopForeground(true)
         stopSelf()
     }
@@ -93,14 +78,11 @@ class OverlayService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             nm.createNotificationChannel(NotificationChannel(ch, "Lipp Overlay", NotificationManager.IMPORTANCE_LOW))
         return NotificationCompat.Builder(this, ch)
-            .setSmallIcon(R.drawable.ic_lipp).setContentTitle("Lipp Tools")
+            .setSmallIcon(R.drawable.ic_lipp).setContentTitle("Nova X")
             .setContentText("Overlay aktif").setOngoing(true).build()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        crosshair?.hide(); rogMonitor?.hide(); fakeFps?.hide()
-    }
+    override fun onDestroy() { super.onDestroy(); crosshair?.hide(); rogMonitor?.hide() }
 
     companion object {
         fun toggle(ctx: Context, on: Boolean) {
@@ -110,7 +92,6 @@ class OverlayService : Service() {
         fun refresh(ctx: Context) {
             ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("refresh", true))
         }
-        // Dipanggil MainActivity.onDestroy → force shutdown + revert
         fun shutdown(ctx: Context) {
             ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("shutdown", true))
         }

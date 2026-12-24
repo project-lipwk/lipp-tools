@@ -40,8 +40,6 @@ fun VisualScreen() {
     var chSize by remember { mutableStateOf(prefs.crosshairSize.toFloat()) }
     var chAlpha by remember { mutableStateOf(prefs.crosshairAlpha.toFloat()) }
     var chMove by remember { mutableStateOf(prefs.chMoveMode) }
-    var fakeFps by remember { mutableStateOf(prefs.fakeFps) }
-    var fpsTarget by remember { mutableStateOf(prefs.fakeFpsTarget) }
     var rogMon by remember { mutableStateOf(prefs.rogMonitor) }
 
     fun requireOverlay(): Boolean {
@@ -56,34 +54,7 @@ fun VisualScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
 
-        // 1. Fake emulator fps
-        TweakCard(
-            "Fake emulator fps",
-            "Menampilkan FPS emulator palsu.",
-            Icons.Default.Speed, fakeFps
-        ) { enabled ->
-            if (enabled && !requireOverlay()) { fakeFps = false; prefs.fakeFps = false; return@TweakCard }
-            fakeFps = enabled; prefs.fakeFps = enabled
-            if (enabled) OverlayService.toggle(ctx, true)
-            OverlayService.refresh(ctx)
-            if (!enabled && !prefs.crosshairOn && !prefs.rogMonitor) OverlayService.toggle(ctx, false)
-        }
-        if (fakeFps) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(180, 240).forEach { v ->
-                    val sel = fpsTarget == v
-                    Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp))
-                        .background(if (sel) LippBlue else Color(0xFF0E0E12))
-                        .clickable { fpsTarget = v; prefs.fakeFpsTarget = v; OverlayService.refresh(ctx) },
-                        contentAlignment = Alignment.Center) {
-                        Text("$v FPS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    }
-                }
-            }
-        }
-
-        // 2. ROG Monitoring
+        // ROG Monitoring
         TweakCard(
             "Rog Monitoring",
             "Menampilkan realtime monitoring handphone dengan nuansa ROG.",
@@ -93,10 +64,10 @@ fun VisualScreen() {
             rogMon = enabled; prefs.rogMonitor = enabled
             if (enabled) OverlayService.toggle(ctx, true)
             OverlayService.refresh(ctx)
-            if (!enabled && !prefs.crosshairOn && !prefs.fakeFps) OverlayService.toggle(ctx, false)
+            if (!enabled && !prefs.crosshairOn) OverlayService.toggle(ctx, false)
         }
 
-        // 3. Crosshair Aim-Assist — tanpa preview bulat, tanpa tulisan "Crosshair Studio"
+        // Crosshair Aim-Assist
         TweakCard(
             "Crosshair Aim-Assist",
             "Menampilkan crosshair external untuk membantu bidikan lebih presisi.",
@@ -106,7 +77,7 @@ fun VisualScreen() {
             chOn = enabled; prefs.crosshairOn = enabled
             if (enabled) OverlayService.toggle(ctx, true)
             OverlayService.refresh(ctx)
-            if (!enabled && !prefs.rogMonitor && !prefs.fakeFps) OverlayService.toggle(ctx, false)
+            if (!enabled && !prefs.rogMonitor) OverlayService.toggle(ctx, false)
         }
 
         if (chOn) {
@@ -158,8 +129,8 @@ fun VisualScreen() {
                             prefs.chMoveMode = chMove
                             OverlayService.refresh(ctx)
                             Toast.makeText(ctx,
-                                if (chMove) "Mode pindah aktif — geser crosshair di layar"
-                                else "Posisi crosshair tersimpan", Toast.LENGTH_SHORT).show()
+                                if (chMove) "Mode pindah aktif — geser crosshair di layar, tap Selesai buat kunci"
+                                else "Posisi crosshair tersimpan & terkunci", Toast.LENGTH_SHORT).show()
                         }
                         .padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Text(

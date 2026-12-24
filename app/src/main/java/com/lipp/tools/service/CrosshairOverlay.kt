@@ -21,23 +21,25 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
         val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
 
+        // flags: NOT_FOCUSABLE selalu + LAYOUT_IN_SCREEN
+        // NOT_TOUCHABLE cuma saat BUKAN mode pindah → sentuhan crosshair diteruskan ke game
+        // Saat mode pindah aktif (chMoveMode = true) → touchable → crosshair bisa di-drag
+        var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+        if (!prefs.chMoveMode) {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
+
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             windowType,
-            // NOT_FOCUSABLE + LAYOUT_IN_SCREEN ; NOT_TOUCHABLE dihapus biar bisa digeser
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            flags,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            if (prefs.chPosX == 0 && prefs.chPosY == 0) {
-                // default: tengah layar
-                gravity = Gravity.CENTER
-            } else {
-                x = prefs.chPosX
-                y = prefs.chPosY
-            }
+            if (prefs.chPosX == 0 && prefs.chPosY == 0) gravity = Gravity.CENTER
+            else { x = prefs.chPosX; y = prefs.chPosY }
         }
         lp = params
 
@@ -61,9 +63,7 @@ class CrosshairCanvas(
     private val a = alphaPct.coerceIn(0, 100) * 255 / 100
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
-        strokeWidth = 2f
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
+        strokeWidth = 2f; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
@@ -72,10 +72,8 @@ class CrosshairCanvas(
     private val r = radius
     private val t = type
 
-    private var dragStartX = 0
-    private var dragStartY = 0
-    private var baseX = 0
-    private var baseY = 0
+    private var dragStartX = 0; private var dragStartY = 0
+    private var baseX = 0; private var baseY = 0
     private var wmRef: WindowManager? = null
     private var lpRef: WindowManager.LayoutParams? = null
     private var prefsRef: Prefs? = null
@@ -85,20 +83,19 @@ class CrosshairCanvas(
     }
 
     override fun onMeasure(w: Int, h: Int) {
-        val s = (r * 2 + 8).toInt()
-        setMeasuredDimension(s, s)
+        val s = (r * 2 + 8).toInt(); setMeasuredDimension(s, s)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val wm = wmRef ?: return false
         val lp = lpRef ?: return false
         val prefs = prefsRef ?: return false
+        // Kalau bukan mode pindah → tolak semua sentuhan (seharusnya FLAG_NOT_TOUCHABLE udah handle, tapi guard double)
+        if (!prefs.chMoveMode) return false
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
-                dragStartX = event.rawX.toInt()
-                dragStartY = event.rawY.toInt()
-                baseX = lp.x
-                baseY = lp.y
+                dragStartX = event.rawX.toInt(); dragStartY = event.rawY.toInt()
+                baseX = lp.x; baseY = lp.y
             }
             MotionEvent.ACTION_MOVE -> {
                 lp.x = baseX + (event.rawX.toInt() - dragStartX)
@@ -106,21 +103,16 @@ class CrosshairCanvas(
                 runCatching { wm.updateViewLayout(this, lp) }
             }
             MotionEvent.ACTION_UP -> {
-                prefs.chPosX = lp.x
-                prefs.chPosY = lp.y
+                prefs.chPosX = lp.x; prefs.chPosY = lp.y
             }
         }
         return true
     }
 
     override fun onDraw(canvas: Canvas) {
-        val cx = width / 2f
-        val cy = height / 2f
-        val r = r
-        val ring = r * 0.58f
-        val gap = r * 0.28f
-        val arm = r * 0.52f
-        val dot = maxOf(r * 0.10f, 2f)
+        val cx = width / 2f; val cy = height / 2f
+        val r = r; val ring = r * 0.58f; val gap = r * 0.28f
+        val arm = r * 0.52f; val dot = maxOf(r * 0.10f, 2f)
         when (t) {
             0 -> {
                 canvas.drawCircle(cx, cy, ring, stroke)
@@ -143,10 +135,7 @@ class CrosshairCanvas(
                 canvas.drawCircle(cx, cy, dot, fill)
             }
             2 -> canvas.drawCircle(cx, cy, maxOf(dot, 2.2f), fill)
-            3 -> {
-                canvas.drawCircle(cx, cy, ring, stroke)
-                canvas.drawCircle(cx, cy, dot, fill)
-            }
+            3 -> { canvas.drawCircle(cx, cy, ring, stroke); canvas.drawCircle(cx, cy, dot, fill) }
             4 -> {
                 canvas.drawLine(cx, cy - gap - arm, cx, cy - gap, stroke)
                 canvas.drawLine(cx, cy + gap, cx, cy + gap + arm, stroke)
@@ -154,20 +143,7 @@ class CrosshairCanvas(
                 canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
-            5 -> {
-                for (i in 1..3) {
-                    val off = gap + arm * (i / 3f)
-                    canvas.drawLine(cx, cy - off - 2f, cx, cy - off + 2f, stroke)
-                    canvas.drawLine(cx, cy + off - 2f, cx, cy + off + 2f, stroke)
-                    canvas.drawLine(cx - off - 2f, cy, cx - off + 2f, cy, stroke)
-                    canvas.drawLine(cx + off - 2f, cy, cx + off + 2f, cy, stroke)
-                }
-                canvas.drawCircle(cx, cy, dot, fill)
-            }
-            else -> {
-                canvas.drawCircle(cx, cy, ring, stroke)
-                canvas.drawCircle(cx, cy, dot, fill)
-            }
+            else -> { canvas.drawCircle(cx, cy, ring, stroke); canvas.drawCircle(cx, cy, dot, fill) }
         }
     }
 }
