@@ -10,6 +10,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.view.*
+import android.view.animation.OvershootInterpolator
 import android.widget.*
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.ui.crosshairColors
@@ -23,22 +24,45 @@ class FloatingCrosshairPanel(
     private var root: LinearLayout? = null
     private var fpsText: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
+    private var lastFrameCount = 0L
+    private var lastFrameTime = 0L
 
     private val fpsRunnable = object : Runnable {
         override fun run() {
+            val tv = fpsText ?: return
             try {
-                val fps = ShizukuManager.exec("dumpsys SurfaceFlinger --latency")
-                    .lines()
-                    .firstOrNull { it.trim().all { c -> c.isDigit() } && it.trim().length > 3 }
-                    ?.trim()?.toLongOrNull() ?: 0L
-                if (fps > 0) {
-                    val ms = fps / 1_000_000.0
-                    val cur = if (ms > 0) (1000.0 / ms).toInt() else 0
-                    fpsText?.text = "$cur FPS"
-                }
+                val fps = readRealtimeFps()
+                if (fps > 0) tv.text = "$fps FPS"
             } catch (_: Throwable) {}
             handler.postDelayed(this, 500)
         }
+    }
+
+    private fun readRealtimeFps(): Int {
+        try {
+            val now = System.currentTimeMillis()
+            val out = ShizukuManager.exec("dumpsys SurfaceFlinger --latency")
+            val lines = out.lines().map { it.trim() }.filter { it.isNotEmpty() }
+            if (lines.size >= 2) {
+                val refreshNs = lines[0].toLongOrNull() ?: 0L
+                if (refreshNs > 0) {
+                    val hz = (1_000_000_000.0 / refreshNs).toInt()
+                    if (hz in 30..240) return hz
+                }
+            }
+            val gfx = ShizukuManager.exec("dumpsys gfxinfo | grep 'Total frames rendered'")
+            val total = Regex("Total frames rendered:\\s*(\\d+)").find(gfx)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+            if (lastFrameTime > 0 && total > lastFrameCount) {
+                val dt = (now - lastFrameTime) / 1000.0
+                val fps = ((total - lastFrameCount) / dt).toInt()
+                lastFrameCount = total
+                lastFrameTime = now
+                if (fps in 1..240) return fps
+            }
+            lastFrameCount = total
+            lastFrameTime = now
+        } catch (_: Throwable) {}
+        return 0
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -49,8 +73,8 @@ class FloatingCrosshairPanel(
 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(d(12), d(10), d(12), d(10))
-            minimumWidth = d(180)
+            setPadding(d(6), d(7), d(6), d(7))
+            minimumWidth = d(160)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = d(22).toFloat()
@@ -58,7 +82,6 @@ class FloatingCrosshairPanel(
                 setStroke(d(1), Color.parseColor("#66FFFFFF"))
             }
             elevation = d(8).toFloat()
-            pivotX = 0f; pivotY = 0f
         }
 
         val topRow = LinearLayout(ctx).apply {
@@ -68,40 +91,42 @@ class FloatingCrosshairPanel(
         val btnClose = TextView(ctx).apply {
             text = "✕"
             setTextColor(Color.parseColor("#FF5252"))
-            textSize = 14f
+            textSize = 12f
             setPadding(d(8), 0, d(8), 0)
         }
         val btnCfg = TextView(ctx).apply {
             text = "⚙"
             setTextColor(Color.WHITE)
-            textSize = 16f
+            textSize = 14f
             setPadding(d(14), 0, d(8), 0)
         }
         fpsText = TextView(ctx).apply {
             text = "-- FPS"
             setTextColor(Color.parseColor("#2196F3"))
-            textSize = 13f
+            textSize = 12f
+            setPadding(d(8), 4, d(8), 4)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                marginEnd = d(14)
-                weight = 1f
-            }
-            gravity = Gravity.END
+            ).apply { marginEnd = d(10) }
         }
         val spacer = View(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(d(28), d(20))
+            layoutParams = LinearLayout.LayoutParams(d(24), d(20))
         }
+        val pushRight = View(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(0, 1).apply { weight = 1f }
+        }
+
         topRow.addView(btnClose)
         topRow.addView(spacer)
         topRow.addView(btnCfg)
+        topRow.addView(pushRight)
         topRow.addView(fpsText)
 
         val panel = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             visibility = if (prefs.panelExpanded) View.VISIBLE else View.GONE
-            setPadding(0, d(10), 0, 0)
+            setPadding(0, d(7), 0, 0)
         }
 
         val typeRow = LinearLayout(ctx).apply {
@@ -145,7 +170,7 @@ class FloatingCrosshairPanel(
                     text = glyph
                     textSize = typeSizes[i]
                     setTextColor(Color.WHITE)
-                    setPadding(d(10), d(6), d(10), d(6))
+                    setPadding(d(6), d(6), d(6), d(6))
                     setOnClickListener {
                         prefs.crosshairType = i
                         OverlayService.refresh(ctx, keepPanel = true)
@@ -173,7 +198,6 @@ class FloatingCrosshairPanel(
         container.addView(panel)
 
         btnCfg.setOnClickListener {
-            // Animasi ala iOS: rotasi 90° + scale bounce
             btnCfg.animate()
                 .scaleX(0.8f).scaleY(0.8f)
                 .setDuration(90)
@@ -181,7 +205,7 @@ class FloatingCrosshairPanel(
                     btnCfg.animate()
                         .scaleX(1f).scaleY(1f)
                         .setDuration(160)
-                        .setInterpolator(android.view.animation.OvershootInterpolator(1.6f))
+                        .setInterpolator(OvershootInterpolator(1.6f))
                         .start()
                 }
                 .start()
@@ -189,10 +213,21 @@ class FloatingCrosshairPanel(
             panel.visibility = vis
             prefs.panelExpanded = vis == View.VISIBLE
         }
+
         btnClose.setOnClickListener {
             prefs.crosshairOn = false
+            prefs.rogMonitor = false
             prefs.panelExpanded = false
             OverlayService.shutdown(ctx)
+        }
+
+        var dragAllowed = true
+        btnClose.setOnTouchListener { _, ev ->
+            when (ev.action) {
+                MotionEvent.ACTION_DOWN -> { dragAllowed = false; false }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { dragAllowed = true; false }
+                else -> false
+            }
         }
 
         var startX = 0; var startY = 0
@@ -209,12 +244,15 @@ class FloatingCrosshairPanel(
         lp.x = if (hasSaved) prefs.panelX else d(16)
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
-        var dragAllowed = true
-        btnClose.
-        }
-        fpsText?.
-        }
-        container.
+        container.setOnTouchListener { _, ev ->
+            if (!dragAllowed) return@setOnTouchListener false
+            when (ev.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = lp.x; startY = lp.y
+                    touchX = ev.rawX.toInt(); touchY = ev.rawY.toInt()
+                    container.animate().scaleX(1.04f).scaleY(1.04f).setDuration(120).start()
+                    true
+                }
                 MotionEvent.ACTION_MOVE -> {
                     lp.x = startX + (ev.rawX.toInt() - touchX)
                     lp.y = startY + (ev.rawY.toInt() - touchY)
