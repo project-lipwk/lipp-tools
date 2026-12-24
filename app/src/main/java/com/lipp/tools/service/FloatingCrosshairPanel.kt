@@ -145,8 +145,9 @@ class FloatingCrosshairPanel(
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         )
-        lp.gravity = Gravity.TOP or Gravity.START
-        lp.x = d(16); lp.y = d(100)
+        lp.gravity = Gravity.TOP or Gravity.END
+        lp.x = if (prefs.panelX != 0 || prefs.panelY != 0) prefs.panelX else d(16)
+        lp.y = if (prefs.panelX != 0 || prefs.panelY != 0) prefs.panelY else d(100)
 
         container.setOnTouchListener { _, ev ->
             when (ev.action) {
@@ -160,6 +161,11 @@ class FloatingCrosshairPanel(
                     lp.y = startY + (ev.rawY.toInt() - touchY)
                     wm.updateViewLayout(container, lp)
                     true
+                }
+                MotionEvent.ACTION_UP -> {
+                    prefs.panelX = lp.x
+                    prefs.panelY = lp.y
+                    false
                 }
                 else -> false
             }

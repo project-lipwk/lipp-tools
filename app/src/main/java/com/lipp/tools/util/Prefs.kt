@@ -165,4 +165,12 @@ class Prefs(ctx: Context) {
     fun addPlayTime(pkg: String, mins: Int) {
         sp.edit().putInt("pt_$pkg", playTimeMinutes(pkg) + mins).apply()
     }
+
+    var panelX: Int
+        get() = sp.getInt("panelX", 0)
+        set(v) = sp.edit().putInt("panelX", v).apply()
+
+    var panelY: Int
+        get() = sp.getInt("panelY", 0)
+        set(v) = sp.edit().putInt("panelY", v).apply()
 }
