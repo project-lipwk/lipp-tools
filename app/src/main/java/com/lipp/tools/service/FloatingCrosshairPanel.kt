@@ -47,7 +47,8 @@ class FloatingCrosshairPanel(
 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(d(12), d(8), d(12), d(8))
+            setPadding(d(12), d(10), d(12), d(10))
+            minimumWidth = d(240)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = d(22).toFloat()
@@ -61,10 +62,11 @@ class FloatingCrosshairPanel(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        fpsText = TextView(ctx).apply {
-            text = "-- FPS"
-            setTextColor(Color.parseColor("#2196F3"))
-            textSize = 13f
+        val btnClose = TextView(ctx).apply {
+            text = "✕"
+            setTextColor(Color.parseColor("#FF5252"))
+            textSize = 14f
+            setPadding(d(8), 0, d(8), 0)
         }
         val btnCfg = TextView(ctx).apply {
             text = "⚙"
@@ -72,29 +74,35 @@ class FloatingCrosshairPanel(
             textSize = 16f
             setPadding(d(8), 0, d(8), 0)
         }
-        val btnClose = TextView(ctx).apply {
-            text = "✕"
-            setTextColor(Color.parseColor("#FF5252"))
-            textSize = 14f
-            setPadding(d(8), 0, 0, 0)
+        val btnMove = TextView(ctx).apply {
+            text = "✥"
+            setTextColor(Color.parseColor("#FFC107"))
+            textSize = 16f
+            setPadding(d(8), 0, d(8), 0)
+        }
+        fpsText = TextView(ctx).apply {
+            text = "-- FPS"
+            setTextColor(Color.parseColor("#2196F3"))
+            textSize = 13f
         }
         val spacer = View(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(d(24), d(20))
+            layoutParams = LinearLayout.LayoutParams(d(16), d(20))
         }
         val dragGap = View(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(d(40), d(24))
+            layoutParams = LinearLayout.LayoutParams(d(30), d(24))
         }
-        // Urutan: X | spacer | gear | dragGap | FPS
+        // Urutan: X | gear | move | dragGap | FPS
         topRow.addView(btnClose)
         topRow.addView(spacer)
         topRow.addView(btnCfg)
+        topRow.addView(btnMove)
         topRow.addView(dragGap)
         topRow.addView(fpsText)
 
         val panel = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-            setPadding(0, d(8), 0, 0)
+            visibility = if (prefs.panelExpanded) View.VISIBLE else View.GONE
+            setPadding(0, d(10), 0, 0)
         }
 
         val typeRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
@@ -107,7 +115,7 @@ class FloatingCrosshairPanel(
                 setPadding(d(10), d(6), d(10), d(6))
                 setOnClickListener {
                     prefs.crosshairType = i
-                    OverlayService.refresh(ctx)
+                    OverlayService.refresh(ctx, keepPanel = true)
                 }
             }
             typeRow.addView(tv)
@@ -120,7 +128,7 @@ class FloatingCrosshairPanel(
             v.setBackgroundColor(c)
             v.setOnClickListener {
                 prefs.crosshairColor = c
-                OverlayService.refresh(ctx)
+                OverlayService.refresh(ctx, keepPanel = true)
             }
             colorRow.addView(v)
         }
@@ -131,11 +139,21 @@ class FloatingCrosshairPanel(
         container.addView(panel)
 
         btnCfg.setOnClickListener {
-            panel.visibility = if (panel.visibility == View.GONE) View.VISIBLE else View.GONE
+            val vis = if (panel.visibility == View.GONE) View.VISIBLE else View.GONE
+            panel.visibility = vis
+            prefs.panelExpanded = vis == View.VISIBLE
         }
         btnClose.setOnClickListener {
             prefs.crosshairOn = false
+            prefs.panelExpanded = false
             OverlayService.shutdown(ctx)
+        }
+
+        // Drag — aktif kalau tombol move di-toggle ATAU drag dari area kosong
+        var dragMode = false
+        btnMove.setOnClickListener {
+            dragMode = !dragMode
+            btnMove.alpha = if (dragMode) 1f else 0.5f
         }
 
         var startX = 0; var startY = 0
@@ -153,6 +171,7 @@ class FloatingCrosshairPanel(
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
         container.setOnTouchListener { _, ev ->
+            if (!dragMode) return@setOnTouchListener false
             when (ev.action) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = lp.x; startY = lp.y
@@ -168,7 +187,7 @@ class FloatingCrosshairPanel(
                 MotionEvent.ACTION_UP -> {
                     prefs.panelX = lp.x
                     prefs.panelY = lp.y
-                    false
+                    true
                 }
                 else -> false
             }

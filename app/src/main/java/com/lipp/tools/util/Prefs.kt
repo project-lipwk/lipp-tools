@@ -173,4 +173,8 @@ class Prefs(ctx: Context) {
     var panelY: Int
         get() = sp.getInt("panelY", 0)
         set(v) = sp.edit().putInt("panelY", v).apply()
+
+    var panelExpanded: Boolean
+        get() = sp.getBoolean("panelExpanded", false)
+        set(v) = sp.edit().putBoolean("panelExpanded", v).apply()
 }
