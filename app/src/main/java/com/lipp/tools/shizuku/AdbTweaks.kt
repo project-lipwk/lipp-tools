@@ -47,13 +47,6 @@ object AdbTweaks {
     }
 
     fun applyRendering(preset: Int): String {
-        if (preset == 1) {
-            try {
-                ShizukuManager.sh("wm size 540x960")
-                ShizukuManager.sh("wm density 160")
-            } catch (_: Throwable) {}
-        }
-
         val out = StringBuilder()
         if (preset == 0) {
             out.append(ShizukuManager.exec("setprop debug.hwui.renderer opengl"))
@@ -62,12 +55,7 @@ object AdbTweaks {
         } else {
             out.append(ShizukuManager.exec("setprop debug.hwui.renderer skiavk"))
             out.append(ShizukuManager.exec("settings delete global angle_gl_driver_selection_pkgs"))
-            out.append(ShizukuManager.exec("settings
-        try {
-            ShizukuManager.sh("wm size reset")
-            ShizukuManager.sh("wm density reset")
-        } catch (_: Throwable) {}
- delete global angle_gl_driver_selection_values"))
+            out.append(ShizukuManager.exec("settings delete global angle_gl_driver_selection_values"))
         }
         ShizukuManager.execQuiet("pkill -f surfaceflinger")
         return out.toString().trim()
