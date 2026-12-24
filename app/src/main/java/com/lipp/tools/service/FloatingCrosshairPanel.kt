@@ -50,7 +50,7 @@ class FloatingCrosshairPanel(
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(d(12), d(10), d(12), d(10))
-            minimumWidth = d(240)
+            minimumWidth = d(180)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = d(22).toFloat()
@@ -74,7 +74,7 @@ class FloatingCrosshairPanel(
             text = "⚙"
             setTextColor(Color.WHITE)
             textSize = 16f
-            setPadding(d(8), 0, d(8), 0)
+            setPadding(d(14), 0, d(8), 0)
         }
         fpsText = TextView(ctx).apply {
             text = "-- FPS"
@@ -90,7 +90,7 @@ class FloatingCrosshairPanel(
             gravity = Gravity.END
         }
         val spacer = View(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(d(16), d(20))
+            layoutParams = LinearLayout.LayoutParams(d(28), d(20))
         }
         topRow.addView(btnClose)
         topRow.addView(spacer)
