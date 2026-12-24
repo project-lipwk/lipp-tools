@@ -15,7 +15,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +38,8 @@ fun VisualScreen() {
     var chColor by remember { mutableStateOf(prefs.crosshairColor) }
     var chSize by remember { mutableStateOf(prefs.crosshairSize.toFloat()) }
     var chAlpha by remember { mutableStateOf(prefs.crosshairAlpha.toFloat()) }
-    var chMove by remember { mutableStateOf(prefs.chMoveMode) }
+    var chPosX by remember { mutableStateOf(prefs.chPosX) }
+    var chPosY by remember { mutableStateOf(prefs.chPosY) }
     var rogMon by remember { mutableStateOf(prefs.rogMonitor) }
 
     fun requireOverlay(): Boolean {
@@ -51,10 +51,18 @@ fun VisualScreen() {
         return true
     }
 
+    fun moveBy(dx: Int, dy: Int) {
+        chPosX += dx
+        chPosY += dy
+        prefs.chPosX = chPosX
+        prefs.chPosY = chPosY
+        prefs.chPosSet = true
+        OverlayService.refresh(ctx)
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
 
-        // ROG Monitoring
         TweakCard(
             "Rog Monitoring",
             "Menampilkan realtime monitoring handphone dengan nuansa ROG.",
@@ -67,7 +75,6 @@ fun VisualScreen() {
             if (!enabled && !prefs.crosshairOn) OverlayService.toggle(ctx, false)
         }
 
-        // Crosshair Aim-Assist
         TweakCard(
             "Crosshair Aim-Assist",
             "Menampilkan crosshair external untuk membantu bidikan lebih presisi.",
@@ -110,47 +117,91 @@ fun VisualScreen() {
                 }
 
                 Spacer(Modifier.height(14.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Size: ${"%.1f".format(chSize / 30f)}x", color = LippText,
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Slider(value = chSize, onValueChange = {
-                            chSize = it; prefs.crosshairSize = it.toInt(); OverlayService.refresh(ctx)
-                        }, valueRange = 10f..100f,
-                            colors = SliderDefaults.colors(thumbColor = LippBlue,
-                                activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Box(Modifier.clip(RoundedCornerShape(50))
-                        .background(if (chMove) LippBlue else Color(0xFF232329))
-                        .border(1.dp, if (chMove) LippBlue else Color(0x44FFFFFF), RoundedCornerShape(50))
-                        .clickable {
-                            chMove = !chMove
-                            prefs.chMoveMode = chMove
-                            OverlayService.refresh(ctx)
-                            Toast.makeText(ctx,
-                                if (chMove) "Mode pindah aktif — geser crosshair di layar, tap Selesai buat kunci"
-                                else "Posisi crosshair tersimpan & terkunci", Toast.LENGTH_SHORT).show()
-                        }
-                        .padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(
-                            if (chMove) "Selesai" else "Pindah",
-                            color = if (chMove) Color.White else LippText,
-                            fontSize = 11.sp, fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                Text("Size: ${"%.1f".format(chSize / 30f)}x", color = LippText,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Slider(value = chSize, onValueChange = {
+                    chSize = it; prefs.crosshairSize = it.toInt(); OverlayService.refresh(ctx)
+                }, valueRange = 10f..100f,
+                    colors = SliderDefaults.colors(thumbColor = LippBlue,
+                        activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Text("Alpha: ${chAlpha.toInt()}%", color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Slider(value = chAlpha, onValueChange = {
                     chAlpha = it; prefs.crosshairAlpha = it.toInt(); OverlayService.refresh(ctx)
                 }, valueRange = 0f..100f,
                     colors = SliderDefaults.colors(thumbColor = LippBlue,
                         activeTrackColor = LippBlue, inactiveTrackColor = Color(0xFF2A2A31)))
+
+                Spacer(Modifier.height(14.dp))
+
+                // 4 tombol panah buat mindahin crosshair
+                Text("Pindah Crosshair", color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    // Baris atas: ▲
+                    Row(horizontalArrangement = Arrangement.Center) {
+                        ArrowButton(Icons.Default.KeyboardArrowUp) { moveBy(0, -10) }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    // Baris tengah: ◀  [posisi]  ▶
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ArrowButton(Icons.Default.KeyboardArrowLeft) { moveBy(-10, 0) }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.width(100.dp)) {
+                            Text("X: $chPosX", color = LippDim, fontSize = 10.sp)
+                            Text("Y: $chPosY", color = LippDim, fontSize = 10.sp)
+                        }
+                        ArrowButton(Icons.Default.KeyboardArrowRight) { moveBy(10, 0) }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    // Baris bawah: ▼
+                    Row(horizontalArrangement = Arrangement.Center) {
+                        ArrowButton(Icons.Default.KeyboardArrowDown) { moveBy(0, 10) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Tap panah buat geser crosshair 10px. Klik lama untuk reset ke tengah.",
+                    color = LippDim, fontSize = 10.sp, lineHeight = 14.sp
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(50))
+                            .background(Color(0xFF232329))
+                            .border(1.dp, LippBlue.copy(0.4f), RoundedCornerShape(50))
+                            .clickable {
+                                chPosX = 0; chPosY = 0
+                                prefs.chPosX = 0; prefs.chPosY = 0
+                                prefs.chPosSet = false
+                                OverlayService.refresh(ctx)
+                                Toast.makeText(ctx, "Crosshair ke tengah", Toast.LENGTH_SHORT).show()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Reset ke Tengah", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+fun ArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+            .background(LippBlue.copy(0.2f))
+            .border(1.dp, LippBlue.copy(0.5f), RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, null, tint = LippBlue, modifier = Modifier.size(26.dp))
     }
 }
 

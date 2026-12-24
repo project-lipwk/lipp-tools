@@ -21,11 +21,10 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
         val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
 
-        var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-        if (!prefs.chMoveMode) {
-            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        }
+        // Crosshair selalu NOT_TOUCHABLE — pindah via tombol panah (bukan drag)
+        val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -46,7 +45,6 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
 
         val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
         val cv = CrosshairCanvas(ctx, color, base, type, alphaPct)
-        cv.setupDrag(wm, params, prefs)
         view = cv
         wm.addView(cv, params)
     }
@@ -73,42 +71,8 @@ class CrosshairCanvas(
     private val r = radius
     private val t = type
 
-    private var dragStartX = 0; private var dragStartY = 0
-    private var baseX = 0; private var baseY = 0
-    private var wmRef: WindowManager? = null
-    private var lpRef: WindowManager.LayoutParams? = null
-    private var prefsRef: Prefs? = null
-
-    fun setupDrag(wm: WindowManager, lp: WindowManager.LayoutParams, prefs: Prefs) {
-        wmRef = wm; lpRef = lp; prefsRef = prefs
-    }
-
     override fun onMeasure(w: Int, h: Int) {
         val s = (r * 2 + 8).toInt(); setMeasuredDimension(s, s)
-    }
-
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        val wm = wmRef ?: return false
-        val lp = lpRef ?: return false
-        val prefs = prefsRef ?: return false
-        if (!prefs.chMoveMode) return false
-        when (event.action) {
-            MotionEvent.ACTION_DOWN -> {
-                dragStartX = event.rawX.toInt(); dragStartY = event.rawY.toInt()
-                baseX = lp.x; baseY = lp.y
-            }
-            MotionEvent.ACTION_MOVE -> {
-                lp.x = baseX + (event.rawX.toInt() - dragStartX)
-                lp.y = baseY + (event.rawY.toInt() - dragStartY)
-                runCatching { wm.updateViewLayout(this, lp) }
-            }
-            MotionEvent.ACTION_UP -> {
-                prefs.chPosX = lp.x
-                prefs.chPosY = lp.y
-                prefs.chPosSet = true
-            }
-        }
-        return true
     }
 
     override fun onDraw(canvas: Canvas) {
