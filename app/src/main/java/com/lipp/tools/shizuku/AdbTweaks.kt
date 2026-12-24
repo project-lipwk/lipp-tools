@@ -21,7 +21,15 @@ object AdbTweaks {
     }
 
     fun setMouseLevel(level: Int) {
-        ShizukuManager.execQuiet("settings put system pointer_speed ${0.35f + level * 0.15f}")
+        val lv = level.coerceIn(0, 4)
+        val pointer = when (lv) {
+            0 -> 0.20f
+            1 -> 0.50f
+            2 -> 0.85f
+            3 -> 1.30f
+            else -> 2.00f
+        }
+        ShizukuManager.execQuiet("settings put system pointer_speed $pointer")
     }
     fun revertMouse() {
         ShizukuManager.execQuiet("settings delete system pointer_speed")
@@ -30,15 +38,21 @@ object AdbTweaks {
     // Sensitivity 1..10: level 1-2 kalem, level 3-10 langsung licin maksimal
     fun setSensitivityLevel(level: Int) {
         val lv = level.coerceIn(1, 10)
-        val blocking = when {
-            lv == 1 -> 60
-            lv == 2 -> 30
+        val blocking = when (lv) {
+            1 -> 120
+            2 -> 90
+            3 -> 60
+            4 -> 45
+            5 -> 30
+            6 -> 20
+            7 -> 10
+            8 -> 5
             else -> 0
         }
-        val pointer = 0.60f + (lv - 1) * 0.14f  // 0.60 .. 1.86
+        val pointer = 0.25f + (lv - 1) * 0.18f  // 0.25 .. 1.87
         ShizukuManager.execQuiet("settings put secure touch_blocking_period $blocking")
         ShizukuManager.execQuiet("settings put system pointer_speed $pointer")
-        ShizukuManager.execQuiet("settings put system touch_major_min 4")
+        ShizukuManager.execQuiet("settings put system touch_major_min ${6 - (lv / 2)}")
     }
     fun revertSensitivity() {
         ShizukuManager.execQuiet("settings delete secure touch_blocking_period")
