@@ -299,7 +299,7 @@ fun AdminScreen() {
                     }
                     val keyStr: String = if (deviceIdInput.isNotBlank()) {
                         if (role == KeyRole.ADMIN) {
-                            License.makeAdminBoundKey(deviceIdInput)
+                            License.makeBoundKeyLegacy(deviceIdInput)
                         } else {
                             License.makeBoundKey(role, expires, customKey, deviceIdInput)
                         }
