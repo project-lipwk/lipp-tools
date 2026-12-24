@@ -111,7 +111,7 @@ fun TweaksScreen() {
 
         ExpandCard(
             "Inject Smooth",
-            "Untuk Stabilkan fps Dan buat game menjadi lebih smooth dan Licin",
+            "Stabilkan fps dan membuat game menjadi lebih enteng dan smooth",
             Icons.Default.FormatPaint, gfx,
             { enabled ->
                 if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
