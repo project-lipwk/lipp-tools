@@ -102,7 +102,7 @@ fun AdminScreen() {
 
     // Hapus entry by key (dari Prefs)
     fun removeEntry(kd: KeyData) {
-        val entry = "${kd.key}|${kd.name}|${kd.expiresAt}|${kd.owner}|${kd.id}"
+        val entry = "${kd.key}|${roleLabel(kd.role)}|${kd.expiresAt}|${kd.owner}|${kd.id}"
         License.removeGeneratedKey(ctx, entry)
         refresh()
     }
@@ -500,7 +500,7 @@ fun AdminScreen() {
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text("ID: ${kd.id.ifEmpty { "—" }} · Role: ${kd.name} · Owner: ${kd.owner.take(20)}",
+                    Text("ID: ${kd.id.ifEmpty { "—" }} · Role: ${roleLabel(kd.role)} · Owner: ${kd.owner.take(20)}",
                         color = LippDim, fontSize = 10.sp)
                 }
             },
@@ -543,7 +543,7 @@ fun KeyListRow(
     ) {
         Column(Modifier.weight(1f)) {
             Text(kd.key, color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("ID: ${kd.id.ifEmpty { "—" }} · ${kd.name} · $expLabel", color = LippDim, fontSize = 9.sp)
+            Text("ID: ${kd.id.ifEmpty { "—" }} · ${roleLabel(kd.role)} · $expLabel", color = LippDim, fontSize = 9.sp)
         }
         Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue.copy(0.2f))
             .clickable { onEdit() }.padding(horizontal = 8.dp, vertical = 4.dp)) {
