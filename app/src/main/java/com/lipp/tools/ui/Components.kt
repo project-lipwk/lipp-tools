@@ -38,7 +38,6 @@ fun Modifier.glassSoft(shape: RoundedCornerShape = RoundedCornerShape(12.dp)): M
 fun TopHeader() {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
-    // Baca licenseId langsung dari Prefs — bukan remember → update saat login/logout
     val licenseId = prefs.licenseId.ifEmpty { "—" }
 
     Row(
@@ -54,9 +53,8 @@ fun TopHeader() {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("Nova X", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text("V.1.0 | 20261215", color = LippDim, fontSize = 11.sp)
+            Text("V.1.0", color = LippDim, fontSize = 11.sp)
         }
-        // Badge ID: nampilin ID key aktif
         Box(
             Modifier.clip(RoundedCornerShape(50))
                 .background(Brush.verticalGradient(listOf(Color(0x44FFFFFF), Color(0x11FFFFFF))))

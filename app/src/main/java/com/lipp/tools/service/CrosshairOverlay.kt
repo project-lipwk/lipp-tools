@@ -5,7 +5,6 @@ import android.graphics.*
 import android.os.Build
 import android.provider.Settings
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import com.lipp.tools.util.Prefs
@@ -21,11 +20,12 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
         val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
 
-        // Crosshair selalu NOT_TOUCHABLE — pindah via tombol panah (bukan drag)
         val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 
+        // GRAVITY = CENTER selalu — x/y = offset relatif dari tengah layar
+        // (0,0) = tengah, +x = kanan, -x = kiri, +y = bawah, -y = atas
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -33,13 +33,9 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
             flags,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            if (!prefs.chPosSet) {
-                gravity = Gravity.CENTER
-            } else {
-                x = prefs.chPosX
-                y = prefs.chPosY
-            }
+            gravity = Gravity.CENTER
+            x = prefs.chPosX
+            y = prefs.chPosY
         }
         lp = params
 
