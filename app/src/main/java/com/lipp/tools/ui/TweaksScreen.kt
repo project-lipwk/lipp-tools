@@ -125,18 +125,6 @@ fun TweaksScreen() {
                 }
             }
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PresetTile("Smooth FPS", 0, gfxPreset, Modifier.weight(1f)) {
-                    if (gfx && !requireShizuku()) return@PresetTile
-                    gfxPreset = 0; prefs.renderingPreset = 0
-                    if (gfx) AdbTweaks.injectSmooth(true)
-                }
-                PresetTile("Smooth Licin", 1, gfxPreset, Modifier.weight(1f)) {
-                    if (gfx && !requireShizuku()) return@PresetTile
-                    gfxPreset = 1; prefs.renderingPreset = 1
-                    if (gfx) AdbTweaks.injectSmooth(true)
-                }
-            }
         }
 
         ExpandCard(
