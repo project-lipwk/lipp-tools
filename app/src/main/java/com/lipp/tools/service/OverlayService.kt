@@ -53,7 +53,6 @@ class OverlayService : Service() {
 
     private fun shutdownAll() {
         crosshair?.hide(); crosshair = null; floatingPanel?.hide(); floatingPanel = null
-        if (keepPanel) prefs.panelExpanded = true
         rogMonitor?.hide(); rogMonitor = null
         if (ShizukuManager.isGranted()) {
             if (prefs.mouseTweaks) AdbTweaks.revertMouse()
@@ -93,6 +92,7 @@ class OverlayService : Service() {
             if (on) ctx.startForegroundService(i) else ctx.stopService(i)
         }
         fun refresh(ctx: Context, keepPanel: Boolean = false) {
+        if (keepPanel) prefs.panelExpanded = true
             ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("refresh", true))
         }
         fun shutdown(ctx: Context) {
