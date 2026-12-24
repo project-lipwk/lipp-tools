@@ -41,7 +41,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
     var key by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var remember by remember { mutableStateOf(prefs.rememberMe) }
-    var showKey by remember { mutableStateOf(false) } // default hidden
+    var showKey by remember { mutableStateOf(false) }
 
     fun openWhatsApp() {
         val url = "https://wa.me/$WA_SELLER_NUMBER?text=" + Uri.encode(WA_SELLER_TEXT)
@@ -61,7 +61,6 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
         Text("KEY LISENSI", color = LippBlue, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(20.dp))
 
-        // Field input + tombol hide/show
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                 .background(Color(0xFF14161C))
@@ -85,10 +84,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                     }
                 )
             }
-            IconButton(
-                onClick = { showKey = !showKey },
-                modifier = Modifier.size(40.dp)
-            ) {
+            IconButton(onClick = { showKey = !showKey }, modifier = Modifier.size(40.dp)) {
                 Icon(
                     imageVector = if (showKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = if (showKey) "Sembunyikan key" else "Tampilkan key",
@@ -112,8 +108,9 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                     if (License.isValid(ctx, k)) {
                         val role = License.roleOf(ctx, k) ?: KeyRole.MEMBER
                         val exp = License.expiryOf(ctx, k) ?: Long.MAX_VALUE
-                        prefs.licenseId = License.lookup(ctx, k)?.id ?: ""
+                        val keyId = License.lookup(ctx, k)?.id ?: ""
                         prefs.licenseKey = k
+                        prefs.licenseId = keyId
                         prefs.licenseValid = remember
                         prefs.rememberMe = remember
                         prefs.licenseRole = role.name

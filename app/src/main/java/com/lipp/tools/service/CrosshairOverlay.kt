@@ -21,9 +21,6 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
         val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
 
-        // flags: NOT_FOCUSABLE selalu + LAYOUT_IN_SCREEN
-        // NOT_TOUCHABLE cuma saat BUKAN mode pindah → sentuhan crosshair diteruskan ke game
-        // Saat mode pindah aktif (chMoveMode = true) → touchable → crosshair bisa di-drag
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         if (!prefs.chMoveMode) {
@@ -38,8 +35,12 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            if (!prefs.chPosSet) gravity = Gravity.CENTER
-            else { x = prefs.chPosX; y = prefs.chPosY }
+            if (!prefs.chPosSet) {
+                gravity = Gravity.CENTER
+            } else {
+                x = prefs.chPosX
+                y = prefs.chPosY
+            }
         }
         lp = params
 
@@ -90,7 +91,6 @@ class CrosshairCanvas(
         val wm = wmRef ?: return false
         val lp = lpRef ?: return false
         val prefs = prefsRef ?: return false
-        // Kalau bukan mode pindah → tolak semua sentuhan (seharusnya FLAG_NOT_TOUCHABLE udah handle, tapi guard double)
         if (!prefs.chMoveMode) return false
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
@@ -103,7 +103,9 @@ class CrosshairCanvas(
                 runCatching { wm.updateViewLayout(this, lp) }
             }
             MotionEvent.ACTION_UP -> {
-                prefs.chPosX = lp.x; prefs.chPosY = lp.y; prefs.chPosSet = true
+                prefs.chPosX = lp.x
+                prefs.chPosY = lp.y
+                prefs.chPosSet = true
             }
         }
         return true

@@ -112,6 +112,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         InfoRow("Role:", roleStr, roleIcon)
         InfoRow("Expired remaining:", expiryText, expiryIcon)
         InfoRow("Key:", prefs.licenseKey.ifEmpty { "-" }, Icons.Default.VpnKey)
+        InfoRow("Key ID:", prefs.licenseId.ifEmpty { "—" }, Icons.Default.Tag)
 
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)

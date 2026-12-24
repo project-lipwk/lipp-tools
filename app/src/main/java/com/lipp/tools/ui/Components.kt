@@ -1,6 +1,4 @@
 package com.lipp.tools.ui
-import com.lipp.tools.util.Prefs
-import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,11 +14,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lipp.tools.R
+import com.lipp.tools.util.Prefs
 
 fun Modifier.glassCard(shape: RoundedCornerShape = RoundedCornerShape(16.dp)): Modifier =
     this.clip(shape)
@@ -36,13 +36,18 @@ fun Modifier.glassSoft(shape: RoundedCornerShape = RoundedCornerShape(12.dp)): M
 
 @Composable
 fun TopHeader() {
+    val ctx = LocalContext.current
+    val prefs = remember { Prefs(ctx) }
+    // Baca licenseId langsung dari Prefs — bukan remember → update saat login/logout
+    val licenseId = prefs.licenseId.ifEmpty { "—" }
+
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
             painter = painterResource(id = R.drawable.ic_lipp_logo),
-            contentDescription = "Lipp Tools Logo",
+            contentDescription = "Nova X Logo",
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp))
         )
@@ -51,12 +56,15 @@ fun TopHeader() {
             Text("Nova X", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text("V.1.0 | 20261215", color = LippDim, fontSize = 11.sp)
         }
+        // Badge ID: nampilin ID key aktif
         Box(
             Modifier.clip(RoundedCornerShape(50))
                 .background(Brush.verticalGradient(listOf(Color(0x44FFFFFF), Color(0x11FFFFFF))))
                 .border(1.dp, Color(0x44FFFFFF), RoundedCornerShape(50))
                 .padding(horizontal = 10.dp, vertical = 4.dp)
-        ) { Text("ID", color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+        ) {
+            Text("ID: $licenseId", color = LippText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
