@@ -13,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -197,6 +199,8 @@ fun VisualScreen() {
 @Composable
 fun ArrowButton(icon: ImageVector, onClick: () -> Unit) {
     var pressed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
     Box(
         Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
             .background(if (pressed) LippBlue.copy(0.5f) else LippBlue.copy(0.2f))
@@ -205,21 +209,17 @@ fun ArrowButton(icon: ImageVector, onClick: () -> Unit) {
                 detectTapGestures(
                     onPress = {
                         pressed = true
-                        onClick() // tap sekali langsung jalan
-                        val job = try {
-                            // tunggu sampai long-press (~300ms), lalu repeat
-                            val repeatJob = coroutineContext.let { null }
-                            kotlinx.coroutines.CoroutineScope(coroutineContext).launch {
-                                delay(300)
-                                while (isActive && pressed) {
-                                    onClick()
-                                    delay(50)
-                                }
+                        onClick()
+                        val job = scope.launch {
+                            delay(300)
+                            while (isActive && pressed) {
+                                onClick()
+                                delay(50)
                             }
-                            repeatJob
-                        } catch (_: Exception) { null }
+                        }
                         tryAwaitRelease()
                         pressed = false
+                        job.cancel()
                     }
                 )
             },
