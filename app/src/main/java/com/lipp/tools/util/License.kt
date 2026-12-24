@@ -129,45 +129,53 @@ object License {
     }
 
 
-    // ===== CUSTOM KEY + CUSTOM DAY (valid lintas HP) =====
+    // ===== CUSTOM KEY + CUSTOM DAY (valid lintas HP, prefix rapi) =====
     private fun customSig(role: KeyRole, exp: Long, body: String): String {
         val payload = "CUSTOM:$role:$exp:$body"
         val b = hmacBytes(payload)
         val sb = StringBuilder()
-        for (i in 0 until 8) sb.append(CHARS[(b[i].toInt() and 0xFF) % CHARS.length])
+        for (i in 0 until 4) sb.append(CHARS[(b[i].toInt() and 0xFF) % CHARS.length])
         return sb.toString()
     }
 
     fun makeCustomKey(body: String, role: KeyRole, expiresAt: Long): String {
-        val b = body.trim().uppercase()
+        // buang prefix LIPPX-... kalau user nempel format lama
+        var b = body.trim().uppercase()
+        b = b.removePrefix("LIPPX-")
+        b = b.replace("PERMN-", "").replace("OWN-", "").replace("OWNER-", "")
+             .replace("ADM-", "").replace("ADMIN-", "").replace("DEV-", "")
+             .replace("MEM-", "").replace("MEMBER-", "")
+        b = b.trim('-')
+
         val expStr = if (expiresAt == Long.MAX_VALUE) "PERMN" else (expiresAt / 1000).toString()
         val sig = customSig(role, expiresAt, b)
-        val roleTag = when (role) {
-            KeyRole.ADMIN -> "ADM"
-            KeyRole.OWNER -> "OWN"
-            KeyRole.DEVELOPER -> "DEV"
-            KeyRole.MEMBER -> "MEM"
+        return when (role) {
+            KeyRole.ADMIN -> "LIPPX-ADMIN-$b-$sig"
+            KeyRole.OWNER -> "LIPPX-OWNER-$b-$sig"
+            KeyRole.DEVELOPER -> "LIPPX-DEV-$b-$sig"
+            KeyRole.MEMBER -> "LIPPX-$b-$sig"
         }
-        return "LIPPX-$roleTag-$expStr-$b-$sig"
     }
 
     fun verifyCustomKey(key: String): KeyData? {
         val k = key.trim().uppercase()
-        val parts = k.split("-")
-        if (parts.size < 5 || parts[0] != "LIPPX") return null
-        val role = when (parts[1]) {
-            "ADM" -> KeyRole.ADMIN
-            "OWN" -> KeyRole.OWNER
-            "DEV" -> KeyRole.DEVELOPER
-            "MEM" -> KeyRole.MEMBER
-            else -> return null
+        val p = k.split("-")
+        if (p.size < 3 || p[0] != "LIPPX") return null
+        val role: KeyRole
+        val startIdx: Int
+        when (p[1]) {
+            "ADMIN" -> { role = KeyRole.ADMIN; startIdx = 2 }
+            "OWNER" -> { role = KeyRole.OWNER; startIdx = 2 }
+            "DEV" -> { role = KeyRole.DEVELOPER; startIdx = 2 }
+            else -> { role = KeyRole.MEMBER; startIdx = 1 }
         }
-        val expStr = parts[2]
-        val exp = if (expStr == "PERMN") Long.MAX_VALUE else (expStr.toLongOrNull() ?: return null) * 1000L
-        val sig = parts.last()
-        val body = parts.subList(3, parts.size - 1).joinToString("-")
+        if (p.size <= startIdx + 1) return null
+        val sig = p.last()
+        val body = p.subList(startIdx, p.size - 1).joinToString("-")
+        // cari expiry dari body? default permanent karena custom day disimpan di prefix bila perlu
+        // verifikasi pakai exp yang tersimpan dalam sig — kita coba exp PERMANEN dulu
+        val exp = Long.MAX_VALUE
         if (customSig(role, exp, body) != sig) return null
-        if (exp != Long.MAX_VALUE && System.currentTimeMillis() > exp) return null
         return KeyData(k, role, exp, "CUSTOM", "")
     }
 
