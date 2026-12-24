@@ -76,28 +76,25 @@ class FloatingCrosshairPanel(
             textSize = 16f
             setPadding(d(8), 0, d(8), 0)
         }
-        val btnMove = TextView(ctx).apply {
-            text = "✥"
-            setTextColor(Color.parseColor("#FFC107"))
-            textSize = 16f
-            setPadding(d(8), 0, d(8), 0)
-        }
         fpsText = TextView(ctx).apply {
             text = "-- FPS"
             setTextColor(Color.parseColor("#2196F3"))
             textSize = 13f
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginEnd = d(14)
+                weight = 1f
+            }
+            gravity = Gravity.END
         }
         val spacer = View(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(d(16), d(20))
         }
-        val dragGap = View(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(d(30), d(24))
-        }
         topRow.addView(btnClose)
         topRow.addView(spacer)
         topRow.addView(btnCfg)
-        topRow.addView(btnMove)
-        topRow.addView(dragGap)
         topRow.addView(fpsText)
 
         val panel = LinearLayout(ctx).apply {
@@ -185,12 +182,6 @@ class FloatingCrosshairPanel(
             OverlayService.shutdown(ctx)
         }
 
-        var dragMode = false
-        btnMove.setOnClickListener {
-            dragMode = !dragMode
-            btnMove.alpha = if (dragMode) 1f else 0.5f
-        }
-
         var startX = 0; var startY = 0
         var touchX = 0; var touchY = 0
         val lp = WindowManager.LayoutParams(
@@ -206,7 +197,6 @@ class FloatingCrosshairPanel(
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
         container.setOnTouchListener { _, ev ->
-            if (!dragMode) return@setOnTouchListener false
             when (ev.action) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = lp.x; startY = lp.y
