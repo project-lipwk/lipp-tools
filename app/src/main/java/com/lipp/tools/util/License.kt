@@ -91,7 +91,7 @@ object License {
         return when (role) {
             KeyRole.ADMIN -> {
                 val s = blocks8(payload)
-                "LIPPX-ADMIN-${s.substring(0,4)}-${s.substring(4,8)}"
+                "LIPPX-RESELLER-${s.substring(0,4)}-${s.substring(4,8)}"
             }
             KeyRole.OWNER -> {
                 val s = blocks8(payload)
@@ -112,6 +112,9 @@ object License {
         val k = key.trim().uppercase()
         val p = k.split("-")
         return when {
+            p.size == 4 && p[0] == "LIPPX" && p[1] == "RESELLER" -> {
+                if (k == makeShortKey(KeyRole.ADMIN)) KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE, "HMAC", "") else null
+            }
             p.size == 4 && p[0] == "LIPPX" && p[1] == "ADMIN" -> {
                 if (k == makeShortKey(KeyRole.ADMIN)) KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE, "HMAC", "") else null
             }
