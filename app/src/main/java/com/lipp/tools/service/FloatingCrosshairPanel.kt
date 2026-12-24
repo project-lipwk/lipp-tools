@@ -58,6 +58,7 @@ class FloatingCrosshairPanel(
                 setStroke(d(1), Color.parseColor("#66FFFFFF"))
             }
             elevation = d(8).toFloat()
+            pivotX = 0f; pivotY = 0f
         }
 
         val topRow = LinearLayout(ctx).apply {
@@ -172,6 +173,15 @@ class FloatingCrosshairPanel(
         container.addView(panel)
 
         btnCfg.setOnClickListener {
+            // Animasi ala iOS: rotasi 90° + scale bounce
+            btnCfg.animate()
+                .rotationBy(90f)
+                .scaleX(0.85f).scaleY(0.85f)
+                .setDuration(120)
+                .withEndAction {
+                    btnCfg.animate().scaleX(1f).scaleY(1f).setDuration(180).start()
+                }
+                .start()
             val vis = if (panel.visibility == View.GONE) View.VISIBLE else View.GONE
             panel.visibility = vis
             prefs.panelExpanded = vis == View.VISIBLE
@@ -201,6 +211,7 @@ class FloatingCrosshairPanel(
                 MotionEvent.ACTION_DOWN -> {
                     startX = lp.x; startY = lp.y
                     touchX = ev.rawX.toInt(); touchY = ev.rawY.toInt()
+                    container.animate().scaleX(1.04f).scaleY(1.04f).setDuration(120).start()
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -212,12 +223,17 @@ class FloatingCrosshairPanel(
                 MotionEvent.ACTION_UP -> {
                     prefs.panelX = lp.x
                     prefs.panelY = lp.y
+                    container.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
                     true
                 }
                 else -> false
             }
         }
 
+        container.post {
+            container.pivotX = container.width / 2f
+            container.pivotY = container.height / 2f
+        }
         wm.addView(container, lp)
         root = container
         handler.post(fpsRunnable)
