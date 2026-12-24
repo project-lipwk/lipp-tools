@@ -63,6 +63,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
         when {
             prefs.licenseKey.isEmpty() -> "—"
             prefs.licenseExpiry == Long.MAX_VALUE -> "Permanen"
+            prefs.licenseExpiry - System.currentTimeMillis() <= 3600_000L -> License.formatRemaining(prefs.licenseExpiry) + " · EXPIRING"
             else -> License.formatRemaining(prefs.licenseExpiry)
         }
     }

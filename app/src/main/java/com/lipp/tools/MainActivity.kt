@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,6 +27,7 @@ import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.ui.*
 import com.lipp.tools.util.Permissions
 import com.lipp.tools.util.Prefs
+import kotlinx.coroutines.delay
 
 enum class Tab(val label: String, val icon: ImageVector) {
     TWEAKS("Feature", Icons.Default.RocketLaunch),
@@ -45,12 +47,32 @@ class MainActivity : ComponentActivity() {
         val prefs = Prefs(this)
         setContent {
             LippTheme {
-                var licensed by remember { mutableStateOf(prefs.licenseValid) }
+                // Cek valid saat pertama buka: licenseValid && belum expired
+                var licensed by remember {
+                    mutableStateOf(
+                        prefs.licenseValid && System.currentTimeMillis() <= prefs.licenseExpiry
+                    )
+                }
                 var isAdmin by remember { mutableStateOf(prefs.isAdmin) }
-                var loggedOutSignal by remember { mutableStateOf(0) }
+
+                // Timer auto-logout: cek expiry tiap 30 detik
+                LaunchedEffect(licensed) {
+                    if (!licensed) return@LaunchedEffect
+                    while (true) {
+                        delay(30_000) // 30 detik
+                        if (System.currentTimeMillis() > prefs.licenseExpiry) {
+                            // expired → force logout
+                            prefs.licenseValid = false
+                            prefs.rememberMe = false
+                            prefs.isAdmin = false
+                            licensed = false
+                            break
+                        }
+                    }
+                }
 
                 if (!licensed) {
-                    LicenseScreen(onValid = { remember ->
+                    LicenseScreen(onValid = { _ ->
                         licensed = true
                         isAdmin = prefs.isAdmin
                     })
