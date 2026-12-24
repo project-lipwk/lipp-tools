@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import com.lipp.tools.service.OverlayService
 import com.lipp.tools.util.OverlayPerm
 import com.lipp.tools.util.Prefs
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 val crosshairColors = listOf(
     0xFF00E000.toInt(), 0xFFFFFFFF.toInt(), 0xFFFF0000.toInt(),
@@ -135,37 +140,34 @@ fun VisualScreen() {
 
                 Spacer(Modifier.height(14.dp))
 
-                // 4 tombol panah buat mindahin crosshair
+                // 4 tombol panah — tap 5px, tahan untuk repeat
                 Text("Pindah Crosshair", color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    // Baris atas: ▲
                     Row(horizontalArrangement = Arrangement.Center) {
-                        ArrowButton(Icons.Default.KeyboardArrowUp) { moveBy(0, -10) }
+                        ArrowButton(Icons.Default.KeyboardArrowUp) { moveBy(0, -5) }
                     }
                     Spacer(Modifier.height(4.dp))
-                    // Baris tengah: ◀  [posisi]  ▶
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ArrowButton(Icons.Default.KeyboardArrowLeft) { moveBy(-10, 0) }
+                        ArrowButton(Icons.Default.KeyboardArrowLeft) { moveBy(-5, 0) }
                         Column(horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.width(100.dp)) {
                             Text("X: $chPosX", color = LippDim, fontSize = 10.sp)
                             Text("Y: $chPosY", color = LippDim, fontSize = 10.sp)
                         }
-                        ArrowButton(Icons.Default.KeyboardArrowRight) { moveBy(10, 0) }
+                        ArrowButton(Icons.Default.KeyboardArrowRight) { moveBy(5, 0) }
                     }
                     Spacer(Modifier.height(4.dp))
-                    // Baris bawah: ▼
                     Row(horizontalArrangement = Arrangement.Center) {
-                        ArrowButton(Icons.Default.KeyboardArrowDown) { moveBy(0, 10) }
+                        ArrowButton(Icons.Default.KeyboardArrowDown) { moveBy(0, 5) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Tap panah buat geser crosshair 10px. Klik lama untuk reset ke tengah.",
+                    "Tap panah → geser 5px · Tahan panah → repeat otomatis · Atau ubah X/Y manual",
                     color = LippDim, fontSize = 10.sp, lineHeight = 14.sp
                 )
                 Spacer(Modifier.height(6.dp))
@@ -193,12 +195,34 @@ fun VisualScreen() {
 }
 
 @Composable
-fun ArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+fun ArrowButton(icon: ImageVector, onClick: () -> Unit) {
+    var pressed by remember { mutableStateOf(false) }
     Box(
         Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
-            .background(LippBlue.copy(0.2f))
+            .background(if (pressed) LippBlue.copy(0.5f) else LippBlue.copy(0.2f))
             .border(1.dp, LippBlue.copy(0.5f), RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        pressed = true
+                        onClick() // tap sekali langsung jalan
+                        val job = try {
+                            // tunggu sampai long-press (~300ms), lalu repeat
+                            val repeatJob = coroutineContext.let { null }
+                            kotlinx.coroutines.CoroutineScope(coroutineContext).launch {
+                                delay(300)
+                                while (isActive && pressed) {
+                                    onClick()
+                                    delay(50)
+                                }
+                            }
+                            repeatJob
+                        } catch (_: Exception) { null }
+                        tryAwaitRelease()
+                        pressed = false
+                    }
+                )
+            },
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, null, tint = LippBlue, modifier = Modifier.size(26.dp))
