@@ -109,7 +109,7 @@ fun AdminScreen() {
 
     // Edit entry → replace di Prefs
     fun replaceEntry(oldKd: KeyData, newKey: String, newRole: KeyRole, newExpires: Long, newId: String) {
-        val oldEntry = "${oldKd.key}|${oldKd.name}|${oldKd.expiresAt}|${oldKd.owner}|${oldKd.id}"
+        val oldEntry = "${oldKd.key}|${oldKd.role.name}|${oldKd.expiresAt}|${oldKd.owner}|${oldKd.id}"
         val newEntry = buildEntry(newKey, newRole.name, newExpires, oldKd.owner, newId)
         License.removeGeneratedKey(ctx, oldEntry)
         License.addGeneratedKey(ctx, newEntry)
