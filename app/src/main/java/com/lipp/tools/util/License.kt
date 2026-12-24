@@ -12,7 +12,8 @@ data class KeyData(
     val key: String,
     val role: KeyRole,
     val expiresAt: Long,
-    val owner: String
+    val owner: String,
+    val id: String
 )
 
 object License {
@@ -47,7 +48,8 @@ object License {
         }
         val exp = parts[2].toLongOrNull() ?: Long.MAX_VALUE
         val owner = if (parts.size >= 4) parts[3].uppercase() else "UNKNOWN"
-        return KeyData(key, role, exp, owner)
+        val id = if (parts.size >= 5) parts[4].uppercase() else ""
+        return KeyData(key, role, exp, owner, id)
     }
 
     fun allGenerated(ctx: Context): List<KeyData> =
@@ -62,8 +64,8 @@ object License {
 
     fun lookup(ctx: Context, key: String): KeyData? {
         val k = key.trim().uppercase()
-        if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k)
-        if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HARDCODED")
+        if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k, "DEV00000")
+        if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HARDCODED", "OLD00000")
         return allGenerated(ctx).firstOrNull { it.key == k }
     }
 
@@ -100,6 +102,14 @@ object License {
         return "%02d:%02d:%02d".format(h, m, s)
     }
 
+    // Generate ID acak 8 digit angka
+    private fun generateId(): String {
+        val rnd = SecureRandom()
+        val sb = StringBuilder()
+        for (i in 1..8) sb.append(rnd.nextInt(10))
+        return sb.toString()
+    }
+
     // Generate:
     //   MEMBER    -> LIPPX-XXXX-XXXX-XXXX
     //   ADMIN     -> LIPPX-ADMIN-XXXX-XXXX
@@ -118,14 +128,10 @@ object License {
         val expires = if (durationDays == null) Long.MAX_VALUE
             else System.currentTimeMillis() + durationDays.toLong() * 24 * 60 * 60 * 1000L
         val owner = ownerKey.trim().uppercase()
-        return "$key|${role.name}|$expires|$owner"
+        val id = generateId()
+        return "$key|${role.name}|$expires|$owner|$id"
     }
 
-    // Cek apakah role self diizinin generate role target
-    // DEVELOPER -> MEMBER, ADMIN, OWNER
-    // OWNER     -> MEMBER, ADMIN
-    // ADMIN     -> MEMBER
-    // MEMBER    -> nggak bisa
     fun canGenerate(self: KeyRole, target: KeyRole): Boolean {
         return when (self) {
             KeyRole.DEVELOPER -> target != KeyRole.DEVELOPER
