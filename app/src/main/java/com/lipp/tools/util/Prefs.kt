@@ -123,6 +123,11 @@ class Prefs(ctx: Context) {
         get() = HashSet(sp.getStringSet("lib_pkgs", setOf("com.dts.freefireth", "com.dts.freefiremax")) ?: emptySet())
         set(v) { sp.edit().putStringSet("lib_pkgs", HashSet(v)).apply() }
 
+
+    var boundDevice: String
+        get() = sp.getString("bound_device", "") ?: ""
+        set(v) { sp.edit().putString("bound_device", v).apply() }
+
     var licenseValid: Boolean
         get() = sp.getBoolean("license_valid", false)
         set(v) { sp.edit().putBoolean("license_valid", v).apply() }

@@ -254,4 +254,20 @@ object License {
         val h = md.digest(id.toByteArray())
         return h.take(8).joinToString("") { "%02x".format(it) }.uppercase()
     }
+    fun isDeviceAllowed(ctx: Context, key: String): Boolean {
+        val prefs = Prefs(ctx)
+        val dev = deviceId(ctx)
+        val bound = prefs.boundDevice
+        if (bound.isEmpty()) {
+            prefs.boundDevice = dev
+            return true
+        }
+        return bound == dev
+    }
+
+    fun bindIfNeeded(ctx: Context, key: String) {
+        val prefs = Prefs(ctx)
+        if (prefs.boundDevice.isEmpty()) prefs.boundDevice = deviceId(ctx)
+    }
+
 }

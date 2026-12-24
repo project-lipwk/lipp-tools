@@ -105,7 +105,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
                 .clickable {
                     val k = key.trim().uppercase()
                     if (k.isEmpty()) { error = "Key kosong"; return@clickable }
-                    if (License.isValid(ctx, k)) {
+                    if (License.isValid(ctx, k) && License.isDeviceAllowed(ctx, k)) {
                         val role = License.roleOf(ctx, k) ?: KeyRole.MEMBER
                         val exp = License.expiryOf(ctx, k) ?: Long.MAX_VALUE
                         val keyId = License.lookup(ctx, k)?.id ?: ""
