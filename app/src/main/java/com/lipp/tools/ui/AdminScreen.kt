@@ -142,7 +142,7 @@ fun AdminScreen() {
         Spacer(Modifier.height(14.dp))
 
         Text("ROLE (${allowedRoles.size} tersedia)", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
 
         if (allowedRoles.isEmpty()) {
             Text("Role kamu nggak bisa generate key apa pun.", color = Color.Red, fontSize = 12.sp)
@@ -170,7 +170,7 @@ fun AdminScreen() {
 
         // Custom key input
         Text("CUSTOM KEY (opsional — kosongin buat random)", color = LippDim, fontSize = 11.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(10.dp))
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                 .background(Color(0xFF14161C))
@@ -183,7 +183,7 @@ fun AdminScreen() {
                 singleLine = true,
                 textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                 cursorBrush = SolidColor(LippBlue),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 decorationBox = { inner ->
                     if (customKey.isEmpty()) Text("Contoh: LIPPX-KUSTOM-KEY-123",
                         color = LippDim, fontSize = 12.sp)
@@ -196,7 +196,7 @@ fun AdminScreen() {
 
         // Duration selector (preset)
         Text("DURASI PRESET", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(
                 null to "Permanen",
@@ -224,7 +224,7 @@ fun AdminScreen() {
 
         // Custom day input
         Text("CUSTOM DAY (opsional — misal 25)", color = LippDim, fontSize = 11.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(10.dp))
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                 .background(Color(0xFF14161C))
@@ -238,7 +238,7 @@ fun AdminScreen() {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                 cursorBrush = SolidColor(LippBlue),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 decorationBox = { inner ->
                     if (customDay.isEmpty()) Text("Kosongin = pakai preset durasi",
                         color = LippDim, fontSize = 12.sp)
@@ -250,14 +250,14 @@ fun AdminScreen() {
         Spacer(Modifier.height(16.dp))
 
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         Column {
             Text("DEVICE ID (OPSIONAL)", color = LippDim, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = deviceIdInput,
                 onValueChange = { deviceIdInput = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(16) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 singleLine = true,
                 placeholder = {
                     if (deviceIdInput.isEmpty()) Text("Kosongin = key biasa (semua HP)", color = LippDim, fontSize = 12.sp)
@@ -327,7 +327,7 @@ fun AdminScreen() {
         }
 
         latest?.let { (rawKey, entry) ->
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
             val data = entry.split("|")
             val idStr = if (data.size >= 5) data[4] else "—"
             Column(Modifier.fillMaxWidth().glassSoft().padding(14.dp)) {
@@ -347,7 +347,7 @@ fun AdminScreen() {
                     val ownerShort = if (isDev) " · owner: ${if (data.size >= 4) data[3].take(18) else "?"}" else ""
                     Text("${roleStr} · $expLabel$ownerShort", color = LippDim, fontSize = 10.sp)
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF232329))
                         .clickable { copy(rawKey) }.padding(horizontal = 14.dp, vertical = 8.dp)) {
@@ -373,7 +373,7 @@ fun AdminScreen() {
 
         Spacer(Modifier.height(18.dp))
         Text("GENERATED KEYS (${keys.size})", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
 
         if (keys.isEmpty()) {
             Text(
@@ -418,7 +418,7 @@ fun AdminScreen() {
                                 Text("${ownerKey.take(26)} · ${groupKeys.size} key", color = LippDim, fontSize = 9.sp)
                             }
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(10.dp))
                         groupKeys.forEach { kd ->
                             KeyListRow(kd, isDev, onCopy = { copy(kd.key) }, onDelete = { removeEntry(kd) }, onEdit = {
                                 editingKd = kd
@@ -480,7 +480,7 @@ fun AdminScreen() {
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                             cursorBrush = SolidColor(LippBlue),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                             decorationBox = { inner ->
                                 if (editDayText.isEmpty()) Text("0 = permanen / kosongin",
                                     color = LippDim, fontSize = 12.sp)
@@ -488,7 +488,7 @@ fun AdminScreen() {
                             }
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(10.dp))
                     Text("ID: ${kd.id.ifEmpty { "—" }} · Role: ${kd.role.name} · Owner: ${kd.owner.take(20)}",
                         color = LippDim, fontSize = 10.sp)
                 }
