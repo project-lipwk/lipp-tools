@@ -37,6 +37,10 @@ import com.lipp.tools.util.Prefs
 import java.security.SecureRandom
 import androidx.compose.foundation.layout.Spacer
 
+
+fun roleLabel(role: KeyRole): String =
+    if (role == KeyRole.ADMIN) "RESELLER" else role.name
+
 @Composable
 fun AdminScreen() {
     val ctx = LocalContext.current
@@ -98,14 +102,14 @@ fun AdminScreen() {
 
     // Hapus entry by key (dari Prefs)
     fun removeEntry(kd: KeyData) {
-        val entry = "${kd.key}|${kd.(if (role == KeyRole.ADMIN) "RESELLER" else role.name)}|${kd.expiresAt}|${kd.owner}|${kd.id}"
+        val entry = "${kd.key}|${kd.name}|${kd.expiresAt}|${kd.owner}|${kd.id}"
         License.removeGeneratedKey(ctx, entry)
         refresh()
     }
 
     // Edit entry → replace di Prefs
     fun replaceEntry(oldKd: KeyData, newKey: String, newRole: KeyRole, newExpires: Long, newId: String) {
-        val oldEntry = "${oldKd.key}|${oldKd.(if (role == KeyRole.ADMIN) "RESELLER" else role.name)}|${oldKd.expiresAt}|${oldKd.owner}|${oldKd.id}"
+        val oldEntry = "${oldKd.key}|${oldKd.name}|${oldKd.expiresAt}|${oldKd.owner}|${oldKd.id}"
         val newEntry = buildEntry(newKey, newRole.name, newExpires, oldKd.owner, newId)
         License.removeGeneratedKey(ctx, oldEntry)
         License.addGeneratedKey(ctx, newEntry)
@@ -496,7 +500,7 @@ fun AdminScreen() {
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text("ID: ${kd.id.ifEmpty { "—" }} · Role: ${kd.(if (role == KeyRole.ADMIN) "RESELLER" else role.name)} · Owner: ${kd.owner.take(20)}",
+                    Text("ID: ${kd.id.ifEmpty { "—" }} · Role: ${kd.name} · Owner: ${kd.owner.take(20)}",
                         color = LippDim, fontSize = 10.sp)
                 }
             },
@@ -539,7 +543,7 @@ fun KeyListRow(
     ) {
         Column(Modifier.weight(1f)) {
             Text(kd.key, color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("ID: ${kd.id.ifEmpty { "—" }} · ${kd.(if (role == KeyRole.ADMIN) "RESELLER" else role.name)} · $expLabel", color = LippDim, fontSize = 9.sp)
+            Text("ID: ${kd.id.ifEmpty { "—" }} · ${kd.name} · $expLabel", color = LippDim, fontSize = 9.sp)
         }
         Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue.copy(0.2f))
             .clickable { onEdit() }.padding(horizontal = 8.dp, vertical = 4.dp)) {
