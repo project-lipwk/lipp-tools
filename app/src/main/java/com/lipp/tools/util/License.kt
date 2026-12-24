@@ -179,8 +179,67 @@ object License {
         return KeyData(k, role, exp, "CUSTOM", "")
     }
 
+
+    // ===== DEVICE BINDING (Opsi 1: manual via WA) =====
+    private fun deviceSig(role: KeyRole, exp: Long, body: String, dev: String): String {
+        val payload = "DEV:$role:$exp:$body:$dev"
+        val b = hmacBytes(payload)
+        val sb = StringBuilder()
+        for (i in 0 until 4) sb.append(CHARS[(b[i].toInt() and 0xFF) % CHARS.length])
+        return sb.toString()
+    }
+
+    fun makeBoundKey(role: KeyRole, expiresAt: Long, customBody: String, deviceId: String): String {
+        val expStr = if (expiresAt == Long.MAX_VALUE) "PERMN" else (expiresAt / 1000).toString()
+        val dev = deviceId.trim().uppercase()
+        val body = customBody.trim().uppercase().removePrefix("LIPPX-").trim('-')
+        val sig = deviceSig(role, expiresAt, body.ifEmpty { "KEY" }, dev)
+        val tag = when (role) {
+            KeyRole.ADMIN -> "ADMIN"
+            KeyRole.OWNER -> "OWNER"
+            KeyRole.DEVELOPER -> "DEV"
+            KeyRole.MEMBER -> ""
+        }
+        val core = if (tag.isEmpty()) "LIPPX-$dev-$expStr-$sig" else "LIPPX-$tag-$dev-$expStr-$sig"
+        return core
+    }
+
+    fun parseBoundDevice(key: String): String? {
+        val p = key.trim().uppercase().split("-")
+        // format: LIPPX-<TAG>-<DEV8>-<EXP>-<SIG> atau LIPPX-<DEV8>-<EXP>-<SIG>
+        return when {
+            p.size >= 5 && p[0] == "LIPPX" && p[1] in listOf("ADMIN","OWNER","DEV") -> p[2]
+            p.size >= 4 && p[0] == "LIPPX" -> p[1]
+            else -> null
+        }
+    }
+
+    fun verifyBoundKey(key: String, currentDeviceId: String): KeyData? {
+        val k = key.trim().uppercase()
+        val p = k.split("-")
+        val role: KeyRole
+        val dev: String
+        val expStr: String
+        val sig: String
+        when {
+            p.size >= 5 && p[0] == "LIPPX" && p[1] == "ADMIN" -> { role = KeyRole.ADMIN; dev = p[2]; expStr = p[3]; sig = p[4] }
+            p.size >= 5 && p[0] == "LIPPX" && p[1] == "OWNER" -> { role = KeyRole.OWNER; dev = p[2]; expStr = p[3]; sig = p[4] }
+            p.size >= 5 && p[0] == "LIPPX" && p[1] == "DEV" -> { role = KeyRole.DEVELOPER; dev = p[2]; expStr = p[3]; sig = p[4] }
+            p.size >= 4 && p[0] == "LIPPX" -> { role = KeyRole.MEMBER; dev = p[1]; expStr = p[2]; sig = p[3] }
+            else -> return null
+        }
+        if (dev != currentDeviceId.trim().uppercase()) return null
+        val exp = if (expStr == "PERMN") Long.MAX_VALUE else (expStr.toLongOrNull() ?: return null) * 1000L
+        val body = "KEY"
+        val expected = deviceSig(role, exp, body, dev)
+        if (sig != expected) return null
+        if (exp != Long.MAX_VALUE && System.currentTimeMillis() > exp) return null
+        return KeyData(k, role, exp, dev, "")
+    }
+
     fun lookup(ctx: Context, key: String): KeyData? {
         val k = key.trim().uppercase()
+        verifyBoundKey(k, deviceId(ctx))?.let { return it }
         if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k, "DEV00000")
         if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HARDCODED", "OLD00000")
         verifyCustomKey(k)?.let { return it }

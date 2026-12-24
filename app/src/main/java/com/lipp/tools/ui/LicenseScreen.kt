@@ -59,6 +59,23 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("KEY LISENSI", color = LippBlue, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        
+        // Device ID display + WA send
+        Spacer(Modifier.height(12.dp))
+        val devId = remember { com.lipp.tools.util.License.deviceId(ctx) }
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF14161C)).padding(12.dp)) {
+            Text("DEVICE ID", color = LippDim, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(devId, color = LippBlue, fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(50))
+                .background(Color(0xFF232329)).clickable {
+                    val wa = "https://wa.me/6288213825674?text=" + android.net.Uri.encode("Halo Developer, saya mau aktivasi lisensi Nova X.\nDevice ID saya: $devId")
+                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(wa)))
+                }, contentAlignment = Alignment.Center) {
+                Text("Kirim Device ID ke Developer", color = LippBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
         Spacer(Modifier.height(20.dp))
 
         Row(
