@@ -291,7 +291,11 @@ fun AdminScreen() {
                         else System.currentTimeMillis() + duration!!.toLong() * 86400_000L
                     }
                     val keyStr: String = if (deviceIdInput.isNotBlank()) {
-                        License.makeBoundKey(role, expires, customKey, deviceIdInput)
+                        if (role == KeyRole.ADMIN) {
+                            License.makeResellerBoundKey(deviceIdInput)
+                        } else {
+                            License.makeBoundKey(role, expires, customKey, deviceIdInput)
+                        }
                     } else if (customKey.isNotBlank()) {
                         License.makeCustomKey(customKey, role, expires)
                     } else {
