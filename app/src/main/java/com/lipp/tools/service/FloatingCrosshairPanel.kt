@@ -2,7 +2,9 @@ package com.lipp.tools.service
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -91,7 +93,6 @@ class FloatingCrosshairPanel(
         val dragGap = View(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(d(30), d(24))
         }
-        // Urutan: X | gear | move | dragGap | FPS
         topRow.addView(btnClose)
         topRow.addView(spacer)
         topRow.addView(btnCfg)
@@ -105,20 +106,55 @@ class FloatingCrosshairPanel(
             setPadding(0, d(10), 0, 0)
         }
 
-        val typeRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        val types = listOf("⊕","◱","·","⊙","+")
+        val typeRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val types = listOf("", "⊞", "•", "◎", "＋")
+        val typeSizes = listOf(18f, 18f, 14f, 22f, 18f)
         types.forEachIndexed { i, glyph ->
-            val tv = TextView(ctx).apply {
-                text = glyph
-                textSize = 18f
-                setTextColor(Color.WHITE)
-                setPadding(d(10), d(6), d(10), d(6))
-                setOnClickListener {
-                    prefs.crosshairType = i
-                    OverlayService.refresh(ctx, keepPanel = true)
+            val view: View = if (i == 0 || i == 1) {
+                object : View(ctx) {
+                    override fun onDraw(canvas: Canvas) {
+                        super.onDraw(canvas)
+                        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                            color = Color.WHITE
+                            style = Paint.Style.STROKE
+                            strokeWidth = 2f * dp
+                        }
+                        val cx = width / 2f
+                        val cy = height / 2f
+                        val r = 7f * dp
+                        if (i == 0) {
+                            canvas.drawCircle(cx, cy, r, paint)
+                        } else {
+                            canvas.drawRect(cx - r, cy - r, cx + r, cy + r, paint)
+                        }
+                        canvas.drawLine(cx - r - 3f * dp, cy, cx + r + 3f * dp, cy, paint)
+                        canvas.drawLine(cx, cy - r - 3f * dp, cx, cy + r + 3f * dp, paint)
+                    }
+                }.apply {
+                    layoutParams = LinearLayout.LayoutParams(d(34), d(34)).apply {
+                        marginEnd = d(4)
+                    }
+                    setOnClickListener {
+                        prefs.crosshairType = i
+                        OverlayService.refresh(ctx, keepPanel = true)
+                    }
+                }
+            } else {
+                TextView(ctx).apply {
+                    text = glyph
+                    textSize = typeSizes[i]
+                    setTextColor(Color.WHITE)
+                    setPadding(d(10), d(6), d(10), d(6))
+                    setOnClickListener {
+                        prefs.crosshairType = i
+                        OverlayService.refresh(ctx, keepPanel = true)
+                    }
                 }
             }
-            typeRow.addView(tv)
+            typeRow.addView(view)
         }
 
         val colorRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
@@ -149,7 +185,6 @@ class FloatingCrosshairPanel(
             OverlayService.shutdown(ctx)
         }
 
-        // Drag — aktif kalau tombol move di-toggle ATAU drag dari area kosong
         var dragMode = false
         btnMove.setOnClickListener {
             dragMode = !dragMode
