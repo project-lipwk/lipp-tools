@@ -21,8 +21,6 @@ class FloatingCrosshairPanel(
     private var root: LinearLayout? = null
     private var fpsText: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
-    private var lastFrames = 0L
-    private var lastTime = 0L
 
     private val fpsRunnable = object : Runnable {
         override fun run() {
@@ -67,7 +65,6 @@ class FloatingCrosshairPanel(
             text = "-- FPS"
             setTextColor(Color.parseColor("#2196F3"))
             textSize = 13f
-            setPadding(0, 0, d(10), 0)
         }
         val btnCfg = TextView(ctx).apply {
             text = "⚙"
@@ -81,9 +78,18 @@ class FloatingCrosshairPanel(
             textSize = 14f
             setPadding(d(8), 0, 0, 0)
         }
-        topRow.addView(fpsText)
-        topRow.addView(btnCfg)
+        val spacer = View(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(d(24), d(20))
+        }
+        val dragGap = View(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(d(40), d(24))
+        }
+        // Urutan: X | spacer | gear | dragGap | FPS
         topRow.addView(btnClose)
+        topRow.addView(spacer)
+        topRow.addView(btnCfg)
+        topRow.addView(dragGap)
+        topRow.addView(fpsText)
 
         val panel = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -91,7 +97,6 @@ class FloatingCrosshairPanel(
             setPadding(0, d(8), 0, 0)
         }
 
-        // Type selector
         val typeRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         val types = listOf("⊕","◱","·","⊙","+")
         types.forEachIndexed { i, glyph ->
@@ -108,12 +113,10 @@ class FloatingCrosshairPanel(
             typeRow.addView(tv)
         }
 
-        // Color selector
         val colorRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         crosshairColors.forEach { c ->
             val v = View(ctx)
-            val lp = LinearLayout.LayoutParams(d(20), d(20)).apply { marginEnd = d(6) }
-            v.layoutParams = lp
+            v.layoutParams = LinearLayout.LayoutParams(d(20), d(20)).apply { marginEnd = d(6) }
             v.setBackgroundColor(c)
             v.setOnClickListener {
                 prefs.crosshairColor = c
@@ -135,7 +138,6 @@ class FloatingCrosshairPanel(
             OverlayService.shutdown(ctx)
         }
 
-        // Drag support
         var startX = 0; var startY = 0
         var touchX = 0; var touchY = 0
         val lp = WindowManager.LayoutParams(
@@ -145,9 +147,10 @@ class FloatingCrosshairPanel(
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         )
-        lp.gravity = Gravity.TOP or Gravity.END
-        lp.x = if (prefs.panelX != 0 || prefs.panelY != 0) prefs.panelX else d(16)
-        lp.y = if (prefs.panelX != 0 || prefs.panelY != 0) prefs.panelY else d(100)
+        lp.gravity = Gravity.TOP or Gravity.START
+        val hasSaved = prefs.panelX != 0 || prefs.panelY != 0
+        lp.x = if (hasSaved) prefs.panelX else d(16)
+        lp.y = if (hasSaved) prefs.panelY else d(100)
 
         container.setOnTouchListener { _, ev ->
             when (ev.action) {
