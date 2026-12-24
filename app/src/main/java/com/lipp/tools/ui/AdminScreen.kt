@@ -297,7 +297,11 @@ fun AdminScreen() {
                         License.makeShortKey(role)
                     }
                     val idStr = randomId()
-                    val entry = buildEntry(keyStr, role.name, expires, myKey, idStr)
+                    val devIndex = if (role == KeyRole.DEVELOPER) {
+                        License.allGenerated(ctx).count { it.role == KeyRole.DEVELOPER } + 1
+                    } else 0
+                    val labelRole = if (role == KeyRole.DEVELOPER) "DEVELOPER #$devIndex" else role.name
+                    val entry = buildEntry(keyStr, labelRole, expires, myKey, idStr)
                     License.addGeneratedKey(ctx, entry)
                     refresh()
                     latest = keyStr to entry
