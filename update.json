@@ -1,5 +1,5 @@
 {
-  "maintenance": true,
+  "maintenance": false,
   "min_version": 1,
   "latest_version": 1,
   "apk_url": "https://github.com/project-lipwk/lipp-tools/releases/latest",
