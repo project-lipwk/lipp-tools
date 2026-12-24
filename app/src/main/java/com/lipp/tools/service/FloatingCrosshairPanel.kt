@@ -217,6 +217,13 @@ class FloatingCrosshairPanel(
                 else -> false
             }
         }
+        fpsText?.setOnTouchListener { _, ev ->
+            when (ev.action) {
+                MotionEvent.ACTION_DOWN -> { dragAllowed = false; false }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { dragAllowed = true; false }
+                else -> false
+            }
+        }
         container.setOnTouchListener { _, ev ->
             if (!dragAllowed) return@setOnTouchListener false
             when (ev.action) {
