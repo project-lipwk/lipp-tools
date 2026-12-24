@@ -63,6 +63,7 @@ fun AdminScreen() {
     var duration by remember { mutableStateOf<Int?>(null) }
     var customKey by remember { mutableStateOf("") }
     var customDay by remember { mutableStateOf("") }
+    var deviceIdInput by remember { mutableStateOf("") }
     var editingKd by remember { mutableStateOf<KeyData?>(null) }
     var editKeyText by remember { mutableStateOf("") }
     var editDayText by remember { mutableStateOf("") }
@@ -248,6 +249,29 @@ fun AdminScreen() {
 
         Spacer(Modifier.height(16.dp))
 
+
+        Spacer(Modifier.height(12.dp))
+        Column {
+            Text("DEVICE ID (OPSIONAL)", color = LippDim, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(
+                value = deviceIdInput,
+                onValueChange = { deviceIdInput = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(16) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = {
+                    if (deviceIdInput.isEmpty()) Text("Kosongin = key biasa (semua HP)", color = LippDim, fontSize = 12.sp)
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = LippBlue,
+                    unfocusedBorderColor = Color(0xFF2A2A31),
+                    cursorColor = LippBlue,
+                    focusedTextColor = LippText,
+                    unfocusedTextColor = LippText
+                )
+            )
+        }
+
         val canGen = allowedRoles.isNotEmpty()
         Box(
             Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50))
@@ -265,7 +289,9 @@ fun AdminScreen() {
                         if (duration == null) Long.MAX_VALUE
                         else System.currentTimeMillis() + duration!!.toLong() * 86400_000L
                     }
-                    val keyStr: String = if (customKey.isNotBlank()) {
+                    val keyStr: String = if (deviceIdInput.isNotBlank()) {
+                        License.makeBoundKey(role, expires, customKey, deviceIdInput)
+                    } else if (customKey.isNotBlank()) {
                         License.makeCustomKey(customKey, role, expires)
                     } else {
                         License.makeShortKey(role)
@@ -278,6 +304,7 @@ fun AdminScreen() {
                     copy(keyStr)
                     customKey = ""
                     customDay = ""
+                    deviceIdInput = ""
                 },
             contentAlignment = Alignment.Center
         ) {
