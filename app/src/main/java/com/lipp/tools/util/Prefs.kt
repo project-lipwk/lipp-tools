@@ -185,4 +185,8 @@ class Prefs(ctx: Context) {
     var sensitivityY: Int
         get() = sp.getInt("sensitivityY", 0)
         set(v) = sp.edit().putInt("sensitivityY", v).apply()
+
+    var grafikMc: Boolean
+        get() = sp.getBoolean("grafikMc", false)
+        set(v) = sp.edit().putBoolean("grafikMc", v).apply()
 }

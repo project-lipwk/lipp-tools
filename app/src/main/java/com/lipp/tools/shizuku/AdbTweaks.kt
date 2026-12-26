@@ -174,4 +174,62 @@ object AdbTweaks {
             ShizukuManager.exec("settings put system pointer_speed $v")
         } catch (_: Throwable) {}
     }
+
+    fun gpuDriverInfo(): String {
+        val egl = ShizukuManager.exec("getprop ro.hardware.egl").trim()
+        val gpu = ShizukuManager.exec("getprop ro.gpu.vendor").trim()
+        val abi = ShizukuManager.exec("getprop ro.product.cpu.abi").trim()
+        return "EGL=$egl GPU=$gpu ABI=$abi"
+    }
+
+    fun isGrafikMcSupported(): Boolean {
+        val egl = ShizukuManager.exec("getprop ro.hardware.egl").trim().lowercase()
+        val gpu = ShizukuManager.exec("getprop ro.gpu.vendor").trim().lowercase()
+        val bad = listOf("swiftshader", "soft", "llvmpipe", "mesa")
+        if (bad.any { egl.contains(it) || gpu.contains(it) }) return false
+        return egl.isNotEmpty() || gpu.isNotEmpty()
+    }
+
+    fun applyGrafikMc(): String {
+        if (!isGrafikMcSupported()) return "GRAFIK MC tidak didukung driver HP ini (${gpuDriverInfo()})"
+        try {
+            ShizukuManager.exec("settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax")
+            ShizukuManager.exec("settings put global angle_gl_driver_selection_values angle,angle")
+            ShizukuManager.exec("settings put global angle_gl_driver_all_angle 1")
+            ShizukuManager.exec("setprop debug.hwui.renderer angle")
+            ShizukuManager.exec("wm size 720x1280")
+            ShizukuManager.exec("wm density 280")
+            ShizukuManager.exec("setprop debug.egl.hw 1")
+            ShizukuManager.exec("setprop debug.sf.hw 1")
+            ShizukuManager.exec("setprop debug.hwui.disable_vsync true")
+            ShizukuManager.exec("setprop debug.hwui.disable_gpu_shadow true")
+            ShizukuManager.exec("settings put global animator_duration_scale 0.5")
+            ShizukuManager.exec("settings put global transition_animation_scale 0.5")
+            ShizukuManager.exec("settings put global window_animation_scale 0.5")
+            return "GRAFIK MC ON — ANGLE + low-res 720p + efek berat OFF"
+        } catch (e: Throwable) {
+            return "Gagal apply GRAFIK MC: ${e.message}"
+        }
+    }
+
+    fun revertGrafikMc(): String {
+        try {
+            ShizukuManager.exec("settings put global angle_gl_driver_all_angle 0")
+            ShizukuManager.exec("settings delete global angle_gl_driver_selection_pkgs")
+            ShizukuManager.exec("settings delete global angle_gl_driver_selection_values")
+            ShizukuManager.exec("setprop debug.hwui.renderer skiagl")
+            ShizukuManager.exec("wm size reset")
+            ShizukuManager.exec("wm density reset")
+            ShizukuManager.exec("setprop debug.egl.hw 0")
+            ShizukuManager.exec("setprop debug.sf.hw 0")
+            ShizukuManager.exec("setprop debug.hwui.disable_vsync false")
+            ShizukuManager.exec("setprop debug.hwui.disable_gpu_shadow false")
+            ShizukuManager.exec("settings put global animator_duration_scale 1.0")
+            ShizukuManager.exec("settings put global transition_animation_scale 1.0")
+            ShizukuManager.exec("settings put global window_animation_scale 1.0")
+            return "GRAFIK MC OFF — render & resolusi normal"
+        } catch (e: Throwable) {
+            return "Gagal revert GRAFIK MC: ${e.message}"
+        }
+    }
 }

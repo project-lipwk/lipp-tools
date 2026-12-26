@@ -48,6 +48,7 @@ fun TweaksScreen() {
     var touchS by remember { mutableStateOf(prefs.touchSingle) }
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
+    var mc by remember { mutableStateOf(prefs.grafikMc) }
 
     fun requireShizuku(): Boolean {
         if (!ShizukuManager.isGranted()) {
@@ -125,6 +126,31 @@ fun TweaksScreen() {
                 }
             }
         ) {
+        }
+
+        
+        ExpandCard(
+            "GRAFIK MC",
+            "Low-res + ANGLE + matikan shadow/vsync biar render lebih enteng.",
+            Icons.Default.VideogameAsset, mc,
+            { enabled ->
+                if (enabled) {
+                    if (!requireShizuku()) { mc = false; prefs.grafikMc = false; return@ExpandCard }
+                    val ok = AdbTweaks.isGrafikMcSupported()
+                    if (!ok) {
+                        Toast.makeText(ctx, AdbTweaks.gpuDriverInfo(), Toast.LENGTH_LONG).show()
+                        mc = false; prefs.grafikMc = false
+                        return@ExpandCard
+                    }
+                    mc = true; prefs.grafikMc = true
+                    AdbTweaks.applyGrafikMc()
+                } else {
+                    mc = false; prefs.grafikMc = false
+                    AdbTweaks.revertGrafikMc()
+                }
+            }
+        ) {
+            Text(AdbTweaks.gpuDriverInfo(), color = LippDim, fontSize = 11.sp)
         }
 
         ExpandCard(
