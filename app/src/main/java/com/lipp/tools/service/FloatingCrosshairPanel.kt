@@ -1,6 +1,7 @@
 package com.lipp.tools.service
 
 import android.annotation.SuppressLint
+import kotlin.math.roundToInt
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -140,6 +141,7 @@ class FloatingCrosshairPanel(
             textSize = 11f
         }
         panel.addView(sizeLabel)
+        var seekingSize = false
         val sizeSeek = SeekBar(ctx).apply {
             max = 100
             progress = prefs.crosshairSize
@@ -150,9 +152,36 @@ class FloatingCrosshairPanel(
                     prefs.crosshairSize = p
                     OverlayService.refresh(ctx, keepPanel = true)
                 }
-                override fun onStartTrackingTouch(sb: SeekBar?) {}
-                override fun onStopTrackingTouch(sb: SeekBar?) {}
+                override fun onStartTrackingTouch(sb: SeekBar?) {
+                    seekingSize = true
+                }
+                override fun onStopTrackingTouch(sb: SeekBar?) {
+                    seekingSize = false
+                }
             })
+        }
+        // Tracking penuh: geser di mana aja selama mulai dari slider
+        sizeSeek.setOnTouchListener { v, ev ->
+            when (ev.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    seekingSize = true
+                    v.parent.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val w = v.width.toFloat()
+                    val frac = (ev.x / w).coerceIn(0f, 1f)
+                    val p = (frac * 100f).roundToInt()
+                    if (p != v.progress) {
+                        v.progress = p
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    seekingSize = false
+                    v.parent.requestDisallowInterceptTouchEvent(false)
+                }
+            }
+            false
         }
         panel.addView(sizeSeek)
 
@@ -305,6 +334,7 @@ class FloatingCrosshairPanel(
         container.setOnTouchListener { _, ev ->
             when (ev.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    if (seekingSize) return@setOnTouchListener false
                     startX = lp.x; startY = lp.y
                     touchX = ev.rawX.toInt(); touchY = ev.rawY.toInt()
                     container.animate().scaleX(0.97f).scaleY(0.97f).setDuration(60).start()
