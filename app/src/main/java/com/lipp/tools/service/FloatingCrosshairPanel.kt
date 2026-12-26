@@ -168,11 +168,12 @@ class FloatingCrosshairPanel(
                     v.parent.requestDisallowInterceptTouchEvent(true)
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    val sb = v as? SeekBar ?: return@setOnTouchListener false
                     val w = v.width.toFloat()
                     val frac = (ev.x / w).coerceIn(0f, 1f)
                     val p = (frac * 100f).roundToInt()
-                    if (p != v.progress) {
-                        v.progress = p
+                    if (p != sb.progress) {
+                        sb.progress = p
                     }
                     true
                 }
