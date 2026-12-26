@@ -152,7 +152,7 @@ class FloatingCrosshairPanel(
                     if (!fromUser) return
                     sizeLabel.text = "Ukuran: $p%"
                     prefs.crosshairSize = p
-                    OverlayService.refresh(ctx, keepPanel = true)
+                    OverlayService.updateCrosshairSize(ctx, p)
                 }
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}

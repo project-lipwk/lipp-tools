@@ -19,6 +19,7 @@ class OverlayService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
+        instance = this
         super.onCreate()
         prefs = Prefs(this)
         startForeground(101, buildNotif())
@@ -84,7 +85,8 @@ class OverlayService : Service() {
             .setContentText("Overlay aktif").setOngoing(true).build()
     }
 
-    override fun onDestroy() { super.onDestroy(); crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide() }
+    override fun onDestroy() {
+        instance = null super.onDestroy(); crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide() }
 
     companion object {
         fun toggle(ctx: Context, on: Boolean) {
@@ -97,5 +99,14 @@ class OverlayService : Service() {
         fun shutdown(ctx: Context) {
             ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("shutdown", true))
         }
+    }
+
+    fun updateCrosshairSize(ctx: Context, sizePct: Int) {
+        val svc = instance
+        svc?.crosshair?.updateSize(sizePct)
+    }
+
+    companion object {
+        var instance: OverlayService? = null
     }
 }

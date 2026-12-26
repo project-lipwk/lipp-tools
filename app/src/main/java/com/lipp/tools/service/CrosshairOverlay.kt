@@ -45,6 +45,15 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
         wm.addView(cv, params)
     }
 
+
+    fun updateSize(sizePct: Int) {
+        val v = view ?: return
+        val lpNow = lp ?: return
+        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
+        v.setRadius(base)
+        v.invalidate()
+    }
+
     fun hide() { view?.let { runCatching { wm.removeView(it) } }; view = null; lp = null }
 }
 
@@ -64,8 +73,10 @@ class CrosshairCanvas(
         this.color = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
         style = Paint.Style.FILL
     }
-    private val r = radius
+    private var r = radius
     private val t = type
+
+    fun setRadius(v: Float) { r = v; requestLayout(); invalidate() }
 
     override fun onMeasure(w: Int, h: Int) {
         val s = (r * 2 + 8).toInt(); setMeasuredDimension(s, s)
