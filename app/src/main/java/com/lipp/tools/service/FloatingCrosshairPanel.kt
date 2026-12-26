@@ -83,36 +83,6 @@ class FloatingCrosshairPanel(
             textSize = 20f
             setPadding(d(6), 0, d(6), 0)
         }
-
-        val btnTune = object : View(ctx) {
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.WHITE
-                    style = Paint.Style.STROKE
-                    strokeWidth = 1.8f * dp
-                }
-                val w = width.toFloat()
-                val h = height.toFloat()
-                val half = 3.0f * dp
-                // 3 baris, kotak selang-seling
-                val knobX = listOf(w * 0.68f, w * 0.34f, w * 0.58f)
-                for (i in 0..2) {
-                    val y = h * (0.25f + i * 0.25f)
-                    canvas.drawLine(w * 0.12f, y, w * 0.88f, y, paint)
-                    val kx = knobX[i]
-                    canvas.drawRect(kx - half, y - half, kx + half, y + half, paint)
-                }
-            }
-        }.apply {
-            layoutParams = LinearLayout.LayoutParams(d(26), d(26)).apply { marginEnd = d(4) }
-            setOnClickListener {
-                container.animate().scaleX(0.95f).scaleY(0.95f).setDuration(80)
-                    .withEndAction {
-                        container.animate().scaleX(1f).scaleY(1f).setDuration(200)
-                            .setInterpolator(OvershootInterpolator(1.4f)).start()
-                    }.start()
-            }
         }
 
         fpsText = TextView(ctx).apply {
@@ -127,7 +97,6 @@ class FloatingCrosshairPanel(
         }
 
         topRow.addView(btnCfg)
-        topRow.addView(btnTune)
         topRow.addView(pushRight)
         topRow.addView(fpsText)
 
