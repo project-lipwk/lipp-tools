@@ -86,24 +86,18 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
-        instance = null super.onDestroy(); crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide() }
-
-    companion object {
-        fun toggle(ctx: Context, on: Boolean) {
-            val i = Intent(ctx, OverlayService::class.java)
-            if (on) ctx.startForegroundService(i) else ctx.stopService(i)
-        }
-        fun refresh(ctx: Context, keepPanel: Boolean = false) {
+        instance = null
+        super.onDestroy()
+        crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide()
+    }        fun refresh(ctx: Context, keepPanel: Boolean = false) {
             ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("refresh", true))
         }
         fun shutdown(ctx: Context) {
             ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("shutdown", true))
         }
     }
-
     fun updateCrosshairSize(ctx: Context, sizePct: Int) {
-        val svc = instance
-        svc?.crosshair?.updateSize(sizePct)
+        instance?.crosshair?.updateSize(sizePct)
     }
 
     companion object {
