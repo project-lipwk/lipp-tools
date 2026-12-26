@@ -73,8 +73,8 @@ class FloatingCrosshairPanel(
 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(d(8), d(6), d(8), d(6))
-            minimumWidth = d(145)
+            setPadding(d(4), d(3), d(4), d(3))
+            minimumWidth = d(110)
             background = glass
             elevation = d(10).toFloat()
         }
@@ -83,7 +83,7 @@ class FloatingCrosshairPanel(
         val topRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(d(6), d(4), d(6), d(4))
+            setPadding(d(4), d(3), d(4), d(3))
             minimumHeight = d(28)
         }
         val btnCfg = TextView(ctx).apply {
@@ -265,7 +265,7 @@ class FloatingCrosshairPanel(
         var startX = 0; var startY = 0
         var touchX = 0; var touchY = 0
         val lp = WindowManager.LayoutParams(
-            if (prefs.panelExpanded) d(220) else d(145),
+            if (prefs.panelExpanded) d(180) else d(110),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
@@ -277,7 +277,7 @@ class FloatingCrosshairPanel(
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
         fun resize(expanded: Boolean) {
-            lp.width = if (expanded) d(220) else d(145)
+            lp.width = if (expanded) d(180) else d(110)
             wm.updateViewLayout(container, lp)
         }
 
