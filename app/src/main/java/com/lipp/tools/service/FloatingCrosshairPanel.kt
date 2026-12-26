@@ -94,13 +94,15 @@ class FloatingCrosshairPanel(
                 }
                 val w = width.toFloat()
                 val h = height.toFloat()
-                val r = 3.2f * dp
-                val y1 = h * 0.33f
-                canvas.drawLine(w * 0.12f, y1, w * 0.88f, y1, paint)
-                canvas.drawCircle(w * 0.68f, y1, r, paint)
-                val y2 = h * 0.67f
-                canvas.drawLine(w * 0.12f, y2, w * 0.88f, y2, paint)
-                canvas.drawCircle(w * 0.34f, y2, r, paint)
+                val half = 3.0f * dp
+                // 3 baris, kotak selang-seling
+                val knobX = listOf(w * 0.68f, w * 0.34f, w * 0.58f)
+                for (i in 0..2) {
+                    val y = h * (0.25f + i * 0.25f)
+                    canvas.drawLine(w * 0.12f, y, w * 0.88f, y, paint)
+                    val kx = knobX[i]
+                    canvas.drawRect(kx - half, y - half, kx + half, y + half, paint)
+                }
             }
         }.apply {
             layoutParams = LinearLayout.LayoutParams(d(26), d(26)).apply { marginEnd = d(4) }
