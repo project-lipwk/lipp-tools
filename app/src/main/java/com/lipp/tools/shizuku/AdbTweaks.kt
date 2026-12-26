@@ -166,4 +166,12 @@ object AdbTweaks {
         ShizukuManager.execQuiet("settings delete global peak_refresh_rate")
         ShizukuManager.execQuiet("settings delete global min_refresh_rate")
     }
+
+    fun applySensitivity(x: Int, y: Int) {
+        try {
+            val avg = (x.coerceIn(0, 100) + y.coerceIn(0, 100)) / 2
+            val v = avg * 8
+            ShizukuManager.exec("settings put system pointer_speed $v")
+        } catch (_: Throwable) {}
+    }
 }
