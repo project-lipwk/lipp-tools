@@ -157,6 +157,33 @@ class FloatingCrosshairPanel(
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}
             })
+            setOnTouchListener { v, ev ->
+                val sb = v as? SeekBar ?: return@setOnTouchListener false
+                when (ev.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        v.parent?.requestDisallowInterceptTouchEvent(true)
+                        val frac = (ev.x / v.width.toFloat()).coerceIn(0f, 1f)
+                        sb.progress = (frac * 100f).toInt()
+                        sizeLabel.text = "Ukuran: ${sb.progress}%"
+                        prefs.crosshairSize = sb.progress
+                        OverlayService.updateCrosshairSize(ctx, sb.progress)
+                        true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val frac = (ev.x / v.width.toFloat()).coerceIn(0f, 1f)
+                        sb.progress = (frac * 100f).toInt()
+                        sizeLabel.text = "Ukuran: ${sb.progress}%"
+                        prefs.crosshairSize = sb.progress
+                        OverlayService.updateCrosshairSize(ctx, sb.progress)
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        v.parent?.requestDisallowInterceptTouchEvent(false)
+                        true
+                    }
+                    else -> false
+                }
+            }
         }
         panel.addView(sizeSeek)
 
