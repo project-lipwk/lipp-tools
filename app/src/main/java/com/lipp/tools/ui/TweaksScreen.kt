@@ -116,7 +116,31 @@ fun TweaksScreen() {
                 }
             }
         ) {
-            Text("Level: ${prefs.grafikMcLevel} (1=kotak, 2=ekstrem)", color = LippDim, fontSize = 11.sp)
+            var mcLevel by remember { mutableStateOf(prefs.grafikMcLevel) }
+            Text("Level: $mcLevel — ${if (mcLevel == 1) "Kotak Minicraft" else "Ekstrem"}",
+                color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(1, 2).forEach { lvl ->
+                    val sel = mcLevel == lvl
+                    Box(
+                        Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(8.dp))
+                            .background(if (sel) LippBlue.copy(0.2f) else Color(0x22FFFFFF))
+                            .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(8.dp))
+                            .clickable {
+                                mcLevel = lvl
+                                prefs.grafikMcLevel = lvl
+                                if (mc) AdbTweaks.applyGrafikMc(lvl)
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(if (lvl == 1) "Level 1 · Kotak" else "Level 2 · Ekstrem",
+                            color = if (sel) LippBlue else LippText,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
         }
 
         ExpandCard(
