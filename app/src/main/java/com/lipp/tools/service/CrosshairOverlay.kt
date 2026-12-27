@@ -39,7 +39,11 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
         }
         lp = params
 
-        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
+        val normalBase = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
+        // Kalau resolusi diubah lewat SensiUp (bukan original), crosshair ikut 2x
+        val isResChanged = prefs.resW != 0 && prefs.resH != 0 &&
+                (prefs.resW != prefs.origW || prefs.resH != prefs.origH || prefs.resDpi != prefs.origDpi)
+        val base = if (isResChanged) normalBase * 2f else normalBase
         val cv = CrosshairCanvas(ctx, color, base, type, alphaPct)
         view = cv
         wm.addView(cv, params)
@@ -49,7 +53,11 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
     fun updateSize(sizePct: Int) {
         val v = view ?: return
         val lpNow = lp ?: return
-        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
+        val normalBase = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
+        // Kalau resolusi diubah lewat SensiUp (bukan original), crosshair ikut 2x
+        val isResChanged = prefs.resW != 0 && prefs.resH != 0 &&
+                (prefs.resW != prefs.origW || prefs.resH != prefs.origH || prefs.resDpi != prefs.origDpi)
+        val base = if (isResChanged) normalBase * 2f else normalBase
         v.setRadius(base)
         v.invalidate()
     }
