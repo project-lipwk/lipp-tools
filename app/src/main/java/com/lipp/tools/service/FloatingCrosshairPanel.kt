@@ -97,8 +97,10 @@ class FloatingCrosshairPanel(
             textSize = 12f
             setPadding(d(6), d(2), d(6), d(2))
         }
+        topRow.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1).apply { weight = 1f } })
         topRow.addView(btnCfg)
         topRow.addView(fpsText)
+        topRow.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1).apply { weight = 1f } })
 
         // ===== PANEL CROSSHAIR SETTINGS =====
         val panel = LinearLayout(ctx).apply {
