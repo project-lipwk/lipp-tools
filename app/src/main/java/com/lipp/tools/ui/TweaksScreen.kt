@@ -129,27 +129,6 @@ fun TweaksScreen() {
                 if (mouse) AdbTweaks.setMouseLevel(lvl)
             }
         }
-            }
-        }
-
-        
-        ExpandCard(
-            "GRAFIK MC",
-            "Paksa ANGLE + forceNearestFiltering -> tekstur jadi kotak-kotak ala Minicraft.",
-            Icons.Default.VideogameAsset, mc,
-            { enabled ->
-                if (enabled) {
-                    if (!requireShizuku()) { mc = false; prefs.grafikMc = false; return@ExpandCard }
-                    mc = true; prefs.grafikMc = true
-                    val msg = AdbTweaks.applyGrafikMc(prefs.grafikMcLevel)
-                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
-                } else {
-                    mc = false; prefs.grafikMc = false
-                    AdbTweaks.revertGrafikMc()
-                }
-            }
-        ) {
-            Text("Level: ${prefs.grafikMcLevel} (1=standar, 2=ekstrem)", color = LippDim, fontSize = 11.sp)
         }
 
         ExpandCard(
