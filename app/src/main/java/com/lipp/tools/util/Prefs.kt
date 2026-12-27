@@ -205,20 +205,4 @@ class Prefs(ctx: Context) {
     var crosshairSizeAlt: Int
         get() = sp.getInt("crosshairSizeAlt", 50)
         set(v) = sp.edit().putInt("crosshairSizeAlt", v).apply()
-
-    var grafikMcLevel: Int
-        get() = sp.getInt("grafikMcLevel", 2)
-        set(v) = sp.edit().putInt("grafikMcLevel", v).apply()
-
-    var grafikNvidia: Boolean
-        get() = sp.getBoolean("grafikNvidia", false)
-        set(v) = sp.edit().putBoolean("grafikNvidia", v).apply()
-
-    var grafikRog: Boolean
-        get() = sp.getBoolean("grafikRog", false)
-        set(v) = sp.edit().putBoolean("grafikRog", v).apply()
-
-    var sensiSetting: Boolean
-        get() = sp.getBoolean("sensiSetting", false)
-        set(v) = sp.edit().putBoolean("sensiSetting", v).apply()
 }
