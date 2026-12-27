@@ -19,8 +19,8 @@ class OverlayService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
-        instance = this
         super.onCreate()
+        instance = this
         prefs = Prefs(this)
         startForeground(101, buildNotif())
         refreshOverlays()
@@ -37,9 +37,11 @@ class OverlayService : Service() {
 
     private fun refreshOverlays() {
         crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide()
-        if (prefs.crosshairOn) { floatingPanel = FloatingCrosshairPanel(this, prefs).also { it.show() } }
-        if (prefs.crosshairOn) crosshair = CrosshairOverlay(this, prefs).also {
-            it.show(prefs.crosshairColor, prefs.crosshairSize, prefs.crosshairType, prefs.crosshairAlpha)
+        if (prefs.crosshairOn) {
+            floatingPanel = FloatingCrosshairPanel(this, prefs).also { it.show() }
+            crosshair = CrosshairOverlay(this, prefs).also {
+                it.show(prefs.crosshairColor, prefs.crosshairSize, prefs.crosshairType, prefs.crosshairAlpha)
+            }
         }
         if (prefs.rogMonitor) rogMonitor = RogMonitorOverlay(this, prefs).also { it.show() }
         if (!prefs.crosshairOn && !prefs.rogMonitor) {
@@ -53,7 +55,8 @@ class OverlayService : Service() {
     }
 
     private fun shutdownAll() {
-        crosshair?.hide(); crosshair = null; floatingPanel?.hide(); floatingPanel = null
+        crosshair?.hide(); crosshair = null
+        floatingPanel?.hide(); floatingPanel = null
         rogMonitor?.hide(); rogMonitor = null
         if (ShizukuManager.isGranted()) {
             if (prefs.mouseTweaks) AdbTweaks.revertMouse()
@@ -86,21 +89,24 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
-        instance = null
         super.onDestroy()
+        instance = null
         crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide()
-    }        fun refresh(ctx: Context, keepPanel: Boolean = false) {
-            ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("refresh", true))
-        }
-        fun shutdown(ctx: Context) {
-            ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("shutdown", true))
-        }
     }
+
     fun updateCrosshairSize(ctx: Context, sizePct: Int) {
         instance?.crosshair?.updateSize(sizePct)
     }
 
     companion object {
         var instance: OverlayService? = null
+
+        fun refresh(ctx: Context, keepPanel: Boolean = false) {
+            ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("refresh", true))
+        }
+
+        fun shutdown(ctx: Context) {
+            ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("shutdown", true))
+        }
     }
 }
