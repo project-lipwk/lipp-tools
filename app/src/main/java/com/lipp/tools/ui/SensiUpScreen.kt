@@ -218,9 +218,8 @@ fun SensiUpScreen() {
                             Toast.makeText(ctx, "Input nggak valid", Toast.LENGTH_SHORT).show()
                             return@clickable
                         }
-                        if (iw < 240 || iw > 4096 || ih < 320 || ih > 4096 || id < 100 || id > 800) {
-                            Toast.makeText(ctx, "Range: W 240–4096, H 320–4096, DPI 100–800",
-                                Toast.LENGTH_LONG).show()
+                        if (iw <= 0 || ih <= 0 || id <= 0) {
+                            Toast.makeText(ctx, "Nilai harus lebih dari 0", Toast.LENGTH_SHORT).show()
                             return@clickable
                         }
                         gate {
