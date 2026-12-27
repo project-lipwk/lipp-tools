@@ -174,4 +174,69 @@ object AdbTweaks {
             ShizukuManager.exec("settings put system pointer_speed $v")
         } catch (_: Throwable) {}
     }
+
+    fun applyGrafikMc(level: Int = 2): String {
+        return try {
+            val features = if (level == 1)
+                "forceNearestFiltering"
+            else
+                "forceNearestFiltering:disableAnisotropicFiltering:forceTextureLodOffset4"
+            ShizukuManager.exec("""
+                settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax
+                settings put global angle_gl_driver_selection_values angle,angle
+                setprop debug.angle.feature_overrides_enabled $features
+                am force-stop com.dts.freefireth
+                am force-stop com.dts.freefiremax
+            """.trimIndent())
+            "Grafik Minicraft Aktif!"
+        } catch (e: Throwable) {
+            "Gagal Grafik MC: ${e.message}"
+        }
+    }
+
+    fun revertGrafikMc(): String {
+        return try {
+            ShizukuManager.exec("""
+                settings delete global angle_gl_driver_selection_pkgs
+                settings delete global angle_gl_driver_selection_values
+                setprop debug.angle.feature_overrides_enabled ""
+            """.trimIndent())
+            "Grafik MC OFF"
+        } catch (e: Throwable) {
+            "Gagal revert Grafik MC: ${e.message}"
+        }
+    }
+
+    fun applyInjectSmooth(): String {
+        return try {
+            ShizukuManager.exec("""
+                settings put secure touch_slop 0
+                settings put secure touch_blocking_period 0
+                settings put secure long_press_timeout 150
+                settings put secure multi_press_timeout 100
+                settings put system pointer_speed 7
+            """.trimIndent())
+            "Inject Smooth Berhasil!"
+        } catch (e: Throwable) {
+            "Gagal Inject Smooth: ${e.message}"
+        }
+    }
+
+    fun resetAllTweakScripts(): String {
+        return try {
+            ShizukuManager.exec("""
+                settings put secure touch_slop 8
+                settings put secure touch_blocking_period 400
+                settings put secure long_press_timeout 400
+                settings put secure multi_press_timeout 300
+                settings put system pointer_speed 0
+                settings delete global angle_gl_driver_selection_pkgs
+                settings delete global angle_gl_driver_selection_values
+                setprop debug.angle.feature_overrides_enabled ""
+            """.trimIndent())
+            "Semua Fitur Telah Direset ke Normal!"
+        } catch (e: Throwable) {
+            "Gagal reset: ${e.message}"
+        }
+    }
 }
