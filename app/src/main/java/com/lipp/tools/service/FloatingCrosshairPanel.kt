@@ -88,20 +88,16 @@ class FloatingCrosshairPanel(
         val btnCfg = TextView(ctx).apply {
             text = "⚙"
             setTextColor(Color.WHITE)
-            textSize = 16f
-            setPadding(d(4), 0, d(4), 0)
+            textSize = 18f
+            setPadding(d(6), 0, d(6), 0)
         }
         fpsText = TextView(ctx).apply {
             text = "-- FPS"
             setTextColor(Color.parseColor("#2196F3"))
-            textSize = 10f
-            setPadding(d(4), d(2), d(4), d(2))
-        }
-        val pushRight = View(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(0, 1).apply { weight = 1f }
+            textSize = 12f
+            setPadding(d(6), d(2), d(6), d(2))
         }
         topRow.addView(btnCfg)
-        topRow.addView(pushRight)
         topRow.addView(fpsText)
 
         // ===== PANEL CROSSHAIR SETTINGS =====
