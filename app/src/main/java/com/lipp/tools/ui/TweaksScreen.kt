@@ -40,14 +40,15 @@ fun TweaksScreen() {
     val prefs = remember { Prefs(ctx) }
     var mouse by remember { mutableStateOf(prefs.mouseTweaks) }
     var mouseLvl by remember { mutableStateOf(prefs.mouseLevel) }
-    var sens by remember { mutableStateOf(prefs.sensitivityDef) }
-    var sensLvl by remember { mutableStateOf(prefs.sensitivityLevel) }
     var gfx by remember { mutableStateOf(prefs.renderingGfx) }
     var gfxPreset by remember { mutableStateOf(prefs.renderingPreset) }
     var touch by remember { mutableStateOf(prefs.touchManager) }
     var touchS by remember { mutableStateOf(prefs.touchSingle) }
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
+    var nvidia by remember { mutableStateOf(prefs.grafikNvidia) }
+    var rog by remember { mutableStateOf(prefs.grafikRog) }
+    var sensiSet by remember { mutableStateOf(prefs.sensiSetting) }
     var mc by remember { mutableStateOf(prefs.grafikMc) }
 
     fun requireShizuku(): Boolean {
@@ -61,6 +62,56 @@ fun TweaksScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
+
+        
+        ExpandCard(
+            "Grafik NVIDIA",
+            "ANGLE + forceNearestFiltering — tekstur kotak ala Minicraft (butuh driver ANGLE).",
+            Icons.Default.VideogameAsset, nvidia,
+            { enabled ->
+                if (enabled) {
+                    if (!requireShizuku()) { nvidia = false; prefs.grafikNvidia = false; return@ExpandCard }
+                    nvidia = true; prefs.grafikNvidia = true
+                    AdbTweaks.applyGrafikNvidia()
+                } else {
+                    nvidia = false; prefs.grafikNvidia = false
+                    AdbTweaks.revertGrafikNvidia()
+                }
+            }
+        ) {
+            Text("Level: forceNearestFiltering", color = LippDim, fontSize = 11.sp)
+        }
+
+        ExpandCard(
+            "Grafik ROG",
+            "ANGLE + forceNearestFiltering + disableAnisotropicFiltering + forceTextureLodOffset4.",
+            Icons.Default.VideogameAsset, rog,
+            { enabled ->
+                if (enabled) {
+                    if (!requireShizuku()) { rog = false; prefs.grafikRog = false; return@ExpandCard }
+                    rog = true; prefs.grafikRog = true
+                    AdbTweaks.applyGrafikRog()
+                } else {
+                    rog = false; prefs.grafikRog = false
+                    AdbTweaks.revertGrafikRog()
+                }
+            }
+        ) {
+            Text("Level: extreme (LOD offset 4)", color = LippDim, fontSize = 11.sp)
+        }
+
+        ExpandCard(
+            "Sensi Setting",
+            "Touch slop 0, pointer_speed 7, animasi 0 — layar licin 100x.",
+            Icons.Default.DirectionsRun, sensiSet,
+            { enabled ->
+                if (enabled && !requireShizuku()) { sensiSet = false; prefs.sensiSetting = false; return@ExpandCard }
+                sensiSet = enabled; prefs.sensiSetting = enabled
+                AdbTweaks.applySensiSetting(enabled)
+            }
+        ) {
+            Text("pointer_speed 7 · touch_slop 0", color = LippDim, fontSize = 11.sp)
+        }
 
         ExpandCard(
             "Mouse Tweaks",
@@ -80,39 +131,12 @@ fun TweaksScreen() {
                 if (mouse) AdbTweaks.setMouseLevel(lvl)
             }
         }
-
-        ExpandCard(
-            "Sensitivity Definition",
-            "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
-            Icons.Default.DirectionsRun, sens,
-            { enabled ->
-                if (enabled && !requireShizuku()) { sens = false; prefs.sensitivityDef = false; return@ExpandCard }
-                sens = enabled; prefs.sensitivityDef = enabled
-                if (enabled) AdbTweaks.setSensitivityLevel(sensLvl) else AdbTweaks.revertSensitivity()
-            }
-        ) {
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                (1..10).forEach { lvl ->
-                    val sel = sensLvl == lvl
-                    Box(
-                        Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(8.dp))
-                            .background(if (sel) Color(0x332196F3) else Color(0x22000000))
-                            .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(8.dp))
-                            .clickable {
-                                if (sens && !requireShizuku()) return@clickable
-                                sensLvl = lvl; prefs.sensitivityLevel = lvl
-                                if (sens) AdbTweaks.setSensitivityLevel(lvl)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) { Text("$lvl", color = if (sel) LippBlue else LippText, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-                }
             }
         }
 
         ExpandCard(
-            "Inject Smooth",
-            "Stabilkan fps dan membuat game menjadi lebih enteng dan smooth",
+            "Boost FPS",
+            "Boost FPS: respons sentuh cepat, pointer_speed 7, animasi 0, cache proses 64",
             Icons.Default.FormatPaint, gfx,
             { enabled ->
                 if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
