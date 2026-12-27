@@ -40,8 +40,6 @@ fun TweaksScreen() {
     val prefs = remember { Prefs(ctx) }
     var mouse by remember { mutableStateOf(prefs.mouseTweaks) }
     var mouseLvl by remember { mutableStateOf(prefs.mouseLevel) }
-    var sens by remember { mutableStateOf(prefs.sensitivityDef) }
-    var sensLvl by remember { mutableStateOf(prefs.sensitivityLevel) }
     var gfx by remember { mutableStateOf(prefs.renderingGfx) }
     var gfxPreset by remember { mutableStateOf(prefs.renderingPreset) }
     var touch by remember { mutableStateOf(prefs.touchManager) }
@@ -80,34 +78,7 @@ fun TweaksScreen() {
             }
         }
 
-        ExpandCard(
-            "Sensitivity Definition",
-            "Mengoptimalkan parameter input-response secara sistemik tanpa memodifikasi resolusi statis atau nilai DPI native.",
-            Icons.Default.DirectionsRun, sens,
-            { enabled ->
-                if (enabled && !requireShizuku()) { sens = false; prefs.sensitivityDef = false; return@ExpandCard }
-                sens = enabled; prefs.sensitivityDef = enabled
-                if (enabled) AdbTweaks.setSensitivityLevel(sensLvl) else AdbTweaks.revertSensitivity()
-            }
-        ) {
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                (1..10).forEach { lvl ->
-                    val sel = sensLvl == lvl
-                    Box(
-                        Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(8.dp))
-                            .background(if (sel) Color(0x332196F3) else Color(0x22000000))
-                            .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(8.dp))
-                            .clickable {
-                                if (sens && !requireShizuku()) return@clickable
-                                sensLvl = lvl; prefs.sensitivityLevel = lvl
-                                if (sens) AdbTweaks.setSensitivityLevel(lvl)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) { Text("$lvl", color = if (sel) LippBlue else LippText, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-                }
-            }
-        }
+        
 
         ExpandCard(
             "Inject Smooth",
