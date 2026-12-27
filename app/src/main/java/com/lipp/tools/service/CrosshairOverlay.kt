@@ -24,6 +24,8 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 
+        // GRAVITY = CENTER selalu — x/y = offset relatif dari tengah layar
+        // (0,0) = tengah, +x = kanan, -x = kiri, +y = bawah, -y = atas
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -36,8 +38,6 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
             y = prefs.chPosY
         }
         lp = params
-
-        // Pilih ukuran: Normal vs SensiUp (auto 2x)
         val ow = prefs.origW; val oh = prefs.origH; val od = prefs.origDpi
         val isResChanged = ow > 0 && oh > 0 && od > 0 &&
                 (prefs.resW != ow || prefs.resH != oh || prefs.resDpi != od)
@@ -71,9 +71,7 @@ class CrosshairCanvas(
     private val a = alphaPct.coerceIn(0, 100) * 255 / 100
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
-        strokeWidth = 2f
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
+        strokeWidth = 2f; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
@@ -82,11 +80,7 @@ class CrosshairCanvas(
     private var r = radius
     private val t = type
 
-    fun setRadius(v: Float) {
-        r = v
-        requestLayout()
-        invalidate()
-    }
+    fun setRadius(v: Float) { r = v; requestLayout(); invalidate() }
 
     override fun onMeasure(w: Int, h: Int) {
         val s = (r * 2 + 8).toInt(); setMeasuredDimension(s, s)
@@ -94,20 +88,18 @@ class CrosshairCanvas(
 
     override fun onDraw(canvas: Canvas) {
         val cx = width / 2f; val cy = height / 2f
-        val ring = r * 0.58f
-        val gap = r * 0.21f
-        val arm = r * 0.39f
-        val dot = maxOf(r * 0.10f, 2f)
+        val r = r; val ring = r * 0.58f; val gap = r * 0.28f
+        val arm = r * 0.52f; val dot = maxOf(r * 0.10f, 2f)
         when (t) {
-            0 -> { // Circle-Plus
+            0 -> {
                 canvas.drawCircle(cx, cy, ring, stroke)
-                canvas.drawLine(cx - gap - arm, cy, cx - gap, cy, stroke)
-                canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
                 canvas.drawLine(cx, cy - gap - arm, cx, cy - gap, stroke)
                 canvas.drawLine(cx, cy + gap, cx, cy + gap + arm, stroke)
+                canvas.drawLine(cx - gap - arm, cy, cx - gap, cy, stroke)
+                canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
-            1 -> { // Bracket
+            1 -> {
                 val b = r * 0.55f
                 canvas.drawLine(cx - b, cy - b, cx - b * 0.45f, cy - b, stroke)
                 canvas.drawLine(cx - b, cy - b, cx - b, cy - b * 0.45f, stroke)
@@ -119,23 +111,16 @@ class CrosshairCanvas(
                 canvas.drawLine(cx + b, cy + b, cx + b, cy + b * 0.45f, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
-            2 -> { // Dot
-                canvas.drawCircle(cx, cy, maxOf(dot, 2.2f), fill)
-            }
-            3 -> { // Circle-Dot
-                canvas.drawCircle(cx, cy, ring, stroke)
-                canvas.drawCircle(cx, cy, dot, fill)
-            }
-            4 -> { // Plus
-                canvas.drawLine(cx - gap - arm, cy, cx - gap, cy, stroke)
-                canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
+            2 -> canvas.drawCircle(cx, cy, maxOf(dot, 2.2f), fill)
+            3 -> { canvas.drawCircle(cx, cy, ring, stroke); canvas.drawCircle(cx, cy, dot, fill) }
+            4 -> {
                 canvas.drawLine(cx, cy - gap - arm, cx, cy - gap, stroke)
                 canvas.drawLine(cx, cy + gap, cx, cy + gap + arm, stroke)
-            }
-            else -> {
-                canvas.drawCircle(cx, cy, ring, stroke)
+                canvas.drawLine(cx - gap - arm, cy, cx - gap, cy, stroke)
+                canvas.drawLine(cx + gap, cy, cx + gap + arm, cy, stroke)
                 canvas.drawCircle(cx, cy, dot, fill)
             }
+            else -> { canvas.drawCircle(cx, cy, ring, stroke); canvas.drawCircle(cx, cy, dot, fill) }
         }
     }
 }
