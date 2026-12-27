@@ -245,7 +245,7 @@ object AdbTweaks {
             ShizukuManager.exec("""
                 settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax
                 settings put global angle_gl_driver_selection_values angle,angle
-                setprop debug.angle.feature_overrides_enabled forceNearestFiltering
+                setprop debug.angle.feature_overrides_enabled forceNearestFiltering:disableAnisotropicFiltering:forceTextureLodOffset4
                 am force-stop com.dts.freefireth
                 am force-stop com.dts.freefiremax
             """.trimIndent())
@@ -269,7 +269,7 @@ object AdbTweaks {
             ShizukuManager.exec("""
                 settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax
                 settings put global angle_gl_driver_selection_values angle,angle
-                setprop debug.angle.feature_overrides_enabled forceNearestFiltering:disableAnisotropicFiltering:forceTextureLodOffset4
+                setprop debug.angle.feature_overrides_enabled forceNearestFiltering
                 am force-stop com.dts.freefireth
                 am force-stop com.dts.freefiremax
             """.trimIndent())
@@ -307,37 +307,5 @@ object AdbTweaks {
                 "Sensi Setting OFF"
             }
         } catch (e: Throwable) { "Gagal Sensi Setting: ${e.message}" }
-    }
-
-    fun applyBoostFps(enable: Boolean): String {
-        return try {
-            if (enable) {
-                ShizukuManager.exec("""
-                    settings put secure touch_slop 0
-                    settings put secure touch_blocking_period 0
-                    settings put secure long_press_timeout 150
-                    settings put secure multi_press_timeout 100
-                    settings put system pointer_speed 7
-                    settings put global window_animation_scale 0
-                    settings put global transition_animation_scale 0
-                    settings put global animator_duration_scale 0
-                    settings put global activity_manager_constants max_cached_processes=64
-                """.trimIndent())
-                "Boost FPS ON"
-            } else {
-                ShizukuManager.exec("""
-                    settings put secure touch_slop 8
-                    settings put secure touch_blocking_period 400
-                    settings put secure long_press_timeout 400
-                    settings put secure multi_press_timeout 300
-                    settings put system pointer_speed 0
-                    settings put global window_animation_scale 1
-                    settings put global transition_animation_scale 1
-                    settings put global animator_duration_scale 1
-                    settings put global activity_manager_constants max_cached_processes=32
-                """.trimIndent())
-                "Boost FPS OFF"
-            }
-        } catch (e: Throwable) { "Gagal Boost FPS: ${e.message}" }
     }
 }

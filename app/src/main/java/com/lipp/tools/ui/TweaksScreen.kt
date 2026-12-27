@@ -40,8 +40,6 @@ fun TweaksScreen() {
     val prefs = remember { Prefs(ctx) }
     var mouse by remember { mutableStateOf(prefs.mouseTweaks) }
     var mouseLvl by remember { mutableStateOf(prefs.mouseLevel) }
-    var gfx by remember { mutableStateOf(prefs.renderingGfx) }
-    var gfxPreset by remember { mutableStateOf(prefs.renderingPreset) }
     var touch by remember { mutableStateOf(prefs.touchManager) }
     var touchS by remember { mutableStateOf(prefs.touchSingle) }
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
@@ -132,24 +130,6 @@ fun TweaksScreen() {
             }
         }
             }
-        }
-
-        ExpandCard(
-            "Boost FPS",
-            "Boost FPS: respons sentuh cepat, pointer_speed 7, animasi 0, cache proses 64",
-            Icons.Default.FormatPaint, gfx,
-            { enabled ->
-                if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
-                gfx = enabled; prefs.renderingGfx = enabled
-                if (enabled) {
-                    AdbTweaks.injectSmooth(true)
-                    Toast.makeText(ctx, "Inject Smooth ON — FPS stabil & licin", Toast.LENGTH_SHORT).show()
-                } else {
-                    AdbTweaks.injectSmooth(false)
-                    Toast.makeText(ctx, "Inject Smooth OFF", Toast.LENGTH_SHORT).show()
-                }
-            }
-        ) {
         }
 
         
