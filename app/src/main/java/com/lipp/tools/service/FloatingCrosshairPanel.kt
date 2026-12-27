@@ -241,25 +241,12 @@ class FloatingCrosshairPanel(
                     val cy = height / 2f
                     val r = 7f * dp
                     when (i) {
-                        0 -> { // Plus
-                            canvas.drawLine(cx - r, cy, cx + r, cy, paint)
-                            canvas.drawLine(cx, cy - r, cx, cy + r, paint)
-                        }
-                        1 -> { // Circle-Plus
+                        0 -> { // Circle-Plus (debug-3 type 0)
                             canvas.drawCircle(cx, cy, r, paint)
                             canvas.drawLine(cx - r - 3f * dp, cy, cx + r + 3f * dp, cy, paint)
                             canvas.drawLine(cx, cy - r - 3f * dp, cx, cy + r + 3f * dp, paint)
                         }
-                        2 -> { // Dot
-                            paint.style = Paint.Style.FILL
-                            canvas.drawCircle(cx, cy, 2.5f * dp, paint)
-                        }
-                        3 -> { // Circle-Dot
-                            canvas.drawCircle(cx, cy, r, paint)
-                            paint.style = Paint.Style.FILL
-                            canvas.drawCircle(cx, cy, 2f * dp, paint)
-                        }
-                        4 -> { // Bracket
+                        1 -> { // Bracket (debug-3 type 1)
                             val s = r * 0.75f
                             val len = 4.5f * dp
                             canvas.drawLine(cx - s, cy - s, cx - s + len, cy - s, paint)
@@ -270,6 +257,19 @@ class FloatingCrosshairPanel(
                             canvas.drawLine(cx - s, cy + s, cx - s, cy + s - len, paint)
                             canvas.drawLine(cx + s, cy + s, cx + s - len, cy + s, paint)
                             canvas.drawLine(cx + s, cy + s, cx + s, cy + s - len, paint)
+                        }
+                        2 -> { // Dot (debug-3 type 2)
+                            paint.style = Paint.Style.FILL
+                            canvas.drawCircle(cx, cy, 2.5f * dp, paint)
+                        }
+                        3 -> { // Circle-Dot (debug-3 type 3)
+                            canvas.drawCircle(cx, cy, r, paint)
+                            paint.style = Paint.Style.FILL
+                            canvas.drawCircle(cx, cy, 2f * dp, paint)
+                        }
+                        4 -> { // Plus (debug-3 type 4)
+                            canvas.drawLine(cx - r, cy, cx + r, cy, paint)
+                            canvas.drawLine(cx, cy - r, cx, cy + r, paint)
                         }
                     }
                 }
