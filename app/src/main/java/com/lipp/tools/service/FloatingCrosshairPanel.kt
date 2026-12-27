@@ -73,7 +73,7 @@ class FloatingCrosshairPanel(
 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(d(12), d(8), d(12), d(8))
+            setPadding(d(10), d(6), d(10), d(6))
             minimumWidth = d(160)
             background = glass
             elevation = d(10).toFloat()
@@ -82,20 +82,20 @@ class FloatingCrosshairPanel(
         val topRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(d(4), d(4), d(4), d(4))
+            setPadding(d(2), d(2), d(4), d(2))
             minimumHeight = d(30)
         }
         val btnCfg = TextView(ctx).apply {
             text = "⚙"
             setTextColor(Color.WHITE)
-            textSize = 20f
-            setPadding(d(6), 0, d(6), 0)
+            textSize = 18f
+            setPadding(d(4), 0, d(4), 0)
         }
         fpsText = TextView(ctx).apply {
             text = "-- FPS"
             setTextColor(Color.parseColor("#2196F3"))
             textSize = 11f
-            setPadding(d(4), d(2), d(4), d(2))
+            setPadding(d(2), d(2), d(6), d(2))
         }
         val pushRight = View(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(0, 1).apply { weight = 1f }
