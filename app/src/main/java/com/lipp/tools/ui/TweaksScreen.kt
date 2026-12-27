@@ -46,6 +46,7 @@ fun TweaksScreen() {
     var touchS by remember { mutableStateOf(prefs.touchSingle) }
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
+    var mc by remember { mutableStateOf(prefs.grafikMc) }
 
     fun requireShizuku(): Boolean {
         if (!ShizukuManager.isGranted()) {
@@ -96,6 +97,26 @@ fun TweaksScreen() {
                 }
             }
         ) {
+        }
+
+        
+        ExpandCard(
+            "GRAFIK MC",
+            "Paksa ANGLE + forceNearestFiltering (tekstur kotak ala Minicraft).",
+            Icons.Default.VideogameAsset, mc,
+            { enabled ->
+                if (enabled) {
+                    if (!requireShizuku()) { mc = false; prefs.grafikMc = false; return@ExpandCard }
+                    mc = true; prefs.grafikMc = true
+                    val msg = AdbTweaks.applyGrafikMc(prefs.grafikMcLevel)
+                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                } else {
+                    mc = false; prefs.grafikMc = false
+                    AdbTweaks.revertGrafikMc()
+                }
+            }
+        ) {
+            Text("Level: ${prefs.grafikMcLevel} (1=kotak, 2=ekstrem)", color = LippDim, fontSize = 11.sp)
         }
 
         ExpandCard(

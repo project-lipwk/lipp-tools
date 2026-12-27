@@ -174,4 +174,32 @@ object AdbTweaks {
             ShizukuManager.exec("settings put system pointer_speed $v")
         } catch (_: Throwable) {}
     }
+
+    fun applyGrafikMc(level: Int): String {
+        return try {
+            val features = if (level == 1)
+                "forceNearestFiltering"
+            else
+                "forceNearestFiltering:disableAnisotropicFiltering:forceTextureLodOffset4"
+            ShizukuManager.exec("""
+                settings put global angle_gl_driver_selection_pkgs com.dts.freefireth,com.dts.freefiremax
+                settings put global angle_gl_driver_selection_values angle,angle
+                setprop debug.angle.feature_overrides_enabled $features
+                am force-stop com.dts.freefireth
+                am force-stop com.dts.freefiremax
+            """.trimIndent())
+            "Grafik Minicraft Aktif!"
+        } catch (e: Throwable) { "Gagal: ${e.message}" }
+    }
+
+    fun revertGrafikMc(): String {
+        return try {
+            ShizukuManager.exec("""
+                settings delete global angle_gl_driver_selection_pkgs
+                settings delete global angle_gl_driver_selection_values
+                setprop debug.angle.feature_overrides_enabled ""
+            """.trimIndent())
+            "Grafik MC OFF"
+        } catch (e: Throwable) { "Gagal revert: ${e.message}" }
+    }
 }

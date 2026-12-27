@@ -205,4 +205,8 @@ class Prefs(ctx: Context) {
     var crosshairSizeAlt: Int
         get() = sp.getInt("crosshairSizeAlt", 50)
         set(v) = sp.edit().putInt("crosshairSizeAlt", v).apply()
+
+    var grafikMcLevel: Int
+        get() = sp.getInt("grafikMcLevel", 1)
+        set(v) = sp.edit().putInt("grafikMcLevel", v).apply()
 }
