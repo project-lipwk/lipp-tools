@@ -94,15 +94,22 @@ class OverlayService : Service() {
         crosshair?.hide(); rogMonitor?.hide(); floatingPanel?.hide()
     }
 
-    fun updateCrosshairSize(ctx: Context, sizePct: Int) {
-        instance?.crosshair?.updateSize(sizePct)
-    }
-
     companion object {
         var instance: OverlayService? = null
 
+        fun updateCrosshairSize(ctx: Context, sizePct: Int) {
+            instance?.crosshair?.updateSize(sizePct)
+        }
+
         fun refresh(ctx: Context, keepPanel: Boolean = false) {
             ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("refresh", true))
+        }
+
+        fun toggle(ctx: Context, on: Boolean) {
+            val p = Prefs(ctx)
+            p.crosshairOn = on
+            if (on) ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("refresh", true))
+            else ctx.startService(Intent(ctx, OverlayService::class.java).putExtra("shutdown", true))
         }
 
         fun shutdown(ctx: Context) {
