@@ -189,4 +189,20 @@ class Prefs(ctx: Context) {
     var grafikMc: Boolean
         get() = sp.getBoolean("grafikMc", false)
         set(v) = sp.edit().putBoolean("grafikMc", v).apply()
+
+    var origW: Int
+        get() = sp.getInt("origW", 0)
+        set(v) = sp.edit().putInt("origW", v).apply()
+
+    var origH: Int
+        get() = sp.getInt("origH", 0)
+        set(v) = sp.edit().putInt("origH", v).apply()
+
+    var origDpi: Int
+        get() = sp.getInt("origDpi", 0)
+        set(v) = sp.edit().putInt("origDpi", v).apply()
+
+    var crosshairSizeAlt: Int
+        get() = sp.getInt("crosshairSizeAlt", 50)
+        set(v) = sp.edit().putInt("crosshairSizeAlt", v).apply()
 }

@@ -43,7 +43,11 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
         // Kalau resolusi diubah lewat SensiUp (bukan original), crosshair ikut 2x
         val isResChanged = prefs.resW != 0 && prefs.resH != 0 &&
                 (prefs.resW != prefs.origW || prefs.resH != prefs.origH || prefs.resDpi != prefs.origDpi)
-        val base = if (isResChanged) normalBase * 2f else normalBase
+        val ow = prefs.origW; val oh = prefs.origH; val od = prefs.origDpi
+        val isResChanged = ow > 0 && oh > 0 && od > 0 &&
+                (prefs.resW != ow || prefs.resH != oh || prefs.resDpi != od)
+        val useSize = if (isResChanged) prefs.crosshairSizeAlt else sizePct
+        val base = 18f + (useSize.coerceIn(10, 100) / 100f) * 30f
         val cv = CrosshairCanvas(ctx, color, base, type, alphaPct)
         view = cv
         wm.addView(cv, params)

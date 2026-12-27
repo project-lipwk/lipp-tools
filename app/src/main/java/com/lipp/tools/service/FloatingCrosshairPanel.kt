@@ -187,6 +187,34 @@ class FloatingCrosshairPanel(
         }
         panel.addView(sizeSeek)
 
+        // Slider 2: Ukuran saat resolusi diubah di SensiUp (otomatis 2x)
+        val sizeAltLabel = TextView(ctx).apply {
+            text = "Ukuran (SensiUp): ${prefs.crosshairSizeAlt}%"
+            setTextColor(Color.parseColor("#B0B3C0"))
+            textSize = 12f
+            setPadding(0, d(4), 0, 0)
+        }
+        panel.addView(sizeAltLabel)
+        val sizeAltSeek = SeekBar(ctx).apply {
+            max = 100
+            progress = prefs.crosshairSizeAlt
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    sizeAltLabel.text = "Ukuran (SensiUp): $p%"
+                    prefs.crosshairSizeAlt = p
+                    OverlayService.updateCrosshairSize(ctx, prefs.crosshairSize)
+                }
+                override fun onStartTrackingTouch(sb: SeekBar?) {}
+                override fun onStopTrackingTouch(sb: SeekBar?) {}
+            })
+        }
+        panel.addView(sizeAltSeek)
+
         // Warna
         val warnaLabel = TextView(ctx).apply {
             text = "Warna"
