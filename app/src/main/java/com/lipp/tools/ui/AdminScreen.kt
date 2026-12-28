@@ -111,8 +111,6 @@ fun AdminScreen() {
         }
         refresh()
     }
-    }
-    }
 
     // Edit entry → replace di Prefs
     fun replaceEntry(oldKd: KeyData, newKey: String, newRole: KeyRole, newExpires: Long, newId: String) {
