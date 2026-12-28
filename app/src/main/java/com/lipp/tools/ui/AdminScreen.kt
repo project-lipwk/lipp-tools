@@ -102,12 +102,14 @@ fun AdminScreen() {
 
     // Hapus entry by key (dari Prefs)
     fun removeEntry(kd: KeyData) {
-        License.removeGeneratedKey(ctx, kd.entry)
+        val entry = buildEntry(kd.key, kd.role.name, kd.expiresAt, kd.owner, kd.id)
+        License.removeGeneratedKey(ctx, entry)
         License.blacklistKey(ctx, kd.key)
         if (prefs.licenseKey.equals(kd.key, true)) {
             prefs.licenseKey = ""
             prefs.licenseRole = ""
         }
+        refresh()
     }
     }
     }
