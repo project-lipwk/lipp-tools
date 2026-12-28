@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -66,18 +67,23 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
-        // Header ala CORNEX
+                // Header ala Nova X (logo + nama + versi + chip ID)
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFF14161C)), contentAlignment = Alignment.Center) {
-                Text("C", color = LippBlue, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.width(12.dp))
+            Image(
+                painter = painterResource(id = com.lipp.tools.R.drawable.ic_lipp),
+                contentDescription = "Logo",
+                modifier = Modifier.size(48.dp)
+            )
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("NOVAX", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("CONTROL ENGINE", color = LippDim, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("Nova X", color = LippText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("V.1.1", color = LippDim, fontSize = 11.sp)
             }
-            Text("• CORE | v1.1", color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            val idStr = (keyData?.id?.ifEmpty { "—" } ?: "—")
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF1E2028))
+                .padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text("ID: $idStr", color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
         }
 
         // ===== APLIKASI =====
