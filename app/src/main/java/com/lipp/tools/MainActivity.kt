@@ -46,7 +46,7 @@ enum class Tab(val label: String, val icon: ImageVector) {
     VISUAL("Visual", Icons.Default.Bolt),
     LIBRARY("Library", Icons.Default.SportsEsports),
     MONITOR("SensiUp", Icons.Default.AspectRatio),
-    SETTINGS("Settings", Icons.Default.Settings),
+    SETTINGS("Profil", Icons.Default.Person),
     ADMIN("Admin", Icons.Default.AdminPanelSettings)
 }
 
