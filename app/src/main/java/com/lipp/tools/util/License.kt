@@ -265,6 +265,7 @@ object License {
     }
 
     fun lookup(ctx: Context, key: String): KeyData? {
+        if (isBlacklisted(ctx, key)) return null
         val k = key.trim().uppercase()
         verifyBoundKeyLegacy(k, deviceId(ctx))?.let { return it }
         verifyBoundKey(k, deviceId(ctx))?.let { return it }
@@ -369,4 +370,16 @@ object License {
         if (prefs.boundDevice.isEmpty()) prefs.boundDevice = deviceId(ctx)
     }
 
+
+    fun blacklistKey(ctx: Context, key: String) {
+        val sp = ctx.getSharedPreferences("lipp_blacklist", Context.MODE_PRIVATE)
+        val set = sp.getStringSet("keys", mutableSetOf())?.toMutableSet() ?: mutableSetOf()
+        set.add(key.uppercase())
+        sp.edit().putStringSet("keys", set).apply()
+    }
+
+    fun isBlacklisted(ctx: Context, key: String): Boolean {
+        val sp = ctx.getSharedPreferences("lipp_blacklist", Context.MODE_PRIVATE)
+        return sp.getStringSet("keys", emptySet())?.contains(key.uppercase()) == true
+    }
 }

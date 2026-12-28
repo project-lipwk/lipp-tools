@@ -102,11 +102,16 @@ fun AdminScreen() {
 
     // Hapus entry by key (dari Prefs)
     fun removeEntry(kd: KeyData) {
+        // 1. Hapus dari generated
         License.removeGeneratedKey(ctx, kd)
-        if (prefs.licenseKey == kd.key) {
+        // 2. Blacklist biar gak valid lagi walau hardcoded
+        License.blacklistKey(ctx, kd.key)
+        // 3. Clear cache login kalau key aktif = key yg dihapus
+        if (prefs.licenseKey.equals(kd.key, true)) {
             prefs.licenseKey = ""
             prefs.licenseRole = ""
         }
+    }
     }
     }
 
