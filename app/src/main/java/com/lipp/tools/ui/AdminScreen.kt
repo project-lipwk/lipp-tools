@@ -102,13 +102,12 @@ fun AdminScreen() {
 
     // Hapus entry by key (dari Prefs)
     fun removeEntry(kd: KeyData) {
-        val entry = kd.key + "|" + kd.role.name + "|" + kd.expiresAt + "|" + kd.owner + "|" + kd.meta
-        License.removeGeneratedKey(ctx, entry)
-        // Kalau key yg dihapus = key aktif, clear cache login
+        License.removeGeneratedKey(ctx, kd)
         if (prefs.licenseKey == kd.key) {
             prefs.licenseKey = ""
             prefs.licenseRole = ""
         }
+    }
     }
 
     // Edit entry → replace di Prefs
