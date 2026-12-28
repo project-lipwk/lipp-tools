@@ -268,7 +268,11 @@ object License {
         val k = key.trim().uppercase()
         verifyBoundKeyLegacy(k, deviceId(ctx))?.let { return it }
         verifyBoundKey(k, deviceId(ctx))?.let { return it }
-        if (DEVELOPER_KEYS.any { it.uppercase() == k }) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k, "DEV00000")
+        if (DEVELOPER_KEYS.any { it.uppercase() == k }) {
+            // Cuma balikin kalau belum dihapus manual dari generated list
+            val removed = allGenerated(ctx).none { it.key == k && it.meta == "DELETED" }
+            if (removed) return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, k, "DEV00000")
+        }
         if (k in encoded.map { decode(it) }) return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HARDCODED", "OLD00000")
         verifyCustomKey(k)?.let { return it }
         verifyShortKey(k)?.let { return it }

@@ -102,10 +102,13 @@ fun AdminScreen() {
 
     // Hapus entry by key (dari Prefs)
     fun removeEntry(kd: KeyData) {
-        // force remove semua role termasuk DEVELOPER
-        val entry = "${kd.key}|${roleLabel(kd.role)}|${kd.expiresAt}|${kd.owner}|${kd.id}"
+        val entry = kd.key + "|" + kd.role.name + "|" + kd.expiresAt + "|" + kd.owner + "|" + kd.meta
         License.removeGeneratedKey(ctx, entry)
-        refresh()
+        // Kalau key yg dihapus = key aktif, clear cache login
+        if (prefs.licenseKey == kd.key) {
+            prefs.licenseKey = ""
+            prefs.licenseRole = ""
+        }
     }
 
     // Edit entry → replace di Prefs
