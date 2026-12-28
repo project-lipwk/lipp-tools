@@ -88,7 +88,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             Divider2()
             InfoRow2("Versi", "1.1")
             Divider2()
-            InfoRow2("Paket", "com.lipp.tools", mono = true)
+            InfoRow2("Paket", "com.novax.tools", mono = true)
             Divider2()
             InfoRow2("Developer", "LIPPX", sub = "Pembuat NovaX")
         }
