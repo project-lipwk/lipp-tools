@@ -68,8 +68,8 @@ fun SensiUpScreen() {
     suspend fun refreshCurrent(expectSize: String? = null, expectDensity: String? = null) {
         refreshing = true
         if (!ShizukuManager.isGranted()) {
-            currentSize = "Shizuku belum aktif"
-            currentDensity = "Shizuku belum aktif"
+            currentSize = "Shizuku not active"
+            currentDensity = "Shizuku not active"
             refreshing = false
             return
         }
@@ -101,7 +101,7 @@ fun SensiUpScreen() {
     fun gate(action: () -> Unit): Boolean {
         if (!ShizukuManager.isGranted()) {
             ShizukuManager.requestPermission()
-            Toast.makeText(ctx, "Shizuku belum aktif — aktifkan dulu", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "Shizuku not active — aktifkan dulu", Toast.LENGTH_SHORT).show()
             return false
         }
         action()

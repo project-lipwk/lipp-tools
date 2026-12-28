@@ -51,7 +51,7 @@ fun TweaksScreen() {
     fun requireShizuku(): Boolean {
         if (!ShizukuManager.isGranted()) {
             ShizukuManager.requestPermission()
-            Toast.makeText(ctx, "Shizuku belum aktif — aktifkan dulu", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "Shizuku not active — aktifkan dulu", Toast.LENGTH_SHORT).show()
             return false
         }
         return true

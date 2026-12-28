@@ -91,7 +91,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    when { granted -> "Shizuku berfungsi"; alive -> "Izin Shizuku belum"; else -> "Shizuku tidak jalan" },
+                    when { granted -> "Shizuku is working"; alive -> "Shizuku permission not granted"; else -> "Shizuku is not running" },
                     color = LippText, fontSize = 16.sp, fontWeight = FontWeight.Bold
                 )
                 Text(
