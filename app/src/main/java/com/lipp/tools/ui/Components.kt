@@ -69,34 +69,38 @@ fun TweakCard(
     title: String,
     checked: Boolean,
     onChecked: (Boolean) -> Unit,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.(Boolean) -> Unit
 ) {
+    val cardBg = if (checked) Color(0xCC18212D) else Color(0xFF14161C)
+    val borderCol = if (checked) LippBlue.copy(0.55f) else Color(0x22FFFFFF)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .glassCard()
+            .clip(RoundedCornerShape(16.dp))
+            .background(cardBg)
+            .border(1.dp, borderCol, RoundedCornerShape(16.dp))
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.18f)),
-                contentAlignment = Alignment.Center
-            ) {
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            }
+            Text(title, color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f))
             Spacer(Modifier.width(10.dp))
             Switch(
-                checked = checked, onCheckedChange = onChecked,
+                checked = checked,
+                onCheckedChange = onChecked,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White, checkedTrackColor = LippBlue,
                     uncheckedTrackColor = Color(0xFF2A2A31), uncheckedThumbColor = LippBlue
                 )
             )
         }
+        if (checked) {
+            Spacer(Modifier.height(14.dp))
+            content(checked)
+        }
     }
 }
 
+@Composable
 @Composable
 fun InfoRow(label: String, value: String, icon: ImageVector) {
     Row(
