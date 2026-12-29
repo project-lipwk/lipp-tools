@@ -66,8 +66,10 @@ fun TopHeader() {
 
 @Composable
 fun TweakCard(
-    title: String, desc: String, icon: ImageVector,
-    checked: Boolean, onChecked: (Boolean) -> Unit
+    title: String,
+    checked: Boolean,
+    onChecked: (Boolean) -> Unit,
+    content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
@@ -78,11 +80,10 @@ fun TweakCard(
             Box(
                 Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.18f)),
                 contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = LippBlue, modifier = Modifier.size(22.dp)) }
+            ) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(desc, color = LippDim, fontSize = 11.sp, lineHeight = 15.sp)
             }
             Spacer(Modifier.width(10.dp))
             Switch(
@@ -104,7 +105,6 @@ fun InfoRow(label: String, value: String, icon: ImageVector) {
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = LippBlue, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(label, color = LippBlue, fontSize = 10.sp)
