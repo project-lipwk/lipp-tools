@@ -149,23 +149,6 @@ fun TweaksScreen() {
             Text("Layar responsif tanpa delay saat toggle ON", color = LippDim, fontSize = 11.sp)
         }
             Spacer(Modifier.height(12.dp))
-            Text("Multi Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            LevelSlider(touchM) { v ->
-                if (touch && !requireShizuku()) return@LevelSlider
-                touchM = v; prefs.touchMulti = v
-                if (touch) AdbTweaks.setTouchLevel(touchS, v)
-            }
-        }
-
-        TweakCard(
-            "SurfaceFlinger Improvement",
-            "Optimalkan SurfaceFlinger bagian menerima buffer, menyusun buffer, dan mengirimkan buffer ke layar.",
-            Icons.Default.Layers, sf
-        ) { enabled ->
-            if (enabled && !requireShizuku()) { sf = false; prefs.surfaceFlinger = false; return@TweakCard }
-            sf = enabled; prefs.surfaceFlinger = enabled
-            AdbTweaks.applySurfaceFlinger(enabled)
         }
 
         Row(

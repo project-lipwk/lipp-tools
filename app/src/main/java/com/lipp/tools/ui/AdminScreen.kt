@@ -262,27 +262,7 @@ fun AdminScreen() {
 
 
         Spacer(Modifier.height(14.dp))
-        Column {
-            Text("DEVICE ID (OPSIONAL)", color = LippDim, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(10.dp))
-            OutlinedTextField(
-                value = deviceIdInput,
-                onValueChange = { deviceIdInput = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(16) },
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                singleLine = true,
-                placeholder = {
-                    if (deviceIdInput.isEmpty()) Text("Kosongin = key biasa (semua HP)", color = LippDim, fontSize = 12.sp)
-                },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = LippBlue,
-                    unfocusedBorderColor = Color(0xFF2A2A31),
-                    cursorColor = LippBlue,
-                    focusedTextColor = LippText,
-                    unfocusedTextColor = LippText
-                )
-            )
-        Spacer(Modifier.height(14.dp))
-        }
+        
 
         Spacer(Modifier.height(18.dp))
         val canGen = allowedRoles.isNotEmpty()
