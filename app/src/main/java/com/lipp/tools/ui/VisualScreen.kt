@@ -94,7 +94,7 @@ fun VisualScreen() {
 
         if (chOn) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
-                .clip(RoundedCornerShape(16.dp)).background(cardBg).border(1.dp, borderCol, RoundedCornerShape(16.dp)).padding(14.dp)) {
+                .clip(RoundedCornerShape(16.dp)).background(Color(0xFF14161C)).border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(16.dp)).padding(14.dp)) {
                 Text("Type Crosshair", color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
