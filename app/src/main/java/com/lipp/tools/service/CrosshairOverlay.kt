@@ -38,11 +38,7 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
             y = prefs.chPosY
         }
         lp = params
-        val ow = prefs.origW; val oh = prefs.origH; val od = prefs.origDpi
-        val isResChanged = ow > 0 && oh > 0 && od > 0 &&
-                (prefs.resW != ow || prefs.resH != oh || prefs.resDpi != od)
-        val useSize = if (isResChanged) prefs.crosshairSizeAlt else sizePct
-        val base = 18f + (useSize.coerceIn(10, 100) / 100f) * 30f
+        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
         val cv = CrosshairCanvas(ctx, color, base, type, alphaPct)
         view = cv
         wm.addView(cv, params)
@@ -50,11 +46,7 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
 
     fun updateSize(sizePct: Int) {
         val v = view ?: return
-        val ow = prefs.origW; val oh = prefs.origH; val od = prefs.origDpi
-        val isResChanged = ow > 0 && oh > 0 && od > 0 &&
-                (prefs.resW != ow || prefs.resH != oh || prefs.resDpi != od)
-        val useSize = if (isResChanged) prefs.crosshairSizeAlt else sizePct
-        val base = 18f + (useSize.coerceIn(10, 100) / 100f) * 30f
+        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
         v.setRadius(base)
     }
 

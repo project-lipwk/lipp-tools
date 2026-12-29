@@ -151,6 +151,7 @@ class FloatingCrosshairPanel(
                     sizeLabel.text = "Ukuran: $p%"
                     prefs.crosshairSize = p
                     OverlayService.updateCrosshairSize(ctx, p)
+                    // sync ke overlay langsung
                 }
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}
@@ -185,34 +186,6 @@ class FloatingCrosshairPanel(
         }
         panel.addView(sizeSeek)
 
-        // Slider 2: Ukuran saat resolusi diubah di SensiUp (otomatis 2x)
-        val sizeAltLabel = TextView(ctx).apply {
-            text = "Ukuran (SensiUp): ${prefs.crosshairSizeAlt}%"
-            setTextColor(Color.parseColor("#B0B3C0"))
-            textSize = 12f
-            setPadding(0, d(4), 0, 0)
-        }
-        panel.addView(sizeAltLabel)
-        val sizeAltSeek = SeekBar(ctx).apply {
-            max = 100
-            progress = prefs.crosshairSizeAlt
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
-                    if (!fromUser) return
-                    sizeAltLabel.text = "Ukuran (SensiUp): $p%"
-                    prefs.crosshairSizeAlt = p
-                    OverlayService.updateCrosshairSize(ctx, prefs.crosshairSize)
-                }
-                override fun onStartTrackingTouch(sb: SeekBar?) {}
-                override fun onStopTrackingTouch(sb: SeekBar?) {}
-            })
-        }
-        panel.addView(sizeAltSeek)
-
         // Warna
         val warnaLabel = TextView(ctx).apply {
             text = "Warna"
@@ -227,7 +200,7 @@ class FloatingCrosshairPanel(
         }
         colors.forEach { c ->
             val v = View(ctx)
-            v.layoutParams = LinearLayout.LayoutParams(d(22), d(22)).apply { marginEnd = d(6) }
+            v.layoutParams = LinearLayout.LayoutParams(d(26), d(26)).apply { marginEnd = d(6) }
             v.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(c)
@@ -261,7 +234,7 @@ class FloatingCrosshairPanel(
                     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         color = if (prefs.crosshairType == i) Color.WHITE else Color.parseColor("#B0B3C0")
                         style = Paint.Style.STROKE
-                        strokeWidth = 2f * dp
+                        strokeWidth = 2.8f * dp
                     }
                     val cx = width / 2f
                     val cy = height / 2f
@@ -336,8 +309,8 @@ class FloatingCrosshairPanel(
         btnCfg.setOnClickListener {
             container.animate().scaleX(0.95f).scaleY(0.95f).setDuration(80)
                 .withEndAction {
-                    container.animate().scaleX(1f).scaleY(1f).setDuration(200)
-                        .setInterpolator(OvershootInterpolator(1.4f)).start()
+                    container.animate().scaleX(1f).scaleY(1f).setDuration(280)
+                        .setInterpolator(OvershootInterpolator(1.6f)).start()
                     val expanding = panel.visibility == View.GONE
                     prefs.panelExpanded = expanding
                     if (expanding) {
