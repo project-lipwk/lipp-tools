@@ -4,6 +4,11 @@ import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import com.lipp.tools.shizuku.ShizukuManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,6 +78,94 @@ fun HomeScreen() {
 
         Spacer(Modifier.height(10.dp))
         Text("Device: ${Build.MANUFACTURER} ${Build.MODEL}", color = LippDim, fontSize = 11.sp)
+
+        Spacer(Modifier.height(18.dp))
+        ConsoleShell()
+    }
+}
+
+@Composable
+private fun ConsoleShell() {
+    val ctx = LocalContext.current
+    var cmd by remember { mutableStateOf("") }
+    var output by remember { mutableStateOf("") }
+    var granted by remember { mutableStateOf(ShizukuManager.isGranted()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            granted = ShizukuManager.isGranted()
+            delay(1000)
+        }
+    }
+
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+        .background(Color(0xFF14161C)).padding(14.dp)) {
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Terminal, null, tint = LippBlue, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Console Shell", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            if (!granted) {
+                Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue)
+                    .clickable { ShizukuManager.requestPermission() }
+                    .padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text("GRANT", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Text("Shizuku OK", color = Color(0xFF4CAF50), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = cmd,
+                onValueChange = { cmd = it },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("ketik perintah...", color = LippDim, fontSize = 12.sp) },
+                textStyle = androidx.compose.ui.text.TextStyle(
+                    color = LippText, fontSize = 12.sp, fontFamily = FontFamily.Monospace
+                ),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = LippBlue, unfocusedBorderColor = Color(0x33FFFFFF),
+                    cursorColor = LippBlue
+                )
+            )
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.height(48.dp).clip(RoundedCornerShape(12.dp))
+                .background(LippBlue).clickable {
+                    if (!ShizukuManager.isGranted()) {
+                        Toast.makeText(ctx, "Shizuku permission needed", Toast.LENGTH_SHORT).show()
+                        return@clickable
+                    }
+                    if (cmd.isBlank()) return@clickable
+                    val c = cmd.trim()
+                    val res = try {
+                        ShizukuManager.exec(c)
+                    } catch (e: Throwable) { "Error: ${e.message}" }
+                    output = if (output.isEmpty()) "$ $c\n$res" else "$output\n\n$ $c\n$res"
+                    cmd = ""
+                }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                Text("RUN", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF0A0B0F)).border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(10.dp))
+            .padding(10.dp)) {
+            if (output.isEmpty()) {
+                Text("Output akan muncul di sini...", color = LippDim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+            } else {
+                androidx.compose.foundation.rememberScrollState().let { scroll ->
+                    Column(Modifier.verticalScroll(scroll)) {
+                        Text(output, color = LippText, fontSize = 11.sp, fontFamily = FontFamily.Monospace, lineHeight = 16.sp)
+                    }
+                }
+            }
+        }
     }
 }
 
