@@ -173,6 +173,9 @@ fun TweaksScreen() {
 
 // ExpandCard dengan animasi — toggle switch scale, color, card border
 @Composable
+
+
+@Composable
 fun ExpandCard(
     title: String,
     checked: Boolean,
@@ -180,41 +183,30 @@ fun ExpandCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cardBg by animateColorAsState(
-        targetValue = if (checked) Color(0xCC18212D) else Color(0xB316181F),
+        targetValue = if (checked) Color(0xCC18212D) else Color(0xFF14161C),
         animationSpec = tween(280), label = "cardBg"
     )
-    val border by animateColorAsState(
-        targetValue = if (checked) LippBlue.copy(0.55f) else Color(0x44FFFFFF),
-        animationSpec = tween(280), label = "border"
+    val borderCol by animateColorAsState(
+        targetValue = if (checked) LippBlue.copy(0.55f) else Color(0x22FFFFFF),
+        animationSpec = tween(280), label = "borderCol"
     )
-    val iconScale by animateFloatAsState(
-        targetValue = if (checked) 1.08f else 1f,
-        animationSpec = tween(240), label = "iconScale"
-    )
-    val iconBg by animateColorAsState(
-        targetValue = if (checked) LippBlue.copy(0.28f) else LippBlue.copy(0.18f),
-        animationSpec = tween(240), label = "iconBg"
-    )
-
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(cardBg)
-            .border(1.dp, border, RoundedCornerShape(16.dp))
+            .border(1.dp, borderCol, RoundedCornerShape(16.dp))
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).scale(iconScale).clip(RoundedCornerShape(10.dp)).background(iconBg),
-                contentAlignment = Alignment.Center) {
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            }
+            Text(title, color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f))
             Spacer(Modifier.width(10.dp))
             AnimatedToggle(checked = checked, onChecked = onChecked)
         }
-        if (checked) { Spacer(Modifier.height(14.dp)); content() }
+        if (checked) {
+            Spacer(Modifier.height(14.dp))
+            content()
+        }
     }
 }
 
@@ -239,66 +231,9 @@ fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
             checkedThumbColor = thumbColor,
             checkedTrackColor = trackColor,
             uncheckedThumbColor = thumbColor,
-            uncheckedTrackColor = trackColor
+            uncheckedTrackColor = trackColor,
+            uncheckedBorderColor = Color.Transparent,
+            checkedBorderColor = Color.Transparent
         )
     )
-}
-
-@Composable
-fun LevelSlider(level: Int, onChange: (Int) -> Unit) {
-    val targetFraction = (level + 1) / 5f
-    val animFraction by animateFloatAsState(
-        targetValue = targetFraction,
-        animationSpec = tween(220), label = "levelAnim"
-    )
-    Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF0E0E12))) {
-            Box(Modifier.fillMaxWidth(animFraction).height(16.dp).clip(RoundedCornerShape(8.dp)).background(LippBlue))
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            levelLabels.forEachIndexed { i, label ->
-                val sel = level == i
-                val c by animateColorAsState(
-                    targetValue = if (sel) LippBlue else LippText.copy(0.7f),
-                    animationSpec = tween(200), label = "labelColor"
-                )
-                Text(label, color = c, fontSize = 10.sp,
-                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.clickable { onChange(i) })
-            }
-        }
-    }
-}
-
-@Composable
-fun PresetTile(label: String, index: Int, current: Int, mod: Modifier, onClick: () -> Unit) {
-    val sel = current == index
-    val border by animateColorAsState(
-        targetValue = if (sel) LippBlue else Color.Transparent,
-        animationSpec = tween(220), label = "presetBorder"
-    )
-    val bg by animateColorAsState(
-        targetValue = if (sel) Color(0xFF15212D) else Color(0xFF0E0E12),
-        animationSpec = tween(220), label = "presetBg"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (sel) 1.02f else 1f,
-        animationSpec = tween(220), label = "presetScale"
-    )
-    Column(mod.scale(scale).glassSoft(RoundedCornerShape(14.dp))
-        .background(bg)
-        .border(2.dp, border, RoundedCornerShape(14.dp))
-        .clickable(onClick = onClick).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232329)),
-            contentAlignment = Alignment.Center
-        ) {
-            if (index == 1) Icon(Icons.Default.Apps, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
-            else Icon(Icons.Default.VideogameAsset, null, tint = LippBlue.copy(0.6f), modifier = Modifier.size(40.dp))
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(label, color = LippText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-    }
 }
