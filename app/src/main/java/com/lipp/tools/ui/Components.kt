@@ -68,8 +68,7 @@ fun TopHeader() {
 fun TweakCard(
     title: String,
     checked: Boolean,
-    onChecked: (Boolean) -> Unit,
-    content: @Composable ColumnScope.(Boolean) -> Unit
+    onChecked: (Boolean) -> Unit
 ) {
     val cardBg = if (checked) Color(0xCC18212D) else Color(0xFF14161C)
     val borderCol = if (checked) LippBlue.copy(0.55f) else Color(0x22FFFFFF)
@@ -93,14 +92,9 @@ fun TweakCard(
                 )
             )
         }
-        if (checked) {
-            Spacer(Modifier.height(14.dp))
-            content(checked)
-        }
     }
 }
 
-@Composable
 @Composable
 fun InfoRow(label: String, value: String, icon: ImageVector) {
     Row(
