@@ -175,7 +175,8 @@ fun TweaksScreen() {
 @Composable
 fun ExpandCard(
     title: String,
-    checked: Boolean, onChecked: (Boolean) -> Unit,
+    checked: Boolean,
+    onChecked: (Boolean) -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cardBg by animateColorAsState(
