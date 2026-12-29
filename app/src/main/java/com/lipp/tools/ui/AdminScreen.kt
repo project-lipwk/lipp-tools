@@ -69,7 +69,6 @@ fun AdminScreen() {
     var duration by remember { mutableStateOf<Int?>(null) }
     var customKey by remember { mutableStateOf("") }
     var customDay by remember { mutableStateOf("") }
-    var deviceIdInput by remember { mutableStateOf("") }
     var editingKd by remember { mutableStateOf<KeyData?>(null) }
     var editKeyText by remember { mutableStateOf("") }
     var editDayText by remember { mutableStateOf("") }
@@ -303,13 +302,7 @@ fun AdminScreen() {
                         if (duration == null) Long.MAX_VALUE
                         else System.currentTimeMillis() + duration!!.toLong() * 86400_000L
                     }
-                    val keyStr: String = if (deviceIdInput.isNotBlank()) {
-                        if (role == KeyRole.ADMIN) {
-                            License.makeBoundKeyLegacy(deviceIdInput)
-                        } else {
-                            License.makeBoundKey(role, expires, customKey, deviceIdInput)
-                        }
-                    } else if (customKey.isNotBlank()) {
+                    val keyStr: String = if (customKey.isNotBlank()) {
                         License.makeCustomKey(customKey, role, expires)
                     } else {
                         License.makeShortKey(role)
@@ -326,7 +319,6 @@ fun AdminScreen() {
                     copy(keyStr)
                     customKey = ""
                     customDay = ""
-                    deviceIdInput = ""
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -389,7 +381,36 @@ fun AdminScreen() {
         }
 
         Spacer(Modifier.height(18.dp))
-        Text("GENERATED KEYS (${keys.size})", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
+        
+            // ===== SECTION_DEVICES =====
+            Spacer(Modifier.height(16.dp))
+            Text("DEVICES & USERS", color = LippBlue, fontSize = 11.sp, letterSpacing = 2.sp)
+            Spacer(Modifier.height(10.dp))
+            val allKeys = License.allGenerated(ctx)
+            val devicesByKey = allKeys.groupBy { it.id.takeIf { id -> id.isNotEmpty() } ?: "—" }
+            if (devicesByKey.isEmpty()) {
+                Text("Belum ada device yang terdaftar.", color = LippDim, fontSize = 12.sp)
+            } else {
+                devicesByKey.forEach { (devId, list) ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        .clip(RoundedCornerShape(12.dp)).background(Color(0xFF0E0E12))
+                        .border(1.dp, LippBlue.copy(0.3f), RoundedCornerShape(12.dp))
+                        .padding(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.PhoneAndroid, null, tint = LippBlue, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Device: $devId", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("${list.size} key aktif", color = LippDim, fontSize = 9.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            // ===== END SECTION_DEVICES =====
+            Spacer(Modifier.height(16.dp))
+            
+            Text("GENERATED KEYS (${keys.size})", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp)
         Spacer(Modifier.height(10.dp))
 
         if (keys.isEmpty()) {
