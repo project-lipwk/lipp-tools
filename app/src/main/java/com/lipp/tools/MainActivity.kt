@@ -23,7 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -42,6 +45,7 @@ import kotlinx.coroutines.delay
 
 
 enum class Tab(val label: String, val icon: ImageVector) {
+    HOME("Home", Icons.Default.Home),
     TWEAKS("Feature", Icons.Default.RocketLaunch),
     VISUAL("Visual", Icons.Default.Bolt),
     LIBRARY("Library", Icons.Default.SportsEsports),
@@ -150,6 +154,7 @@ class MainActivity : ComponentActivity() {
                     Column(Modifier.fillMaxSize().background(LippDark)) {
                         Box(Modifier.weight(1f)) {
                             when (tab) {
+                                Tab.HOME -> HomeScreen()
                                 Tab.TWEAKS -> TweaksScreen()
                                 Tab.VISUAL -> VisualScreen()
                                 Tab.LIBRARY -> GameLibraryScreen()
@@ -197,24 +202,43 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(22.dp))
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x11FFFFFF), Color(0x05FFFFFF))))
-            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(22.dp))
+            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(24.dp))
             .background(Color(0xCC0E1016))
-            .padding(vertical = 8.dp)
+            .padding(vertical = 6.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEach { t ->
                 val active = t == current
+                val scale by androidx.compose.animation.core.animateFloatAsState(
+                    if (active) 1.15f else 0.92f,
+                    androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 500f)
+                )
+                val bgAlpha by androidx.compose.animation.core.animateFloatAsState(if (active) 1f else 0f)
                 Column(
-                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
+                    Modifier.weight(1f)
+                        .clickable { onSelect(t) }
+                        .padding(vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(t.icon, null, tint = if (active) LippBlue else LippDim, modifier = Modifier.size(22.dp))
+                    Box(
+                        Modifier.graphicsLayer {
+                            scaleX = scale; scaleY = scale
+                        }
+                        .clip(RoundedCornerShape(50))
+                        .background(LippBlue.copy(0.15f * bgAlpha))
+                        .border(1.dp, LippBlue.copy(0.4f * bgAlpha), RoundedCornerShape(50))
+                        .padding(horizontal = if (active) 10.dp else 6.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(t.icon, null, tint = if (active) LippBlue else LippDim,
+                            modifier = Modifier.size(if (active) 24.dp else 20.dp))
+                    }
                     Spacer(Modifier.height(2.dp))
                     Text(t.label, color = if (active) LippBlue else LippDim,
-                        fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                        fontSize = 8.5.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
                 }
             }
         }
