@@ -170,7 +170,7 @@ fun TweaksScreen() {
 
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-                .glassCard().padding(14.dp),
+                .clip(RoundedCornerShape(16.dp)).background(cardBg).border(1.dp, borderCol, RoundedCornerShape(16.dp)).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.18f)),
