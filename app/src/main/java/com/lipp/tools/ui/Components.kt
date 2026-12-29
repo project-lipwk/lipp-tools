@@ -24,15 +24,13 @@ import com.lipp.tools.util.Prefs
 
 fun Modifier.glassCard(shape: RoundedCornerShape = RoundedCornerShape(16.dp)): Modifier =
     this.clip(shape)
-        .background(Brush.verticalGradient(listOf(Color(0x28FFFFFF), Color(0x0CFFFFFF), Color(0x04FFFFFF))))
-        .border(1.dp, Color(0x44FFFFFF), shape)
-        .background(Color(0xB316181F))
+        .background(Color(0xFF14161C))
+        .border(1.dp, Color(0x22FFFFFF), shape)
 
 fun Modifier.glassSoft(shape: RoundedCornerShape = RoundedCornerShape(12.dp)): Modifier =
     this.clip(shape)
-        .background(Brush.verticalGradient(listOf(Color(0x18FFFFFF), Color(0x04FFFFFF))))
+        .background(Color(0xFF14161C))
         .border(1.dp, Color(0x22FFFFFF), shape)
-        .background(Color(0xB314161C))
 
 @Composable
 fun TopHeader() {
@@ -57,11 +55,11 @@ fun TopHeader() {
         }
         Box(
             Modifier.clip(RoundedCornerShape(50))
-                .background(Brush.verticalGradient(listOf(Color(0x44FFFFFF), Color(0x11FFFFFF))))
-                .border(1.dp, Color(0x44FFFFFF), RoundedCornerShape(50))
-                .padding(horizontal = 10.dp, vertical = 4.dp)
+                .background(Color(0xFF1E2028))
+                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(50))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
-            Text("ID: $licenseId", color = LippText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text("ID: $licenseId", color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
