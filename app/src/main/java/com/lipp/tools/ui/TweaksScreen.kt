@@ -43,6 +43,7 @@ fun TweaksScreen() {
     var gfx by remember { mutableStateOf(prefs.renderingGfx) }
     var gfxPreset by remember { mutableStateOf(prefs.renderingPreset) }
     var touch by remember { mutableStateOf(prefs.touchManager) }
+    var mc_reset by remember { mutableStateOf(false) }
     var touchS by remember { mutableStateOf(prefs.touchSingle) }
     var touchM by remember { mutableStateOf(prefs.touchMulti) }
     var sf by remember { mutableStateOf(prefs.surfaceFlinger) }
@@ -148,36 +149,27 @@ fun TweaksScreen() {
         ) {
             Text("Layar responsif tanpa delay saat toggle ON", color = LippDim, fontSize = 11.sp)
         }
-            Spacer(Modifier.height(12.dp))
-        }
-
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-                .clip(RoundedCornerShape(16.dp)).background(cardBg).border(1.dp, borderCol, RoundedCornerShape(16.dp)).padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+        ExpandCard(
+            "Reset All",
+            mc_reset,
+            { enabled ->
+                if (enabled && !requireShizuku()) { mc_reset = false; return@ExpandCard }
+                mc_reset = enabled
+                // Reset semua toggle
+                mouse = false; prefs.mouseTweaks = false
+                touch = false; prefs.touchManager = false
+                if (ShizukuManager.isGranted()) {
+                    AdbTweaks.revertMouse()
+                    AdbTweaks.revertTouch()
+                    AdbTweaks.cleanCache()
+                }
+                Booster.killBackground(ctx)
+                Toast.makeText(ctx, "Semua pengaturan direset", Toast.LENGTH_SHORT).show()
+                mc_reset = false
+            }
         ) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(LippBlue.copy(0.18f)),
-                contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Cached, null, tint = LippBlue, modifier = Modifier.size(22.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Reset All", color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text("Menghapus berkas dan folder sampah pada direktori data.", color = LippDim, fontSize = 11.sp)
-            }
-            Box(
-                Modifier.clip(RoundedCornerShape(50)).background(LippBlue)
-                    .clickable {
-                        if (!requireShizuku()) return@clickable
-                        val res = AdbTweaks.cleanCache()
-                        Toast.makeText(ctx, "Cache cleaned: ${res.take(40)}", Toast.LENGTH_SHORT).show()
-                        Booster.killBackground(ctx)
-                    }.padding(horizontal = 16.dp, vertical = 8.dp)
-            ) { Text("CLEAR", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            Text("Reset semua pengaturan di tab ini ke default", color = LippDim, fontSize = 11.sp)
         }
-        Spacer(Modifier.height(24.dp))
-    }
-}
 
 // ExpandCard dengan animasi — toggle switch scale, color, card border
 @Composable
