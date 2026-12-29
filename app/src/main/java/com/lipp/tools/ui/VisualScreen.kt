@@ -72,8 +72,7 @@ fun VisualScreen() {
 
         TweakCard(
             "Rog Monitoring",
-            "Menampilkan realtime monitoring handphone dengan nuansa ROG.",
-            Icons.Default.RemoveRedEye, rogMon
+            rogMon
         ) { enabled ->
             if (enabled && !requireOverlay()) { rogMon = false; prefs.rogMonitor = false; return@TweakCard }
             rogMon = enabled; prefs.rogMonitor = enabled
@@ -84,8 +83,7 @@ fun VisualScreen() {
 
         TweakCard(
             "Crosshair Aim-Assist",
-            "Menampilkan crosshair external untuk membantu bidikan lebih presisi.",
-            Icons.Default.GpsFixed, chOn
+            chOn
         ) { enabled ->
             if (enabled && !requireOverlay()) { chOn = false; prefs.crosshairOn = false; return@TweakCard }
             chOn = enabled; prefs.crosshairOn = enabled
@@ -225,7 +223,6 @@ fun ArrowButton(icon: ImageVector, onClick: () -> Unit) {
             },
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, null, tint = LippBlue, modifier = Modifier.size(26.dp))
     }
 }
 

@@ -62,8 +62,7 @@ fun TweaksScreen() {
 
         ExpandCard(
             "Mouse Tweaks",
-            "Terapkan konfigurasi sensitivitas dan responsivitas secara instan untuk mengoptimalkan kontrol player.",
-            Icons.Default.Mouse, mouse,
+            mouse,
             { enabled ->
                 if (enabled && !requireShizuku()) { mouse = false; prefs.mouseTweaks = false; return@ExpandCard }
                 mouse = enabled; prefs.mouseTweaks = enabled
@@ -83,8 +82,7 @@ fun TweaksScreen() {
 
         ExpandCard(
             "Inject Smooth",
-            "Stabilkan fps dan membuat game menjadi lebih enteng dan smooth",
-            Icons.Default.FormatPaint, gfx,
+            gfx,
             { enabled ->
                 if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
                 gfx = enabled; prefs.renderingGfx = enabled
@@ -102,8 +100,7 @@ fun TweaksScreen() {
         
         ExpandCard(
             "GRAFIK MC",
-            "Paksa ANGLE + forceNearestFiltering (tekstur kotak ala Minicraft).",
-            Icons.Default.VideogameAsset, mc,
+            mc,
             { enabled ->
                 if (enabled) {
                     if (!requireShizuku()) { mc = false; prefs.grafikMc = false; return@ExpandCard }
@@ -145,8 +142,7 @@ fun TweaksScreen() {
 
         ExpandCard(
             "Touch Manager",
-            "Touch manager untuk memberikan atau membantu me responsif kan layar",
-            Icons.Default.TouchApp, touch,
+            touch,
             { enabled ->
                 if (enabled && !requireShizuku()) { touch = false; prefs.touchManager = false; return@ExpandCard }
                 touch = enabled; prefs.touchManager = enabled
@@ -191,7 +187,7 @@ fun TweaksScreen() {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Clean cache", color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("Reset All", color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text("Menghapus berkas dan folder sampah pada direktori data.", color = LippDim, fontSize = 11.sp)
             }
             Box(
@@ -211,7 +207,7 @@ fun TweaksScreen() {
 // ExpandCard dengan animasi — toggle switch scale, color, card border
 @Composable
 fun ExpandCard(
-    title: String, desc: String, icon: ImageVector,
+    title: String,
     checked: Boolean, onChecked: (Boolean) -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -242,12 +238,10 @@ fun ExpandCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).scale(iconScale).clip(RoundedCornerShape(10.dp)).background(iconBg),
                 contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = LippBlue, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(desc, color = LippDim, fontSize = 11.sp, lineHeight = 15.sp)
             }
             Spacer(Modifier.width(10.dp))
             AnimatedToggle(checked = checked, onChecked = onChecked)
