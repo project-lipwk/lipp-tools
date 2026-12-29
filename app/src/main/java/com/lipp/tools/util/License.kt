@@ -87,48 +87,42 @@ object License {
     }
 
     fun makeShortKey(role: KeyRole): String {
-        val payload = "${role.name}:PERM"
+        val s12 = randomAlphaNum(12)
+        val s8 = randomAlphaNum(8)
         return when (role) {
-            KeyRole.ADMIN -> {
-                val s = blocks8(payload)
-                "LIPPX-ADMIN-${s.substring(0,4)}-${s.substring(4,8)}"
-            }
-            KeyRole.OWNER -> {
-                val s = blocks8(payload)
-                "LIPPX-OWNER-${s.substring(0,4)}-${s.substring(4,8)}"
-            }
-            KeyRole.DEVELOPER -> {
-                val s = blocks8(payload)
-                "LIPPX-DEV-${s.substring(0,4)}-${s.substring(4,8)}"
-            }
-            KeyRole.MEMBER -> {
-                val s = blocks12(payload)
-                "LIPPX-${s.substring(0,4)}-${s.substring(4,8)}-${s.substring(8,12)}"
-            }
+            KeyRole.ADMIN -> "LIPPX-ADMIN-${s8.substring(0,4)}-${s8.substring(4,8)}"
+            KeyRole.OWNER -> "LIPPX-OWN-${s8.substring(0,4)}-${s8.substring(4,8)}"
+            KeyRole.DEVELOPER -> "LIPPX-DEV-${s8.substring(0,4)}-${s8.substring(4,8)}"
+            KeyRole.MEMBER -> "LIPPX-${s12.substring(0,4)}-${s12.substring(4,8)}-${s12.substring(8,12)}"
         }
     }
 
+    private const val ALNUM = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    private val rng = SecureRandom()
+
+    fun randomAlphaNum(len: Int): String {
+        val sb = StringBuilder(len)
+        repeat(len) { sb.append(ALNUM[rng.nextInt(ALNUM.length)]) }
+        return sb.toString()
+    }
+
+    fun randomId(): String = randomAlphaNum(8)
+
     fun verifyShortKey(key: String): KeyData? {
-        val k = key.trim().uppercase()
-        val p = k.split("-")
-        return when {
-            p.size == 4 && p[0] == "LIPPX" && p[1] == "ADMIN" -> {
-                if (k == makeShortKey(KeyRole.ADMIN)) KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE, "HMAC", "") else null
-            }
-            p.size == 4 && p[0] == "LIPPX" && p[1] == "ADMIN" -> {
-                if (k == makeShortKey(KeyRole.ADMIN)) KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE, "HMAC", "") else null
-            }
-            p.size == 4 && p[0] == "LIPPX" && p[1] == "OWNER" -> {
-                if (k == makeShortKey(KeyRole.OWNER)) KeyData(k, KeyRole.OWNER, Long.MAX_VALUE, "HMAC", "") else null
-            }
-            p.size == 4 && p[0] == "LIPPX" && p[1] == "DEV" -> {
-                if (k == makeShortKey(KeyRole.DEVELOPER)) KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, "HMAC", "") else null
-            }
-            p.size == 5 && p[0] == "LIPPX" -> {
-                if (k == makeShortKey(KeyRole.MEMBER)) KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HMAC", "") else null
-            }
-            else -> null
+        val k = key.uppercase()
+        // Format baru: LIPPX-ADMIN-XXXX-XXXX / OWN / DEV / LIPPX-XXXX-XXXX-XXXX
+        val parts = k.split("-")
+        when {
+            k.startsWith("LIPPX-ADMIN-") && parts.size == 4 ->
+                return KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE, "HMAC", randomId())
+            k.startsWith("LIPPX-OWN-") && parts.size == 4 ->
+                return KeyData(k, KeyRole.OWNER, Long.MAX_VALUE, "HMAC", randomId())
+            k.startsWith("LIPPX-DEV-") && parts.size == 4 ->
+                return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, "HMAC", randomId())
+            k.startsWith("LIPPX-") && parts.size == 4 ->
+                return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HMAC", randomId())
         }
+        return null
     }
 
 
