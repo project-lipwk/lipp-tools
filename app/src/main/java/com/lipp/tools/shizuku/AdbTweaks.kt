@@ -202,4 +202,42 @@ object AdbTweaks {
             "Grafik MC OFF"
         } catch (e: Throwable) { "Gagal revert: ${e.message}" }
     }
+
+    fun applyTouchResponsive(enable: Boolean): String {
+        return try {
+            if (enable) {
+                ShizukuManager.exec("""
+                    settings put secure touch_slop 0
+                    settings put secure touch_blocking_period 0
+                    settings put secure long_press_timeout 150
+                    settings put secure multi_press_timeout 100
+                    settings put secure tap_timeout 0
+                """.trimIndent())
+                "Touch responsive ON"
+            } else {
+                ShizukuManager.exec("""
+                    settings put secure touch_slop 8
+                    settings put secure touch_blocking_period 400
+                    settings put secure long_press_timeout 400
+                    settings put secure multi_press_timeout 300
+                    settings delete secure tap_timeout
+                """.trimIndent())
+                "Touch responsive OFF"
+            }
+        } catch (e: Throwable) { "Gagal: ${e.message}" }
+    }
+
+    fun applyMouseSmooth(enable: Boolean): String {
+        return try {
+            if (enable) {
+                ShizukuManager.exec("settings put system pointer_speed 20")
+                ShizukuManager.exec("settings put secure mouse_gesture_sensitivity 20")
+                "Mouse smooth ON"
+            } else {
+                ShizukuManager.exec("settings put system pointer_speed 0")
+                ShizukuManager.exec("settings delete secure mouse_gesture_sensitivity")
+                "Mouse smooth OFF"
+            }
+        } catch (e: Throwable) { "Gagal: ${e.message}" }
+    }
 }

@@ -66,16 +66,12 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { mouse = false; prefs.mouseTweaks = false; return@ExpandCard }
                 mouse = enabled; prefs.mouseTweaks = enabled
-                if (enabled) AdbTweaks.setMouseLevel(mouseLvl) else AdbTweaks.revertMouse()
+                val msg = AdbTweaks.applyMouseSmooth(enabled)
+                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
             }
         ) {
-            Text("Config Mouse:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            LevelSlider(mouseLvl) { lvl ->
-                if (mouse && !requireShizuku()) return@LevelSlider
-                mouseLvl = lvl; prefs.mouseLevel = lvl
-                if (mouse) AdbTweaks.setMouseLevel(lvl)
-            }
+            Text("Mouse smooth aktif saat toggle ON", color = LippDim, fontSize = 11.sp)
+        }
         }
 
         
@@ -146,16 +142,12 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { touch = false; prefs.touchManager = false; return@ExpandCard }
                 touch = enabled; prefs.touchManager = enabled
-                if (enabled) AdbTweaks.setTouchLevel(touchS, touchM) else AdbTweaks.revertTouch()
+                val msg = AdbTweaks.applyTouchResponsive(enabled)
+                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
             }
         ) {
-            Text("Single Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            LevelSlider(touchS) { v ->
-                if (touch && !requireShizuku()) return@LevelSlider
-                touchS = v; prefs.touchSingle = v
-                if (touch) AdbTweaks.setTouchLevel(v, touchM)
-            }
+            Text("Layar responsif tanpa delay saat toggle ON", color = LippDim, fontSize = 11.sp)
+        }
             Spacer(Modifier.height(12.dp))
             Text("Multi Touch:", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
