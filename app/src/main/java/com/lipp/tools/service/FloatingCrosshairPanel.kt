@@ -339,7 +339,11 @@ class FloatingCrosshairPanel(
                 MotionEvent.ACTION_UP -> {
                     prefs.panelX = lp.x
                     prefs.panelY = lp.y
-                    if (!moved) togglePanel()
+                    if (!moved) {
+                        val containerLeft = container.x
+                        val midX = containerLeft + container.width / 2f
+                        if (ev.rawX < midX) togglePanel()
+                    }
                     true
                 }
                 else -> false
