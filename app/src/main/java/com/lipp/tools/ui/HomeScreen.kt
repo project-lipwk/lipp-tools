@@ -197,54 +197,137 @@ private fun readPing(): String {
 private fun ConsoleShell() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var cmd by remember { mutableStateOf("") }
-    var output by remember { mutableStateOf("") }
+    var output by remember { mutableStateOf(listOf<String>()) }
     var granted by remember { mutableStateOf(com.lipp.tools.shizuku.ShizukuManager.isGranted()) }
+    var running by remember { mutableStateOf(false) }
+    val scrollState = androidx.compose.foundation.rememberScrollState()
+
     LaunchedEffect(Unit) {
         while (true) {
             granted = com.lipp.tools.shizuku.ShizukuManager.isGranted()
             delay(1000)
         }
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp))
-        .background(Color(0xFF14161C)).border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(16.dp)).padding(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Terminal, null, tint = LippBlue, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
+    // Auto-scroll ke bawah tiap ada output baru
+    LaunchedEffect(output.size) {
+        scrollState.animateScrollTo(scrollState.maxValue)
+    }
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color(0xFF0A0B0F))
+        .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(16.dp))) {
+
+        // ===== HEADER =====
+        Row(Modifier.fillMaxWidth().background(Color(0xFF14161C))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(RoundedCornerShape(50))
+                .background(if (granted) Color(0xFF4CAF50) else Color(0xFFFF5252)))
+            Spacer(Modifier.width(8.dp))
             Text("Console Shell", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(8.dp))
+            Text(if (granted) "root@shizuku" else "no access",
+                color = LippDim, fontSize = 10.sp,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
             Spacer(Modifier.weight(1f))
+            // Tombol Clear
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0x22FFFFFF))
+                .clickable { output = emptyList() }
+                .padding(horizontal = 10.dp, vertical = 4.dp)) {
+                Text("CLEAR", color = LippText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(6.dp))
+            // Tombol Grant / status
             if (!granted) {
                 Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue)
                     .clickable { com.lipp.tools.shizuku.ShizukuManager.requestPermission() }
                     .padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    Text("GRANT", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("GRANT", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
+            }
+        }
+
+        // ===== OUTPUT AREA =====
+        Column(Modifier.fillMaxWidth().height(200.dp)
+            .verticalScroll(scrollState).padding(12.dp)) {
+            if (output.isEmpty()) {
+                Text("$ ketik perintah di bawah...",
+                    color = LippDim, fontSize = 11.sp,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
             } else {
-                Text("Shizuku OK", color = Color(0xFF4CAF50), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                output.forEach { line ->
+                    val isCmd = line.startsWith("$ ")
+                    val isErr = line.startsWith("! ")
+                    Text(line,
+                        color = when {
+                            isCmd -> LippBlue
+                            isErr -> Color(0xFFFF5252)
+                            else -> LippText
+                        },
+                        fontSize = 11.sp,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        lineHeight = 16.sp)
+                }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(value = cmd, onValueChange = { cmd = it }, singleLine = true,
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("command...", color = LippDim, fontSize = 12.sp) },
-                textStyle = androidx.compose.ui.text.TextStyle(color = LippText, fontSize = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LippBlue, unfocusedBorderColor = Color(0x33FFFFFF), cursorColor = LippBlue))
+
+        // ===== INPUT ROW =====
+        Row(Modifier.fillMaxWidth().background(Color(0xFF14161C))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text("$", color = LippBlue, fontSize = 14.sp,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.height(48.dp).clip(RoundedCornerShape(12.dp)).background(LippBlue).clickable {
-                if (!com.lipp.tools.shizuku.ShizukuManager.isGranted()) return@clickable
-                if (cmd.isBlank()) return@clickable
-                val c = cmd.trim()
-                val res = try { com.lipp.tools.shizuku.ShizukuManager.exec(c) } catch (e: Throwable) { "Error: ${e.message}" }
-                output = if (output.isEmpty()) "$ $c\n$res" else "$output\n\n$ $c\n$res"
-                cmd = ""
-            }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                Text("RUN", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            androidx.compose.foundation.text.BasicTextField(
+                value = cmd,
+                onValueChange = { cmd = it },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+                textStyle = androidx.compose.ui.text.TextStyle(
+                    color = LippText, fontSize = 12.sp,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                ),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(LippBlue),
+                decorationBox = { inner ->
+                    if (cmd.isEmpty()) {
+                        Text("ls /sdcard", color = LippDim, fontSize = 12.sp,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                    }
+                    inner()
+                }
+            )
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(50))
+                .background(if (running) Color(0xFF2A2A31) else LippBlue)
+                .clickable(enabled = !running) {
+                    if (!com.lipp.tools.shizuku.ShizukuManager.isGranted()) {
+                        output = output + "! Shizuku permission needed"
+                        return@clickable
+                    }
+                    if (cmd.isBlank()) return@clickable
+                    val c = cmd.trim()
+                    cmd = ""
+                    running = true
+                    output = output + "$ $c"
+                    val res = try {
+                        com.lipp.tools.shizuku.ShizukuManager.exec(c)
+                    } catch (e: Throwable) {
+                        "! Error: ${e.message}"
+                    }
+                    output = output + res.trim().lines()
+                    running = false
+                }, contentAlignment = Alignment.Center) {
+                if (running) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        color = LippBlue, strokeWidth = 2.dp,
+                        modifier = Modifier.size(16.dp)
+                    )
+                } else {
+                    Icon(Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                }
             }
-        }
-        Spacer(Modifier.height(10.dp))
-        Box(Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF0A0B0F)).padding(10.dp)) {
-            Text(output.ifEmpty { "Output muncul di sini..." }, color = if (output.isEmpty()) LippDim else LippText,
-                fontSize = 11.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, lineHeight = 16.sp)
         }
     }
 }
