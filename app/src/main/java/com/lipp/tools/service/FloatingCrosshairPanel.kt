@@ -73,7 +73,7 @@ class FloatingCrosshairPanel(
 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(d(14), d(6), d(14), d(6))
+            setPadding(d(12), d(6), d(12), d(6))
             minimumWidth = d(130)
             background = glass
             elevation = d(10).toFloat()
@@ -290,7 +290,7 @@ class FloatingCrosshairPanel(
         var touchX = 0; var touchY = 0
         var lastDragUpdate = 0L
         val lp = WindowManager.LayoutParams(
-            if (prefs.panelExpanded) d(210) else d(100),
+            if (prefs.panelExpanded) d(300) else d(130),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
@@ -302,7 +302,7 @@ class FloatingCrosshairPanel(
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
         fun resize(expanded: Boolean) {
-            lp.width = if (expanded) d(210) else d(100)
+            lp.width = if (expanded) d(300) else d(130)
             wm.updateViewLayout(container, lp)
         }
 
