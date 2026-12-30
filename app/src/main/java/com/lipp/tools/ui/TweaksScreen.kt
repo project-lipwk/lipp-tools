@@ -132,7 +132,7 @@ fun TweaksScreen() {
         }
 
         ExpandCard(
-            "GRAFIK MC",
+            "Grafik Minecraft",
             mc,
             { enabled ->
                 if (enabled && !requireShizuku()) { mc = false; prefs.grafikMc = false; return@ExpandCard }
