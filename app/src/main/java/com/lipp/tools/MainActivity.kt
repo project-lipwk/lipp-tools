@@ -54,7 +54,7 @@ import kotlinx.coroutines.delay
 
 enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Default.Home),
-    TWEAKS("Feature", Icons.Default.RocketLaunch),
+    TWEAKS("Optimasi", Icons.Default.Tune),
     LIBRARY("Library", Icons.Default.SportsEsports),
     MONITOR("SensiUp", Icons.Default.AspectRatio),
     SETTINGS("Profil", Icons.Default.Person),
