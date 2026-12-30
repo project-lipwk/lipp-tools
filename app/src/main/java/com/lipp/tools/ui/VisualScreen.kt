@@ -47,7 +47,6 @@ fun VisualScreen() {
     var chAlpha by remember { mutableStateOf(prefs.crosshairAlpha.toFloat()) }
     var chPosX by remember { mutableStateOf(prefs.chPosX) }
     var chPosY by remember { mutableStateOf(prefs.chPosY) }
-    var rogMon by remember { mutableStateOf(prefs.rogMonitor) }
 
     fun requireOverlay(): Boolean {
         if (!OverlayPerm.canDraw(ctx)) {
@@ -69,17 +68,6 @@ fun VisualScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
-
-        TweakCard(
-            "Rog Monitoring",
-            rogMon
-        ) { enabled ->
-            if (enabled && !requireOverlay()) { rogMon = false; prefs.rogMonitor = false; return@TweakCard }
-            rogMon = enabled; prefs.rogMonitor = enabled
-            if (enabled) OverlayService.toggle(ctx, true)
-            OverlayService.refresh(ctx)
-            if (!enabled && !prefs.crosshairOn) OverlayService.toggle(ctx, false)
-        }
 
         TweakCard(
             "Crosshair Aim-Assist",
