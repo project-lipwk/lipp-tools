@@ -2,7 +2,6 @@ package com.lipp.tools.ui
 
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,7 +33,11 @@ fun TweaksScreen() {
     val prefs = remember { Prefs(ctx) }
 
     var mouse by remember { mutableStateOf(prefs.mouseTweaks) }
+    var sens by remember { mutableStateOf(prefs.sensitivityDef) }
+    var gfx by remember { mutableStateOf(prefs.renderingGfx) }
     var touch by remember { mutableStateOf(prefs.touchManager) }
+    var mc by remember { mutableStateOf(prefs.grafikMc) }
+    var mcLevel by remember { mutableStateOf(prefs.grafikMcLevel) }
     var mc_reset by remember { mutableStateOf(false) }
 
     fun requireShizuku(): Boolean {
@@ -53,11 +58,35 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { mouse = false; prefs.mouseTweaks = false; return@ExpandCard }
                 mouse = enabled; prefs.mouseTweaks = enabled
-                val msg = AdbTweaks.applyMouseSmooth(enabled)
-                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                AdbTweaks.applyMouseSmooth(enabled)
             }
         ) {
             Text("Mouse smooth aktif saat toggle ON", color = LippDim, fontSize = 11.sp)
+        }
+
+        ExpandCard(
+            "Sensitivity Definition",
+            sens,
+            { enabled ->
+                if (enabled && !requireShizuku()) { sens = false; prefs.sensitivityDef = false; return@ExpandCard }
+                sens = enabled; prefs.sensitivityDef = enabled
+                AdbTweaks.setSensitivityLevel(5)
+                if (!enabled) AdbTweaks.revertSensitivity()
+            }
+        ) {
+            Text("Sensitivity optimized via ADB", color = LippDim, fontSize = 11.sp)
+        }
+
+        ExpandCard(
+            "Inject Smooth",
+            gfx,
+            { enabled ->
+                if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
+                gfx = enabled; prefs.renderingGfx = enabled
+                AdbTweaks.injectSmooth(enabled)
+            }
+        ) {
+            Text("FPS stabil + animasi ringan saat toggle ON", color = LippDim, fontSize = 11.sp)
         }
 
         ExpandCard(
@@ -66,11 +95,42 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { touch = false; prefs.touchManager = false; return@ExpandCard }
                 touch = enabled; prefs.touchManager = enabled
-                val msg = AdbTweaks.applyTouchResponsive(enabled)
-                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                AdbTweaks.applyTouchResponsive(enabled)
             }
         ) {
             Text("Layar responsif tanpa delay saat toggle ON", color = LippDim, fontSize = 11.sp)
+        }
+
+        ExpandCard(
+            "GRAFIK MC",
+            mc,
+            { enabled ->
+                if (enabled && !requireShizuku()) { mc = false; prefs.grafikMc = false; return@ExpandCard }
+                mc = enabled; prefs.grafikMc = enabled
+                if (enabled) AdbTweaks.applyGrafikMc(mcLevel)
+                else AdbTweaks.revertGrafikMc()
+            }
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(1, 2).forEach { lvl ->
+                    val sel = mcLevel == lvl
+                    Box(
+                        Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(8.dp))
+                            .background(if (sel) LippBlue.copy(0.2f) else Color(0x22FFFFFF))
+                            .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(8.dp))
+                            .clickable {
+                                mcLevel = lvl
+                                prefs.grafikMcLevel = lvl
+                                if (mc) AdbTweaks.applyGrafikMc(lvl)
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(if (lvl == 1) "Level 1 · Kotak" else "Level 2 · Ekstrem",
+                            color = if (sel) LippBlue else LippText,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
         }
 
         ExpandCard(
@@ -80,10 +140,16 @@ fun TweaksScreen() {
                 if (enabled && !requireShizuku()) { mc_reset = false; return@ExpandCard }
                 if (enabled) {
                     mouse = false; prefs.mouseTweaks = false
+                    sens = false; prefs.sensitivityDef = false
+                    gfx = false; prefs.renderingGfx = false
                     touch = false; prefs.touchManager = false
+                    mc = false; prefs.grafikMc = false
                     if (ShizukuManager.isGranted()) {
                         AdbTweaks.revertMouse()
+                        AdbTweaks.revertSensitivity()
+                        AdbTweaks.revertRendering()
                         AdbTweaks.revertTouch()
+                        AdbTweaks.revertGrafikMc()
                         AdbTweaks.cleanCache()
                     }
                     Booster.killBackground(ctx)
