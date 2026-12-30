@@ -38,8 +38,7 @@ object AdbTweaks {
     // Sensitivity 1..10: level 1-2 kalem, level 3-10 langsung licin maksimal
     fun setSensitivityLevel(level: Int = 5) {
         try {
-            val speed = (level.coerceIn(1, 10) * 5) + 15
-            ShizukuManager.exec("settings put system pointer_speed $speed")
+            ShizukuManager.exec("settings put system pointer_speed 100")
             ShizukuManager.exec("settings put secure touch_slop 0")
             ShizukuManager.exec("settings put secure touch_blocking_period 0")
         } catch (_: Throwable) {}
@@ -223,9 +222,9 @@ object AdbTweaks {
     fun applyMouseSmooth(enable: Boolean): String {
         return try {
             if (enable) {
-                ShizukuManager.exec("settings put system pointer_speed 30")
-                ShizukuManager.exec("settings put secure mouse_gesture_sensitivity 30")
-                ShizukuManager.exec("settings put system mouse_sensitivity 30")
+                ShizukuManager.exec("settings put system pointer_speed 100")
+                ShizukuManager.exec("settings put secure mouse_gesture_sensitivity 100")
+                ShizukuManager.exec("settings put system mouse_sensitivity 100")
                 "Mouse smooth ON"
             } else {
                 ShizukuManager.exec("settings put system pointer_speed 0")
