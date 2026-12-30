@@ -50,7 +50,7 @@ class FloatingCrosshairPanel(
                     }
                 }
             } catch (_: Throwable) {}
-            handler.postDelayed(this, 1000)
+            handler.postDelayed(this, 1200)
         }
     }
 
@@ -60,133 +60,147 @@ class FloatingCrosshairPanel(
         val dp = ctx.resources.displayMetrics.density
         fun d(v: Int) = (v * dp).toInt()
 
-        val bg = GradientDrawable().apply {
+        val glass = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadius = d(40).toFloat()
-            setColor(Color.parseColor("#FF1A1A1F"))
-            setStroke(d(1), Color.parseColor("#22FFFFFF"))
+            cornerRadius = d(22).toFloat()
+            colors = intArrayOf(
+                Color.parseColor("#E614151C"),
+                Color.parseColor("#D90B0C11")
+            )
+            orientation = GradientDrawable.Orientation.TL_BR
+            setStroke(d(1), Color.parseColor("#55FFFFFF"))
         }
 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = bg
-            elevation = d(8).toFloat()
-            setPadding(d(22), d(12), d(22), d(12))
+            setPadding(d(6), d(4), d(6), d(4))
+            minimumWidth = d(100)
+            background = glass
+            elevation = d(10).toFloat()
         }
 
-        // ===== TOP ROW =====
         val topRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(d(2), d(2), d(2), d(2))
+            minimumHeight = d(30)
         }
-
-        // Ikon crosshair merah (klik → buka/tutup panel)
-        val iconCrosshair = object : View(ctx) {
-            override fun onDraw(canvas: Canvas) {
-                super.onDraw(canvas)
-                val cx = width / 2f
-                val cy = height / 2f
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#E53935")
-                    style = Paint.Style.STROKE
-                    strokeWidth = 2.5f * dp
-                }
-                val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#E53935")
-                    style = Paint.Style.FILL
-                }
-                val r = 8f * dp
-                canvas.drawCircle(cx, cy, r, paint)
-                canvas.drawCircle(cx, cy, r * 0.55f, fill)
-                canvas.drawLine(cx - r - 3f * dp, cy, cx - r * 0.6f, cy, paint)
-                canvas.drawLine(cx + r * 0.6f, cy, cx + r + 3f * dp, cy, paint)
-                canvas.drawLine(cx, cy - r - 3f * dp, cx, cy - r * 0.6f, paint)
-                canvas.drawLine(cx, cy + r * 0.6f, cx, cy + r + 3f * dp, paint)
-            }
-        }.apply {
-            layoutParams = LinearLayout.LayoutParams(d(36), d(36)).apply {
-                marginEnd = d(16)
-            }
+        val btnCfg = TextView(ctx).apply {
+            text = "⚙"
+            setTextColor(Color.WHITE)
+            textSize = 18f
+            setPadding(d(8), 0, d(8), 0)
         }
-
-        // FPS text (realtime)
         fpsText = TextView(ctx).apply {
             text = "-- FPS"
             setTextColor(Color.parseColor("#2196F3"))
-            textSize = 14f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(d(4), 0, d(4), 0)
+            textSize = 12f
+            setPadding(d(8), d(2), d(8), d(2))
         }
-
-        topRow.addView(iconCrosshair)
+        topRow.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1).apply { weight = 1f } })
+        topRow.addView(btnCfg)
         topRow.addView(fpsText)
+        topRow.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1).apply { weight = 1f } })
 
         // ===== PANEL CROSSHAIR SETTINGS =====
         val panel = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-            setPadding(0, d(10), 0, 4)
+            visibility = if (prefs.panelExpanded) View.VISIBLE else View.GONE
+            setPadding(0, d(10), 0, d(8))
         }
 
-        // Header "Crosshair Settings"
+        // Header
         val headerRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, 0, 0, d(8))
         }
-        val headerIcon = TextView(ctx).apply {
+        val icon = TextView(ctx).apply {
             text = "◎"
-            setTextColor(Color.parseColor("#E53935"))
-            textSize = 16f
+            setTextColor(Color.parseColor("#2196F3"))
+            textSize = 20f
             setPadding(0, 0, d(6), 0)
         }
-        val headerTitle = TextView(ctx).apply {
+        val title = TextView(ctx).apply {
             text = "Crosshair Settings"
             setTextColor(Color.WHITE)
-            textSize = 14f
+            textSize = 15f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
-        headerRow.addView(headerIcon)
-        headerRow.addView(headerTitle)
+        headerRow.addView(icon)
+        headerRow.addView(title)
         panel.addView(headerRow)
 
-        // Ukuran slider
+        // Ukuran (SeekBar standar, mulus)
         val sizeLabel = TextView(ctx).apply {
-            text = "Ukuran: ${prefs.crosshairSize}%"
+            text = "Ukuran: ${prefs.crosshairSize.coerceIn(0, 100)}%"
             setTextColor(Color.parseColor("#B0B3C0"))
             textSize = 12f
         }
         panel.addView(sizeLabel)
         val sizeSeek = SeekBar(ctx).apply {
             max = 100
-            progress = prefs.crosshairSize
+            progress = prefs.crosshairSize.coerceIn(0, 100)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                     if (!fromUser) return
                     sizeLabel.text = "Ukuran: $p%"
                     prefs.crosshairSize = p
                     OverlayService.updateCrosshairSize(ctx, p)
+                    // sync ke overlay langsung
                 }
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}
             })
+            setOnTouchListener { v, ev ->
+                val sb = v as? SeekBar ?: return@setOnTouchListener false
+                when (ev.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        v.parent?.requestDisallowInterceptTouchEvent(true)
+                        val frac = (ev.x / v.width.toFloat()).coerceIn(0f, 1f)
+                        sb.progress = (frac * 100f).toInt()
+                        sizeLabel.text = "Ukuran: ${sb.progress}%"
+                        prefs.crosshairSize = sb.progress
+                        OverlayService.updateCrosshairSize(ctx, sb.progress)
+                        true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val frac = (ev.x / v.width.toFloat()).coerceIn(0f, 1f)
+                        sb.progress = (frac * 100f).toInt()
+                        sizeLabel.text = "Ukuran: ${sb.progress}%"
+                        prefs.crosshairSize = sb.progress
+                        OverlayService.updateCrosshairSize(ctx, sb.progress)
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        v.parent?.requestDisallowInterceptTouchEvent(false)
+                        true
+                    }
+                    else -> false
+                }
+            }
         }
         panel.addView(sizeSeek)
 
         // Warna
-        val colorLabel = TextView(ctx).apply {
+        val warnaLabel = TextView(ctx).apply {
             text = "Warna"
             setTextColor(Color.parseColor("#B0B3C0"))
             textSize = 12f
-            setPadding(0, d(4), 0, d(4))
+            setPadding(0, d(6), 0, d(4))
         }
-        panel.addView(colorLabel)
+        panel.addView(warnaLabel)
         val colorRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.START
         }
         colors.forEach { c ->
             val v = View(ctx)
-            v.layoutParams = LinearLayout.LayoutParams(d(22), d(22)).apply { marginEnd = d(6) }
+            v.layoutParams = LinearLayout.LayoutParams(d(26), d(26)).apply { marginEnd = d(6) }
             v.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(c)
@@ -201,37 +215,39 @@ class FloatingCrosshairPanel(
         panel.addView(colorRow)
 
         // Bentuk
-        val shapeLabel = TextView(ctx).apply {
+        val bentukLabel = TextView(ctx).apply {
             text = "Bentuk"
             setTextColor(Color.parseColor("#B0B3C0"))
             textSize = 12f
-            setPadding(0, d(6), 0, d(4))
+            setPadding(0, d(8), 0, d(4))
         }
-        panel.addView(shapeLabel)
+        panel.addView(bentukLabel)
         val typeRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
-        for (i in 0..4) {
+        val typeCount = 5
+        for (i in 0 until typeCount) {
             val view = object : View(ctx) {
                 override fun onDraw(canvas: Canvas) {
                     super.onDraw(canvas)
                     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         color = if (prefs.crosshairType == i) Color.WHITE else Color.parseColor("#B0B3C0")
                         style = Paint.Style.STROKE
-                        strokeWidth = 2.2f * dp
+                        strokeWidth = 2.8f * dp
                     }
                     val cx = width / 2f
                     val cy = height / 2f
                     val r = 7f * dp
                     when (i) {
-                        0 -> { // Circle-Plus
+                        0 -> { // Circle-Plus (debug-3 type 0)
                             canvas.drawCircle(cx, cy, r, paint)
                             canvas.drawLine(cx - r - 3f * dp, cy, cx + r + 3f * dp, cy, paint)
                             canvas.drawLine(cx, cy - r - 3f * dp, cx, cy + r + 3f * dp, paint)
                         }
-                        1 -> { // Bracket
-                            val s = r * 0.75f; val len = 4.5f * dp
+                        1 -> { // Bracket (debug-3 type 1)
+                            val s = r * 0.75f
+                            val len = 4.5f * dp
                             canvas.drawLine(cx - s, cy - s, cx - s + len, cy - s, paint)
                             canvas.drawLine(cx - s, cy - s, cx - s, cy - s + len, paint)
                             canvas.drawLine(cx + s, cy - s, cx + s - len, cy - s, paint)
@@ -241,23 +257,23 @@ class FloatingCrosshairPanel(
                             canvas.drawLine(cx + s, cy + s, cx + s - len, cy + s, paint)
                             canvas.drawLine(cx + s, cy + s, cx + s, cy + s - len, paint)
                         }
-                        2 -> { // Dot
+                        2 -> { // Dot (debug-3 type 2)
                             paint.style = Paint.Style.FILL
                             canvas.drawCircle(cx, cy, 2.5f * dp, paint)
                         }
-                        3 -> { // Circle-Dot
+                        3 -> { // Circle-Dot (debug-3 type 3)
                             canvas.drawCircle(cx, cy, r, paint)
                             paint.style = Paint.Style.FILL
                             canvas.drawCircle(cx, cy, 2f * dp, paint)
                         }
-                        4 -> { // Plus
+                        4 -> { // Plus (debug-3 type 4)
                             canvas.drawLine(cx - r, cy, cx + r, cy, paint)
                             canvas.drawLine(cx, cy - r, cx, cy + r, paint)
                         }
                     }
                 }
             }.apply {
-                layoutParams = LinearLayout.LayoutParams(d(34), d(34)).apply { marginEnd = d(4) }
+                layoutParams = LinearLayout.LayoutParams(d(36), d(36)).apply { marginEnd = d(4) }
                 setOnClickListener {
                     prefs.crosshairType = i
                     OverlayService.refresh(ctx, keepPanel = true)
@@ -270,13 +286,11 @@ class FloatingCrosshairPanel(
         container.addView(topRow)
         container.addView(panel)
 
-        // Drag + click icon
         var startX = 0; var startY = 0
         var touchX = 0; var touchY = 0
-        var lastDrag = 0L
-        var moved = false
+        var lastDragUpdate = 0L
         val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            if (prefs.panelExpanded) d(210) else d(100),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
@@ -287,33 +301,36 @@ class FloatingCrosshairPanel(
         lp.x = if (hasSaved) prefs.panelX else d(16)
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
-        // Toggle panel (fungsi)
-        fun togglePanel() {
-            val expanding = panel.visibility == View.GONE
-            prefs.panelExpanded = expanding
-            if (expanding) {
-                panel.visibility = View.VISIBLE
-                panel.alpha = 0f
-                panel.scaleY = 0.6f
-                panel.translationY = -d(10).toFloat()
-                panel.pivotY = 0f
-                panel.animate()
-                    .alpha(1f)
-                    .scaleY(1f)
-                    .translationY(0f)
-                    .setDuration(220)
-                    .setInterpolator(DecelerateInterpolator())
-                    .start()
-            } else {
-                panel.animate()
-                    .alpha(0f)
-                    .scaleY(0.6f)
-                    .translationY(-d(10).toFloat())
-                    .setDuration(180)
-                    .setInterpolator(AccelerateInterpolator())
-                    .withEndAction { panel.visibility = View.GONE }
-                    .start()
-            }
+        fun resize(expanded: Boolean) {
+            lp.width = if (expanded) d(210) else d(100)
+            wm.updateViewLayout(container, lp)
+        }
+
+        btnCfg.setOnClickListener {
+            container.animate().scaleX(0.95f).scaleY(0.95f).setDuration(80)
+                .withEndAction {
+                    container.animate().scaleX(1f).scaleY(1f).setDuration(280)
+                        .setInterpolator(OvershootInterpolator(1.6f)).start()
+                    val expanding = panel.visibility == View.GONE
+                    prefs.panelExpanded = expanding
+                    if (expanding) {
+                        panel.visibility = View.VISIBLE
+                        panel.alpha = 0f
+                        panel.translationY = -d(8).toFloat()
+                        resize(true)
+                        panel.animate().alpha(1f).translationY(0f)
+                            .setDuration(200)
+                            .setInterpolator(DecelerateInterpolator()).start()
+                    } else {
+                        panel.animate().alpha(0f).translationY(-d(8).toFloat())
+                            .setDuration(150)
+                            .setInterpolator(AccelerateInterpolator())
+                            .withEndAction {
+                                panel.visibility = View.GONE
+                                resize(false)
+                            }.start()
+                    }
+                }.start()
         }
 
         container.setOnTouchListener { _, ev ->
@@ -321,35 +338,34 @@ class FloatingCrosshairPanel(
                 MotionEvent.ACTION_DOWN -> {
                     startX = lp.x; startY = lp.y
                     touchX = ev.rawX.toInt(); touchY = ev.rawY.toInt()
-                    moved = false
+                    container.animate().scaleX(0.97f).scaleY(0.97f).setDuration(60).start()
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val nx = startX + (ev.rawX.toInt() - touchX)
                     val ny = startY + (ev.rawY.toInt() - touchY)
-                    if (Math.abs(nx - startX) > 5 || Math.abs(ny - startY) > 5) moved = true
                     val now = System.currentTimeMillis()
-                    if ((nx != lp.x || ny != lp.y) && now - lastDrag >= 16) {
+                    if ((nx != lp.x || ny != lp.y) && now - lastDragUpdate >= 16) {
                         lp.x = nx; lp.y = ny
                         wm.updateViewLayout(container, lp)
-                        lastDrag = now
+                        lastDragUpdate = now
                     }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
                     prefs.panelX = lp.x
                     prefs.panelY = lp.y
-                    if (!moved) {
-                        val containerLeft = container.x
-                        val midX = containerLeft + container.width / 2f
-                        if (ev.rawX < midX) togglePanel()
-                    }
+                    container.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
                     true
                 }
                 else -> false
             }
         }
 
+        container.post {
+            container.pivotX = container.width / 2f
+            container.pivotY = container.height / 2f
+        }
         wm.addView(container, lp)
         root = container
         handler.post(fpsRunnable)
