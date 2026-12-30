@@ -133,14 +133,14 @@ class FloatingCrosshairPanel(
 
         // Ukuran (SeekBar standar, mulus)
         val sizeLabel = TextView(ctx).apply {
-            text = "Ukuran: ${prefs.crosshairSize}%"
+            text = "Ukuran: ${prefs.crosshairSize.coerceIn(0, 100)}%"
             setTextColor(Color.parseColor("#B0B3C0"))
             textSize = 12f
         }
         panel.addView(sizeLabel)
         val sizeSeek = SeekBar(ctx).apply {
             max = 100
-            progress = prefs.crosshairSize
+            progress = prefs.crosshairSize.coerceIn(0, 100)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT

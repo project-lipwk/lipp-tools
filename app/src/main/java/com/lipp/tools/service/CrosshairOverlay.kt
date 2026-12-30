@@ -38,7 +38,13 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
             y = prefs.chPosY
         }
         lp = params
-        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
+        val s = sizePct.coerceIn(0, 100)
+        // 0-30: kecil (base 8-18), 30-100: besar (base 18-60)
+        val base = if (s <= 30) {
+            8f + (s / 30f) * 10f
+        } else {
+            18f + ((s - 30) / 70f) * 42f
+        }
         val cv = CrosshairCanvas(ctx, color, base, type, alphaPct)
         view = cv
         wm.addView(cv, params)
