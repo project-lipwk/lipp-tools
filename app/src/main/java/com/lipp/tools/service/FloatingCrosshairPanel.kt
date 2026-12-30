@@ -106,7 +106,7 @@ class FloatingCrosshairPanel(
         val panel = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             visibility = if (prefs.panelExpanded) View.VISIBLE else View.GONE
-            setPadding(d(14), d(10), d(14), d(8))
+            setPadding(d(12), d(10), d(12), d(8))
         }
 
         // Header
