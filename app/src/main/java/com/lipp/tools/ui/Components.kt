@@ -111,26 +111,5 @@ fun InfoRow(label: String, value: String, icon: ImageVector) {
     }
 }
 
-@Composable
-fun ProfileBox(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp)
-        .clip(RoundedCornerShape(16.dp)).background(Color(0xFF14161C)).padding(vertical = 4.dp),
-        content = content)
-}
 
-@Composable
-fun InfoRow2(label: String, value: String, sub: String? = null, mono: Boolean = false, valueColor: Color = LippText) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = LippDim, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.End) {
-            Text(value, color = valueColor, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                fontFamily = if (mono) androidx.compose.ui.text.font.FontFamily.Monospace else null)
-            if (sub != null) Text(sub, color = LippDim, fontSize = 10.sp)
-        }
-    }
-}
 
-@Composable
-fun Divider2() {
-    Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x22FFFFFF)))
-}
