@@ -73,7 +73,7 @@ class FloatingCrosshairPanel(
 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(d(6), d(4), d(6), d(4))
+            setPadding(d(10), d(6), d(10), d(6))
             minimumWidth = d(100)
             background = glass
             elevation = d(10).toFloat()
@@ -106,7 +106,7 @@ class FloatingCrosshairPanel(
         val panel = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             visibility = if (prefs.panelExpanded) View.VISIBLE else View.GONE
-            setPadding(0, d(10), 0, d(8))
+            setPadding(d(8), d(10), d(8), d(8))
         }
 
         // Header
