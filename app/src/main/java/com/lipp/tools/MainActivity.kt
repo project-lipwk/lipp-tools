@@ -5,9 +5,15 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -148,7 +156,7 @@ class MainActivity : ComponentActivity() {
                         isAdmin = prefs.isAdmin
                     })
                 } else {
-                    var tab by remember { mutableStateOf(Tab.TWEAKS) }
+                    var tab by remember { mutableStateOf(Tab.HOME) }
                     val tabs = if (isAdmin) Tab.values().toList() else Tab.values().filter { it != Tab.ADMIN }
                     Column(Modifier.fillMaxSize().background(LippDark)) {
                         Box(Modifier.weight(1f)) {
@@ -199,44 +207,59 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
+    val pagerState = rememberPagerState(pageCount = { tabs.size })
+    val scope = rememberCoroutineScope()
+    val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
+
+    // Sinkronkan swipe pager → tab selection
+    LaunchedEffect(pagerState.currentPage) {
+        if (pagerState.currentPage != currentIdx) onSelect(tabs[pagerState.currentPage])
+    }
+    LaunchedEffect(currentIdx) {
+        if (pagerState.currentPage != currentIdx) pagerState.animateScrollToPage(currentIdx)
+    }
+
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x11FFFFFF), Color(0x05FFFFFF))))
-            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(24.dp))
-            .background(Color(0xCC0E1016))
-            .padding(vertical = 6.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Color(0xFF0E1016))
+            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
+            .padding(6.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            tabs.forEach { t ->
-                val active = t == current
-                val scale by androidx.compose.animation.core.animateFloatAsState(
-                    if (active) 1.15f else 0.92f,
-                    androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 500f)
+            tabs.forEachIndexed { idx, t ->
+                val active = idx == currentIdx
+                val bgColor by animateColorAsState(
+                    targetValue = if (active) Color(0xFF1DE9B6) else Color.Transparent,
+                    animationSpec = tween(280), label = "tabBg"
                 )
-                val bgAlpha by androidx.compose.animation.core.animateFloatAsState(if (active) 1f else 0f)
-                Column(
+                val textColor by animateColorAsState(
+                    targetValue = if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0),
+                    animationSpec = tween(280), label = "tabText"
+                )
+                val scale by animateFloatAsState(
+                    targetValue = if (active) 1f else 0.85f,
+                    animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f), label = "tabScale"
+                )
+                Box(
                     Modifier.weight(1f)
-                        .clickable { onSelect(t) }
-                        .padding(vertical = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        Modifier.graphicsLayer {
-                            scaleX = scale; scaleY = scale
-                        }
                         .clip(RoundedCornerShape(50))
-                        .background(LippBlue.copy(0.15f * bgAlpha))
-                        .border(1.dp, LippBlue.copy(0.4f * bgAlpha), RoundedCornerShape(50))
-                        .padding(horizontal = if (active) 10.dp else 6.dp, vertical = 4.dp),
-                        contentAlignment = Alignment.Center
+                        .background(bgColor)
+                        .clickable { onSelect(t) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(t.icon, null, tint = if (active) LippBlue else LippDim,
-                            modifier = Modifier.size(if (active) 24.dp else 20.dp))
+                        Icon(t.icon, null, tint = textColor,
+                            modifier = Modifier.size(if (active) 20.dp else 18.dp))
+                        if (active) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(t.label, color = textColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
-                    Spacer(Modifier.height(2.dp))
-                    Text(t.label, color = if (active) LippBlue else LippDim,
-                        fontSize = 8.5.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
                 }
             }
         }

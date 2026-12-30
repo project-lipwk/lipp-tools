@@ -59,7 +59,7 @@ fun TweaksScreen() {
 
         
         ExpandCard(
-            "Crosshair Aim-Assist",
+            "Crosshair Dynamic",
             chOn,
             { enabled ->
                 if (enabled && !OverlayPerm.canDraw(ctx)) {
