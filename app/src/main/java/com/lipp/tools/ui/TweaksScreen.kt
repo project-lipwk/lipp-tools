@@ -39,6 +39,8 @@ fun TweaksScreen() {
     var mc by remember { mutableStateOf(prefs.grafikMc) }
     var mcLevel by remember { mutableStateOf(prefs.grafikMcLevel) }
     var mc_reset by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     fun requireShizuku(): Boolean {
         if (!ShizukuManager.isGranted()) {
@@ -58,7 +60,8 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { mouse = false; prefs.mouseTweaks = false; return@ExpandCard }
                 mouse = enabled; prefs.mouseTweaks = enabled
-                AdbTweaks.applyMouseSmooth(enabled)
+                pendingAction = { AdbTweaks.applyMouseSmooth(enabled) }
+                loading = true
             }
         ) {
             Text("Mouse smooth aktif saat toggle ON", color = LippDim, fontSize = 11.sp)
@@ -70,8 +73,11 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { sens = false; prefs.sensitivityDef = false; return@ExpandCard }
                 sens = enabled; prefs.sensitivityDef = enabled
-                AdbTweaks.setSensitivityLevel(5)
-                if (!enabled) AdbTweaks.revertSensitivity()
+                pendingAction = {
+                    if (enabled) AdbTweaks.setSensitivityLevel(5)
+                    else AdbTweaks.revertSensitivity()
+                }
+                loading = true
             }
         ) {
             Text("Sensitivity optimized via ADB", color = LippDim, fontSize = 11.sp)
@@ -83,7 +89,8 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { gfx = false; prefs.renderingGfx = false; return@ExpandCard }
                 gfx = enabled; prefs.renderingGfx = enabled
-                AdbTweaks.injectSmooth(enabled)
+                pendingAction = { AdbTweaks.injectSmooth(enabled) }
+                loading = true
             }
         ) {
             Text("FPS stabil + animasi ringan saat toggle ON", color = LippDim, fontSize = 11.sp)
@@ -95,7 +102,8 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { touch = false; prefs.touchManager = false; return@ExpandCard }
                 touch = enabled; prefs.touchManager = enabled
-                AdbTweaks.applyTouchResponsive(enabled)
+                pendingAction = { AdbTweaks.applyTouchResponsive(enabled) }
+                loading = true
             }
         ) {
             Text("Layar responsif tanpa delay saat toggle ON", color = LippDim, fontSize = 11.sp)
@@ -107,8 +115,11 @@ fun TweaksScreen() {
             { enabled ->
                 if (enabled && !requireShizuku()) { mc = false; prefs.grafikMc = false; return@ExpandCard }
                 mc = enabled; prefs.grafikMc = enabled
-                if (enabled) AdbTweaks.applyGrafikMc(mcLevel)
-                else AdbTweaks.revertGrafikMc()
+                pendingAction = {
+                    if (enabled) AdbTweaks.applyGrafikMc(mcLevel)
+                    else AdbTweaks.revertGrafikMc()
+                }
+                loading = true
             }
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -162,6 +173,12 @@ fun TweaksScreen() {
         }
 
         Spacer(Modifier.height(24.dp))
+    }
+
+    LoadingOverlay(visible = loading) {
+        loading = false
+        pendingAction?.invoke()
+        pendingAction = null
     }
 }
 
