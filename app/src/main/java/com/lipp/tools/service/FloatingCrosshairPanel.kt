@@ -287,8 +287,8 @@ class FloatingCrosshairPanel(
         lp.x = if (hasSaved) prefs.panelX else d(16)
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
-        // Klik ikon crosshair → toggle panel smooth
-        iconCrosshair.setOnClickListener {
+        // Toggle panel (fungsi)
+        fun togglePanel() {
             val expanding = panel.visibility == View.GONE
             prefs.panelExpanded = expanding
             if (expanding) {
@@ -339,6 +339,7 @@ class FloatingCrosshairPanel(
                 MotionEvent.ACTION_UP -> {
                     prefs.panelX = lp.x
                     prefs.panelY = lp.y
+                    if (!moved) togglePanel()
                     true
                 }
                 else -> false
