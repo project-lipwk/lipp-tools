@@ -220,7 +220,7 @@ fun ExpandCard(
         animationSpec = tween(280), label = "borderCol"
     )
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(cardBg)
             .border(1.dp, borderCol, RoundedCornerShape(16.dp))
