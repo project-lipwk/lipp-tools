@@ -165,18 +165,20 @@ fun TweaksScreen() {
                 }
             }
         }
-
-        ExpandCard(
-            "Reset All",
-            mc_reset,
-            { enabled ->
-                if (enabled && !requireShizuku()) { mc_reset = false; return@ExpandCard }
-                if (enabled) {
+        // Reset All: card tap-only (bukan toggle)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFF14161C))
+                .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(16.dp))
+                .clickable {
+                    if (!requireShizuku()) return@clickable
                     mouse = false; prefs.mouseTweaks = false
                     sens = false; prefs.sensitivityDef = false
                     gfx = false; prefs.renderingGfx = false
                     touch = false; prefs.touchManager = false
                     mc = false; prefs.grafikMc = false
+                    chOn = false; prefs.crosshairOn = false
                     if (ShizukuManager.isGranted()) {
                         AdbTweaks.revertMouse()
                         AdbTweaks.revertSensitivity()
@@ -186,12 +188,12 @@ fun TweaksScreen() {
                         AdbTweaks.cleanCache()
                     }
                     Booster.killBackground(ctx)
-                    Toast.makeText(ctx, "Semua pengaturan direset", Toast.LENGTH_SHORT).show()
-                }
-                mc_reset = false
-            }
+                    Toast.makeText(ctx, "Semua fitur direset", Toast.LENGTH_SHORT).show()
+                }.padding(14.dp)
         ) {
-            Text("Reset semua pengaturan di tab ini ke default", color = LippDim, fontSize = 11.sp)
+            Text("Reset All", color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text("Reset semua fitur di tab Feature ke default", color = LippDim, fontSize = 11.sp)
         }
 
         Spacer(Modifier.height(24.dp))
