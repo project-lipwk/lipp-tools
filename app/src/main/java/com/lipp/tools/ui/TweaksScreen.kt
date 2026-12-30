@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lipp.tools.service.OverlayService
+import com.lipp.tools.util.OverlayPerm
 import com.lipp.tools.shizuku.AdbTweaks
 import com.lipp.tools.shizuku.ShizukuManager
 import com.lipp.tools.util.Booster
@@ -32,6 +34,7 @@ fun TweaksScreen() {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
 
+    var chOn by remember { mutableStateOf(prefs.crosshairOn) }
     var mouse by remember { mutableStateOf(prefs.mouseTweaks) }
     var sens by remember { mutableStateOf(prefs.sensitivityDef) }
     var gfx by remember { mutableStateOf(prefs.renderingGfx) }
@@ -53,6 +56,25 @@ fun TweaksScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
+
+        
+        ExpandCard(
+            "Crosshair Aim-Assist",
+            chOn,
+            { enabled ->
+                if (enabled && !OverlayPerm.canDraw(ctx)) {
+                    Toast.makeText(ctx, "Overlay permission needed", Toast.LENGTH_LONG).show()
+                    OverlayPerm.request(ctx)
+                    chOn = false; prefs.crosshairOn = false; return@ExpandCard
+                }
+                chOn = enabled; prefs.crosshairOn = enabled
+                if (enabled) OverlayService.toggle(ctx, true)
+                OverlayService.refresh(ctx)
+                if (!enabled && !prefs.rogMonitor) OverlayService.toggle(ctx, false)
+            }
+        ) {
+            Text("External crosshair overlay aktif", color = LippDim, fontSize = 11.sp)
+        }
 
         ExpandCard(
             "Mouse Tweaks",

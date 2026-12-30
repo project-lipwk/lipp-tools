@@ -47,7 +47,6 @@ import kotlinx.coroutines.delay
 enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Default.Home),
     TWEAKS("Feature", Icons.Default.RocketLaunch),
-    VISUAL("Visual", Icons.Default.Bolt),
     LIBRARY("Library", Icons.Default.SportsEsports),
     MONITOR("SensiUp", Icons.Default.AspectRatio),
     SETTINGS("Profil", Icons.Default.Person),
@@ -156,7 +155,6 @@ class MainActivity : ComponentActivity() {
                             when (tab) {
                                 Tab.HOME -> HomeScreen()
                                 Tab.TWEAKS -> TweaksScreen()
-                                Tab.VISUAL -> VisualScreen()
                                 Tab.LIBRARY -> GameLibraryScreen()
                                 Tab.MONITOR -> SensiUpScreen()
                                 Tab.SETTINGS -> SettingsScreen(onLogout = {
