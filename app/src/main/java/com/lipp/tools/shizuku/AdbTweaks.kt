@@ -36,27 +36,20 @@ object AdbTweaks {
     }
 
     // Sensitivity 1..10: level 1-2 kalem, level 3-10 langsung licin maksimal
-    fun setSensitivityLevel(level: Int) {
-        val lv = level.coerceIn(1, 10)
-        val blocking = when (lv) {
-            1 -> 80
-            2 -> 40
-            else -> 0
-        }
-        // Level 3-10 ekstrem: 1.5 .. 6.0 (level 10 = 5x putaran lebih cepat)
-        val pointer = when {
-            lv == 1 -> 0.50f
-            lv == 2 -> 1.00f
-            else -> 1.50f + (lv - 3) * 0.65f
-        }
-        ShizukuManager.execQuiet("settings put secure touch_blocking_period $blocking")
-        ShizukuManager.execQuiet("settings put system pointer_speed $pointer")
-        ShizukuManager.execQuiet("settings put system touch_major_min 1")
+    fun setSensitivityLevel(level: Int = 5) {
+        try {
+            val speed = (level.coerceIn(1, 10) * 5) + 15
+            ShizukuManager.exec("settings put system pointer_speed $speed")
+            ShizukuManager.exec("settings put secure touch_slop 0")
+            ShizukuManager.exec("settings put secure touch_blocking_period 0")
+        } catch (_: Throwable) {}
     }
     fun revertSensitivity() {
-        ShizukuManager.execQuiet("settings delete secure touch_blocking_period")
-        ShizukuManager.execQuiet("settings delete system pointer_speed")
-        ShizukuManager.execQuiet("settings delete system touch_major_min")
+        try {
+            ShizukuManager.exec("settings put system pointer_speed 0")
+            ShizukuManager.exec("settings put secure touch_slop 8")
+            ShizukuManager.exec("settings put secure touch_blocking_period 400")
+        } catch (_: Throwable) {}
     }
 
 
@@ -230,12 +223,14 @@ object AdbTweaks {
     fun applyMouseSmooth(enable: Boolean): String {
         return try {
             if (enable) {
-                ShizukuManager.exec("settings put system pointer_speed 20")
-                ShizukuManager.exec("settings put secure mouse_gesture_sensitivity 20")
+                ShizukuManager.exec("settings put system pointer_speed 30")
+                ShizukuManager.exec("settings put secure mouse_gesture_sensitivity 30")
+                ShizukuManager.exec("settings put system mouse_sensitivity 30")
                 "Mouse smooth ON"
             } else {
                 ShizukuManager.exec("settings put system pointer_speed 0")
                 ShizukuManager.exec("settings delete secure mouse_gesture_sensitivity")
+                ShizukuManager.exec("settings delete system mouse_sensitivity")
                 "Mouse smooth OFF"
             }
         } catch (e: Throwable) { "Gagal: ${e.message}" }
