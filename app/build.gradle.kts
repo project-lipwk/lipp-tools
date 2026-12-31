@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "com.lipp.tools"
+    namespace = "com.novax.pro"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.lipp.tools"
+        applicationId = "com.novax.pro"
         minSdk = 26
         targetSdk = 34
         versionCode = 1
