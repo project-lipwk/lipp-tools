@@ -190,7 +190,8 @@ class MainActivity : ComponentActivity() {
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pagerState,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            userScrollEnabled = false
                         ) { page ->
                             when (tabs[page]) {
                                 Tab.HOME -> HomeScreen()
