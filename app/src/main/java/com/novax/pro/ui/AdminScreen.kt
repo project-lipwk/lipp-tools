@@ -65,6 +65,7 @@ fun AdminScreen() {
     }
 
     var keys by remember { mutableStateOf(License.allGeneratedByOwner(ctx, myKey)) }
+    var currentId by remember { mutableStateOf(randomId()) }
     var latest by remember { mutableStateOf<Pair<String, String>?>(null) }
     var role by remember { mutableStateOf(allowedRoles.firstOrNull()?.first ?: KeyRole.MEMBER) }
     var duration by remember { mutableStateOf<Int?>(null) }
@@ -288,7 +289,7 @@ fun AdminScreen() {
                     } else {
                         License.makeShortKey(role)
                     }
-                    val idStr = remember { randomId() }
+                    val idStr = currentId; currentId = randomId()
                     val devIndex = if (role == KeyRole.DEVELOPER) {
                         License.allGenerated(ctx).count { it.role == KeyRole.DEVELOPER } + 1
                     } else 0
