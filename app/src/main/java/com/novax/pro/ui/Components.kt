@@ -57,9 +57,9 @@ fun TopHeader() {
 
     // Status chip berdasarkan accessMode
     val (statusText, statusColor) = when (accessMode) {
-        "root" -> if (rootOk) "Root ON" to Color(0xFF4CAF50) else "Root OFF" to Color(0xFFE53935)
-        "wireless" -> "Wireless" to Color(0xFFFFB300)
-        else -> if (shizukuOn) "Shizuku ON" to Color(0xFF4CAF50) else "Shizuku OFF" to Color(0xFFE53935)
+        "root" -> "Pilih Akses" to if (rootOk) Color(0xFF4CAF50) else Color(0xFFE53935)
+        "wireless" -> "Pilih Akses" to Color(0xFFFFB300)
+        else -> "Pilih Akses" to if (shizukuOn) Color(0xFF4CAF50) else Color(0xFFE53935)
     }
 
     Box {
@@ -94,7 +94,7 @@ fun TopHeader() {
             }
         }
         // Dropdown menu mode akses
-        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }, offset = androidx.compose.ui.unit.DpOffset((-120).dp, 0.dp)) {
             DropdownMenuItem(
                 text = { Text("Via Shizuku", color = LippText) },
                 onClick = {

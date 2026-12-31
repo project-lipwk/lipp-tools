@@ -288,7 +288,7 @@ fun AdminScreen() {
                     } else {
                         License.makeShortKey(role)
                     }
-                    val idStr = randomId()
+                    val idStr = remember { randomId() }
                     val devIndex = if (role == KeyRole.DEVELOPER) {
                         License.allGenerated(ctx).count { it.role == KeyRole.DEVELOPER } + 1
                     } else 0

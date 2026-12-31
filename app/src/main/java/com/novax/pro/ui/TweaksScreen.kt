@@ -62,6 +62,22 @@ fun TweaksScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopHeader()
 
+
+        // Card Resolution
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFF14161C))
+                .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(16.dp))
+                .clickable { showResDialog = true }
+                .padding(14.dp)
+        ) {
+            Text("Resolution", color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text("Ubah resolusi & density layar", color = LippDim, fontSize = 11.sp)
+        }
+
+
         
         ExpandCard(
             "Crosshair Dynamic",
@@ -201,21 +217,6 @@ fun TweaksScreen() {
             Text("Reset semua fitur di tab Feature ke default", color = LippDim, fontSize = 11.sp)
         }
 
-
-        // Card Resolution
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xFF14161C))
-                .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(16.dp))
-                .clickable { showResDialog = true }
-                .padding(14.dp)
-        ) {
-            Text("Resolution", color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(4.dp))
-            Text("Ubah resolusi & density layar", color = LippDim, fontSize = 11.sp)
-        }
-
         Spacer(Modifier.height(24.dp))
     }
 
@@ -299,24 +300,20 @@ fun ExpandCard(
 
 @Composable
 fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
-    val trackColor by animateColorAsState(
+    val bgColor by androidx.compose.animation.animateColorAsState(
         targetValue = if (checked) LocalAccent.current else Color(0xFF2A2A31),
-        animationSpec = tween(220), label = "trackColor"
+        animationSpec = androidx.compose.animation.core.tween(180), label = "bg"
     )
-    val thumbColor by animateColorAsState(
-        targetValue = if (checked) Color.White else LocalAccent.current,
-        animationSpec = tween(220), label = "thumbColor"
-    )
-    Switch(
-        checked = checked,
-        onCheckedChange = onChecked,
-        colors = SwitchDefaults.colors(
-            checkedThumbColor = thumbColor,
-            checkedTrackColor = trackColor,
-            uncheckedThumbColor = thumbColor,
-            uncheckedTrackColor = trackColor,
-            uncheckedBorderColor = Color.Transparent,
-            checkedBorderColor = Color.Transparent
-        )
-    )
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(bgColor)
+            .clickable { onChecked(!checked) }
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(if (checked) "ON" else "OFF",
+            color = if (checked) Color.White else Color(0xFFB0B3C0),
+            fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
 }
