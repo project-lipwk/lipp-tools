@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,28 +42,99 @@ fun TopHeader() {
     val prefs = remember { Prefs(ctx) }
     val licenseId = prefs.licenseId.ifEmpty { "—" }
 
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.ic_lipp_logo),
-            contentDescription = "Nova X Logo",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp))
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text("Nova X", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text("V.1.1", color = LippDim, fontSize = 11.sp)
+    var shizukuOn by remember { mutableStateOf(com.novax.pro.shizuku.ShizukuManager.isGranted()) }
+    var rootOk by remember { mutableStateOf(com.novax.pro.util.RootManager.isRootAvailable()) }
+    var accessMode by remember { mutableStateOf(prefs.accessMode) }
+    var showMenu by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            shizukuOn = com.novax.pro.shizuku.ShizukuManager.isGranted()
+            delay(1000)
         }
-        Box(
-            Modifier.clip(RoundedCornerShape(50))
-                .background(Color(0xFF1E2028))
-                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(50))
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+    }
+
+    // Status chip berdasarkan accessMode
+    val (statusText, statusColor) = when (accessMode) {
+        "root" -> if (rootOk) "Root ON" to Color(0xFF4CAF50) else "Root OFF" to Color(0xFFE53935)
+        "wireless" -> "Wireless" to Color(0xFFFFB300)
+        else -> if (shizukuOn) "Shizuku ON" to Color(0xFF4CAF50) else "Shizuku OFF" to Color(0xFFE53935)
+    }
+
+    Box {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("ID: $licenseId", color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Image(
+                painter = painterResource(id = R.drawable.ic_lipp_logo),
+                contentDescription = "Nova X Logo",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp))
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Nova X", color = LippText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text("V.1.1", color = LippDim, fontSize = 11.sp)
+            }
+            // Chip status akses (klik → dropdown)
+            Box(
+                Modifier.clip(RoundedCornerShape(50))
+                    .background(Color(0xFF1E2028))
+                    .border(1.dp, statusColor.copy(0.5f), RoundedCornerShape(50))
+                    .clickable { showMenu = !showMenu }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(statusColor))
+                    Spacer(Modifier.width(6.dp))
+                    Text(statusText, color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        // Dropdown menu mode akses
+        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+            DropdownMenuItem(
+                text = { Text("Via Shizuku", color = LippText) },
+                onClick = {
+                    prefs.accessMode = "shizuku"
+                    accessMode = "shizuku"
+                    showMenu = false
+                    try {
+                        val i = ctx.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                        if (i != null) ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        else ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (_: Throwable) {}
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Via Root", color = LippText) },
+                onClick = {
+                    showMenu = false
+                    if (com.novax.pro.util.RootManager.isRootAvailable()) {
+                        prefs.accessMode = "root"
+                        accessMode = "root"
+                    } else {
+                        android.widget.Toast.makeText(ctx, "Root access not available", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Via Wireless Debugging", color = LippText) },
+                onClick = {
+                    prefs.accessMode = "wireless"
+                    accessMode = "wireless"
+                    showMenu = false
+                    try {
+                        ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (_: Throwable) {
+                        try {
+                            ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        } catch (_: Throwable) {}
+                    }
+                }
+            )
         }
     }
 }

@@ -217,4 +217,8 @@ class Prefs(ctx: Context) {
     var backgroundUri: String
         get() = sp.getString("backgroundUri", "") ?: ""
         set(v) = sp.edit().putString("backgroundUri", v).apply()
+
+    var accessMode: String
+        get() = sp.getString("accessMode", "shizuku") ?: "shizuku"
+        set(v) = sp.edit().putString("accessMode", v).apply()
 }
