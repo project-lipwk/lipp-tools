@@ -179,6 +179,17 @@ class MainActivity : ComponentActivity() {
                             pagerState.animateScrollToPage(idx)
                         }
                     }
+                    fun goToTab(newTab: Tab) {
+                        val idx = tabs.indexOf(newTab)
+                        if (idx < 0) return
+                        tab = newTab
+                        scope.launch {
+                            pagerState.animateScrollToPage(
+                                page = idx,
+                                animationSpec = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(pagerState).snapAnimationSpec
+                            )
+                        }
+                    }
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pagerState,
@@ -198,9 +209,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         BottomBar(tab, tabs) { newTab ->
-                            tab = newTab
-                            val idx = tabs.indexOf(newTab)
-                            if (idx >= 0) scope.launch { pagerState.animateScrollToPage(idx) }
+                            goToTab(newTab)
                         }
                     }
                 }
@@ -240,9 +249,9 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
 
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(20.dp))
             .background(Color(0xCC0E1016))
-            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
+            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp))
             .padding(6.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -270,7 +279,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                 ) {
                     Box(
                         Modifier.size(if (active) 42.dp else 34.dp)
-                            .clip(RoundedCornerShape(50))
+                            .clip(RoundedCornerShape(20.dp))
                             .background(bgColor)
                             .then(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }),
                         contentAlignment = Alignment.Center
