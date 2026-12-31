@@ -184,10 +184,7 @@ class MainActivity : ComponentActivity() {
                         if (idx < 0) return
                         tab = newTab
                         scope.launch {
-                            pagerState.animateScrollToPage(
-                                page = idx,
-                                animationSpec = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(pagerState).snapAnimationSpec
-                            )
+                            pagerState.animateScrollToPage(idx)
                         }
                     }
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
