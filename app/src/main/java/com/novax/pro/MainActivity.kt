@@ -244,18 +244,17 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
     val accent = com.novax.pro.ui.LocalAccent.current
 
-    // Liquid glass background: gradient + border
     val glass = Brush.verticalGradient(listOf(
         Color(0x33FFFFFF), Color(0x11FFFFFF), Color(0x05FFFFFF)
     ))
 
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(20.dp))
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(16.dp))
             .background(glass)
-            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(20.dp))
+            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(16.dp))
             .background(Color(0xCC0E1016))
-            .padding(4.dp)
+            .padding(3.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
@@ -272,21 +271,17 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                 )
                 Column(
                     Modifier.weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(bgColor)
                         .clickable { onSelect(t) }
-                        .padding(vertical = 6.dp),
+                        .padding(vertical = 4.dp, horizontal = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(
-                        Modifier.size(32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(t.icon, null, tint = fgColor, modifier = Modifier.size(20.dp))
+                    Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
+                        Icon(t.icon, null, tint = fgColor, modifier = Modifier.size(18.dp))
                     }
-                    // Label cuma muncul saat tab aktif
                     if (active) {
-                        Text(t.label, color = fgColor, fontSize = 9.sp,
+                        Text(t.label, color = fgColor, fontSize = 8.sp,
                             fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
