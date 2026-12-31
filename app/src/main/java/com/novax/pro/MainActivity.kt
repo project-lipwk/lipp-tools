@@ -249,7 +249,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
             .clip(RoundedCornerShape(20.dp))
             .background(Color(0xCC0E1016))
             .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp))
-            .padding(6.dp)
+            .padding(4.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
@@ -275,19 +275,19 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
-                        Modifier.size(if (active) 42.dp else 34.dp)
+                        Modifier.size(if (active) 36.dp else 28.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(bgColor)
                             .then(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(t.icon, null, tint = fgColor,
-                            modifier = Modifier.size(if (active) 22.dp else 20.dp))
+                            modifier = Modifier.size(if (active) 20.dp else 18.dp))
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(t.label,
                         color = if (active) accent else Color(0xFFB0B3C0),
-                        fontSize = 9.sp,
+                        fontSize = 8.5.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1)
                 }
