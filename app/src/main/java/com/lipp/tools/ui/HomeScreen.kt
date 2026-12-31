@@ -343,14 +343,15 @@ private fun ConsoleShell() {
 private fun TampilanPicker(ctx: android.content.Context, prefs: com.lipp.tools.util.Prefs) {
     var accent by remember { mutableStateOf(prefs.uiAccentColor) }
     var bgUri by remember { mutableStateOf(prefs.backgroundUri) }
-    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            prefs.backgroundUri = uri.toString()
-            bgUri = uri.toString()
+    val picker: androidx.activity.result.ActivityResultLauncher<String> =
+        androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.GetContent()
+        ) { uri: android.net.Uri? ->
+            if (uri != null) {
+                prefs.backgroundUri = uri.toString()
+                bgUri = uri.toString()
+            }
         }
-    }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp)
         .clip(RoundedCornerShape(16.dp)).background(Color(0xFF14161C))
