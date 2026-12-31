@@ -219,7 +219,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
             .background(Color(0xCC0E1016))
             .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
             .pointerInput(tabs, current) {
-                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                detectHorizontalDragGestures(
                     onDragStart = { dragAccum = 0f },
                     onHorizontalDrag = { _, dragAmount ->
                         dragAccum += dragAmount
