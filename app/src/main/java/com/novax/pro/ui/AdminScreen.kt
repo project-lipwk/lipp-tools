@@ -43,6 +43,7 @@ fun roleLabel(role: KeyRole): String =
 
 @Composable
 fun AdminScreen() {
+    val acc = com.novax.pro.ui.LocalAccent.current
     val acc = LocalAccent.current
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
@@ -553,9 +554,9 @@ fun KeyListRow(
             Text(kd.key, color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text("ID: ${kd.id.ifEmpty { "—" }} · ${roleLabel(kd.role)} · $expLabel", color = LippDim, fontSize = 9.sp)
         }
-        Box(Modifier.clip(RoundedCornerShape(50)).background(acc.copy(0.2f))
+        Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue.copy(0.2f))
             .clickable { onEdit() }.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            Icon(Icons.Default.Edit, null, tint = acc, modifier = Modifier.size(14.dp))
+            Icon(Icons.Default.Edit, null, tint = LippBlue, modifier = Modifier.size(14.dp))
         }
         Spacer(Modifier.width(4.dp))
         Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0x33FF0000))
