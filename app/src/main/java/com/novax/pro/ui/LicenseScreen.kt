@@ -172,7 +172,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
         Spacer(Modifier.height(24.dp))
         Box(
             Modifier.size(120.dp).clip(RoundedCornerShape(24.dp))
-                .background(Brush.verticalGradient(listOf(Color(0x22FFFFFF), Color(0x05FFFFFF))))
+                .background(Color(0xFF14161C))
                 .border(1.dp, LippBlue.copy(0.4f), RoundedCornerShape(24.dp)),
             contentAlignment = Alignment.Center
         ) {

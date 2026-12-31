@@ -262,7 +262,7 @@ private fun ConsoleShell() {
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
             Spacer(Modifier.weight(1f))
             // Tombol Clear
-            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0x22FFFFFF))
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF2A2A31))
                 .clickable { output = emptyList() }
                 .padding(horizontal = 10.dp, vertical = 4.dp)) {
                 Text("CLEAR", color = LippText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
