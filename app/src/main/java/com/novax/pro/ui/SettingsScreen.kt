@@ -111,7 +111,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             Divider2()
             InfoRow2("Expired", expiryText)
             Divider2()
-            InfoRow2("License", licenseLabel, valueColor = if (licenseLabel == "PERMANEN") Color(0xFF4CAF50) else acc)
+            InfoRow2("License", licenseLabel, valueColor = if (licenseLabel == "PERMANEN") Color(0xFF4CAF50) else LippBlue)
         }
 
         // ===== LOGOUT =====
@@ -151,7 +151,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
                 )
             }
             if (alive && !granted) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(acc)
+                Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue)
                     .clickable { ShizukuManager.requestPermission() }
                     .padding(horizontal = 14.dp, vertical = 8.dp)) {
                     Text("GRANT", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
