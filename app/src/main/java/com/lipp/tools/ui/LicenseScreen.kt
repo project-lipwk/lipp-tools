@@ -54,7 +54,7 @@ fun LicenseScreen(onValid: (remember: Boolean) -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(LippDark).padding(24.dp),
+        Modifier.fillMaxSize().background(Color.Transparent).padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

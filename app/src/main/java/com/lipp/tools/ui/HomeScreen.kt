@@ -31,6 +31,7 @@ import java.net.InetAddress
 @Composable
 fun HomeScreen() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    val acc = LocalAccent.current
     val prefs = remember { com.lipp.tools.util.Prefs(ctx) }
     var cpuPct by remember { mutableStateOf(0) }
     var cpuTemp by remember { mutableStateOf("N/A") }
@@ -65,7 +66,7 @@ fun HomeScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         TopHeader()
         Spacer(Modifier.height(8.dp))
-        Text("PEMANTAUAN REAL-TIME", color = LippBlue, fontSize = 11.sp, letterSpacing = 2.sp,
+        Text("PEMANTAUAN REAL-TIME", color = acc, fontSize = 11.sp, letterSpacing = 2.sp,
             fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
         Spacer(Modifier.height(10.dp))
 
@@ -89,7 +90,7 @@ fun HomeScreen() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Grafik CPU", color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f))
-                Text("$cpuPct%", color = LippBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("$cpuPct%", color = acc, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(10.dp))
             CpuGraph(cpuHistory, Modifier.fillMaxWidth().height(140.dp))

@@ -32,6 +32,7 @@ import com.lipp.tools.util.Prefs
 @Composable
 fun TweaksScreen() {
     val ctx = LocalContext.current
+    val acc = LocalAccent.current
     val prefs = remember { Prefs(ctx) }
 
     var chOn by remember { mutableStateOf(prefs.crosshairOn) }
@@ -149,8 +150,8 @@ fun TweaksScreen() {
                     val sel = mcLevel == lvl
                     Box(
                         Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(8.dp))
-                            .background(if (sel) LippBlue.copy(0.2f) else Color(0x22FFFFFF))
-                            .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(8.dp))
+                            .background(if (sel) acc.copy(0.2f) else Color(0x22FFFFFF))
+                            .border(1.5.dp, if (sel) acc else Color(0x22FFFFFF), RoundedCornerShape(8.dp))
                             .clickable {
                                 mcLevel = lvl
                                 prefs.grafikMcLevel = lvl
@@ -159,7 +160,7 @@ fun TweaksScreen() {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(if (lvl == 1) "Level 1 · Kotak" else "Level 2 · Ekstrem",
-                            color = if (sel) LippBlue else LippText,
+                            color = if (sel) acc else LippText,
                             fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -218,7 +219,7 @@ fun ExpandCard(
         animationSpec = tween(280), label = "cardBg"
     )
     val borderCol by animateColorAsState(
-        targetValue = if (checked) LippBlue.copy(0.55f) else Color(0x22FFFFFF),
+        targetValue = if (checked) LocalAccent.current.copy(0.55f) else Color(0x22FFFFFF),
         animationSpec = tween(280), label = "borderCol"
     )
     Column(
@@ -244,11 +245,11 @@ fun ExpandCard(
 @Composable
 fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
     val trackColor by animateColorAsState(
-        targetValue = if (checked) LippBlue else Color(0xFF2A2A31),
+        targetValue = if (checked) LocalAccent.current else Color(0xFF2A2A31),
         animationSpec = tween(220), label = "trackColor"
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked) Color.White else LippBlue,
+        targetValue = if (checked) Color.White else LocalAccent.current,
         animationSpec = tween(220), label = "thumbColor"
     )
     Switch(

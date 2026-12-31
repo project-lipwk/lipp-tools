@@ -120,7 +120,7 @@ fun AdminScreen() {
         refresh()
     }
 
-    Column(Modifier.fillMaxSize().background(LippDark).verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Color.Transparent).verticalScroll(rememberScrollState()).padding(16.dp)) {
         Column {
             Text("ADMIN PANEL", color = LippBlue, fontSize = 12.sp, letterSpacing = 3.sp)
             Text("License Generator", color = LippText, fontSize = 22.sp, fontWeight = FontWeight.Bold)

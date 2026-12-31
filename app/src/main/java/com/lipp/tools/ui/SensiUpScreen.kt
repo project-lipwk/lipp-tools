@@ -37,6 +37,7 @@ data class ResPreset(val name: String, val w: Int, val h: Int, val dpi: Int)
 
 @Composable
 fun SensiUpScreen() {
+    val acc = LocalAccent.current
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val dm = ctx.resources.displayMetrics
@@ -121,12 +122,12 @@ fun SensiUpScreen() {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(LippBlue.copy(0.18f)),
+                    Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(acc.copy(0.18f)),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Default.AspectRatio, null, tint = LippBlue, modifier = Modifier.size(22.dp)) }
+                ) { Icon(Icons.Default.AspectRatio, null, tint = acc, modifier = Modifier.size(22.dp)) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Resolution Engine", color = LippBlue, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Resolution Engine", color = acc, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text("Ubah resolusi & DPI via Shizuku (ADB shell)", color = LippDim, fontSize = 11.sp)
                 }
             }
@@ -147,10 +148,10 @@ fun SensiUpScreen() {
                     .clickable { showPreset = !showPreset }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Preset Resolution", color = LippBlue, fontSize = 14.sp,
+                Text("Preset Resolution", color = acc, fontSize = 14.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Icon(if (showPreset) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    null, tint = LippBlue)
+                    null, tint = acc)
             }
             if (showPreset) {
                 Spacer(Modifier.height(6.dp))
@@ -170,9 +171,9 @@ fun SensiUpScreen() {
                             Text("${p.w} × ${p.h} · ${p.dpi} dpi", color = LippDim, fontSize = 10.sp)
                         }
                         if (p.name == "Original HP") {
-                            Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue.copy(0.2f))
+                            Box(Modifier.clip(RoundedCornerShape(50)).background(acc.copy(0.2f))
                                 .padding(horizontal = 8.dp, vertical = 3.dp)) {
-                                Text("DEFAULT", color = LippBlue, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                Text("DEFAULT", color = acc, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Icon(Icons.Default.ChevronRight, null, tint = LippDim)
@@ -182,7 +183,7 @@ fun SensiUpScreen() {
 
             Spacer(Modifier.height(14.dp))
 
-            Text("Setup Resolution", color = LippBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text("Setup Resolution", color = acc, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ResField(w, { w = it }, "W", Modifier.weight(1f))
@@ -197,13 +198,13 @@ fun SensiUpScreen() {
                 Box(
                     Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(50))
                         .background(Color(0xFF232329))
-                        .border(1.dp, LippBlue.copy(0.4f), RoundedCornerShape(50))
+                        .border(1.dp, acc.copy(0.4f), RoundedCornerShape(50))
                         .clickable {
                             w = origW.toString(); h = origH.toString(); dpi = origDpi.toString()
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Pakai Default HP", color = LippBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Pakai Default HP", color = acc, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -211,7 +212,7 @@ fun SensiUpScreen() {
 
             Box(
                 Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(50))
-                    .background(LippBlue)
+                    .background(acc)
                     .clickable {
                         val iw = w.toIntOrNull(); val ih = h.toIntOrNull(); val id = dpi.toIntOrNull()
                         if (iw == null || ih == null || id == null) {
