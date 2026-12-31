@@ -160,7 +160,7 @@ class MainActivity : ComponentActivity() {
                 } else {
                     var tab by remember { mutableStateOf(Tab.HOME) }
                     val tabs = if (isAdmin) Tab.values().toList() else Tab.values().filter { it != Tab.ADMIN }
-                    Column(Modifier.fillMaxSize().background(LippDark)) {
+                    Column(Modifier.fillMaxSize().background(Color.Transparent)) {
                         Box(Modifier.weight(1f)) {
                             when (tab) {
                                 Tab.HOME -> HomeScreen()
@@ -209,27 +209,17 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
-    val pagerState = rememberPagerState(pageCount = { tabs.size })
-    val scope = rememberCoroutineScope()
     val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
     val accent = com.lipp.tools.ui.LocalAccent.current
-
-    // Sinkronkan swipe pager → tab selection
-    LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage != currentIdx) onSelect(tabs[pagerState.currentPage])
-    }
-    LaunchedEffect(currentIdx) {
-        if (pagerState.currentPage != currentIdx) pagerState.animateScrollToPage(currentIdx)
-    }
-
     var dragAccum by remember { mutableStateOf(0f) }
+
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color(0xFF0E1016))
+            .background(Color(0xCC0E1016))
             .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
             .pointerInput(tabs, current) {
-                detectHorizontalDragGestures(
+                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
                     onDragStart = { dragAccum = 0f },
                     onHorizontalDrag = { _, dragAmount ->
                         dragAccum += dragAmount
@@ -251,37 +241,26 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
-                val bgColor by animateColorAsState(
-                    targetValue = if (active) accent else Color.Transparent,
-                    animationSpec = tween(280), label = "tabBg"
-                )
-                val textColor by animateColorAsState(
-                    targetValue = if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0),
-                    animationSpec = tween(280), label = "tabText"
-                )
-                val scale by animateFloatAsState(
-                    targetValue = if (active) 1f else 0.85f,
-                    animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f), label = "tabScale"
-                )
-                Box(
-                    Modifier.weight(1f)
-                        .clip(RoundedCornerShape(50))
-                        .background(bgColor)
-                        .clickable { onSelect(t) }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
+                Column(
+                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(
-                        Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
-                        verticalAlignment = Alignment.CenterVertically
+                    Box(
+                        Modifier.size(if (active) 40.dp else 32.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(if (active) accent else Color.Transparent),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(t.icon, null, tint = textColor,
-                            modifier = Modifier.size(if (active) 20.dp else 18.dp))
-                        if (active) {
-                            Spacer(Modifier.width(6.dp))
-                            Text(t.label, color = textColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
+                        Icon(t.icon, null,
+                            tint = if (active) Color.White else Color(0xFFB0B3C0),
+                            modifier = Modifier.size(if (active) 22.dp else 20.dp))
                     }
+                    Spacer(Modifier.height(2.dp))
+                    Text(t.label,
+                        color = if (active) accent else Color(0xFFB0B3C0),
+                        fontSize = 9.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = 1)
                 }
             }
         }

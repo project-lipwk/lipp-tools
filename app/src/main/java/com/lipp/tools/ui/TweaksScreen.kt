@@ -191,7 +191,7 @@ fun TweaksScreen() {
                     Toast.makeText(ctx, "Semua fitur direset", Toast.LENGTH_SHORT).show()
                 }.padding(14.dp)
         ) {
-            Text("Reset All", color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("Reset All", color = Color(0xFFE53935), fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text("Reset semua fitur di tab Feature ke default", color = LippDim, fontSize = 11.sp)
         }
@@ -229,7 +229,7 @@ fun ExpandCard(
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = LippBlue, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            Text(title, color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f))
             Spacer(Modifier.width(10.dp))
             AnimatedToggle(checked = checked, onChecked = onChecked)

@@ -71,7 +71,7 @@ fun LippTheme(content: @Composable () -> Unit) {
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
-                    Box(Modifier.fillMaxSize().background(LippDark))
+                    Box(Modifier.fillMaxSize().background(Color.Transparent))
                 }
                 content()
             }
