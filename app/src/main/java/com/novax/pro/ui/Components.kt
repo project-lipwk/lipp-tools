@@ -201,7 +201,7 @@ fun BubbleAppear(content: @Composable () -> Unit) {
         animationSpec = androidx.compose.animation.core.tween(280),
         label = "bAlpha"
     )
-    Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale; this.alpha = alpha }) {
+    Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale; alpha = alpha }) {
         content()
     }
 }
