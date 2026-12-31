@@ -244,45 +244,49 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
     val accent = com.novax.pro.ui.LocalAccent.current
 
-    val glass = Brush.verticalGradient(listOf(
-        Color(0x33FFFFFF), Color(0x11FFFFFF), Color(0x05FFFFFF)
-    ))
-
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(glass)
-            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(50))
             .background(Color(0xCC0E1016))
-            .padding(3.dp)
+            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
+            .padding(6.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
+                // Animasi smooth: scale + warna (weight tetap 1f biar gak lag)
                 val bgColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (active) accent.copy(0.25f) else Color.Transparent,
-                    animationSpec = androidx.compose.animation.core.tween(180),
-                    label = "bg"
+                    targetValue = if (active) accent else Color.Transparent,
+                    animationSpec = androidx.compose.animation.core.tween(220), label = "bg"
                 )
                 val fgColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (active) accent else Color(0xFFB0B3C0),
-                    animationSpec = androidx.compose.animation.core.tween(180),
-                    label = "fg"
+                    targetValue = if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0),
+                    animationSpec = androidx.compose.animation.core.tween(220), label = "fg"
                 )
-                Column(
-                    Modifier.weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                val scale by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (active) 1f else 0.88f,
+                    animationSpec = androidx.compose.animation.core.tween(200), label = "sc"
+                )
+                Box(
+                    Modifier.weight(if (active) 1.35f else 1f)
+                        .clip(RoundedCornerShape(50))
                         .background(bgColor)
                         .clickable { onSelect(t) }
-                        .padding(vertical = 4.dp, horizontal = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
-                        Icon(t.icon, null, tint = fgColor, modifier = Modifier.size(18.dp))
-                    }
-                    if (active) {
-                        Text(t.label, color = fgColor, fontSize = 8.sp,
-                            fontWeight = FontWeight.Bold, maxLines = 1)
+                    Row(
+                        Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(t.icon, null, tint = fgColor,
+                            modifier = Modifier.size(if (active) 20.dp else 18.dp))
+                        if (active) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(t.label, color = fgColor, fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
                     }
                 }
             }
