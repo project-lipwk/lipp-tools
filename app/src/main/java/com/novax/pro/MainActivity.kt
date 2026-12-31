@@ -245,7 +245,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val accent = com.novax.pro.ui.LocalAccent.current
 
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(50))
             .background(Color(0xCC0E1016))
             .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
