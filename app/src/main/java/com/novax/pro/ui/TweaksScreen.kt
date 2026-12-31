@@ -278,6 +278,7 @@ fun ExpandCard(
         targetValue = if (checked) LocalAccent.current.copy(0.55f) else Color(0x22FFFFFF),
         animationSpec = tween(280), label = "borderCol"
     )
+    com.novax.pro.ui.BubbleAppear {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -296,6 +297,7 @@ fun ExpandCard(
             content()
         }
     }
+}
 }
 
 @Composable

@@ -109,6 +109,7 @@ fun HomeScreen() {
 @Composable
 private fun MonitorCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
                         mod: Modifier, showBar: Boolean = false, barPct: Float = 0f) {
+    com.novax.pro.ui.BubbleAppear {
     Column(mod.clip(RoundedCornerShape(16.dp)).background(Color(0xFF14161C))
         .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(16.dp)).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -125,6 +126,7 @@ private fun MonitorCard(label: String, value: String, icon: androidx.compose.ui.
             }
         }
     }
+}
 }
 
 @Composable
