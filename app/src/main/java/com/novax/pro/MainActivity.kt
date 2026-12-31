@@ -58,7 +58,6 @@ enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Default.Home),
     TWEAKS("Optimasi", Icons.Default.Tune),
     LIBRARY("Library", Icons.Default.SportsEsports),
-    MONITOR("SensiUp", Icons.Default.AspectRatio),
     SETTINGS("Profil", Icons.Default.Person),
     ADMIN("Admin", Icons.Default.AdminPanelSettings)
 }
@@ -197,7 +196,6 @@ class MainActivity : ComponentActivity() {
                                 Tab.HOME -> HomeScreen()
                                 Tab.TWEAKS -> TweaksScreen()
                                 Tab.LIBRARY -> GameLibraryScreen()
-                                Tab.MONITOR -> SensiUpScreen()
                                 Tab.SETTINGS -> SettingsScreen(onLogout = {
                                     licensed = false
                                     isAdmin = false
