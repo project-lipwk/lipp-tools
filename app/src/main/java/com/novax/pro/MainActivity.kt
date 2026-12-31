@@ -244,52 +244,51 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
     val accent = com.novax.pro.ui.LocalAccent.current
 
+    // Liquid glass background: gradient + border
+    val glass = Brush.verticalGradient(listOf(
+        Color(0x33FFFFFF), Color(0x11FFFFFF), Color(0x05FFFFFF)
+    ))
+
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(20.dp))
+            .background(glass)
+            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(20.dp))
             .background(Color(0xCC0E1016))
-            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp))
             .padding(4.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
-                // Animasi ringan: scale + warna (bukan weight)
-                val scale by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (active) 1f else 0.85f,
-                    animationSpec = androidx.compose.animation.core.tween(180),
-                    label = "s"
-                )
                 val bgColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (active) accent else Color.Transparent,
-                    animationSpec = androidx.compose.animation.core.tween(200),
+                    targetValue = if (active) accent.copy(0.25f) else Color.Transparent,
+                    animationSpec = androidx.compose.animation.core.tween(180),
                     label = "bg"
                 )
                 val fgColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (active) Color.White else Color(0xFFB0B3C0),
-                    animationSpec = androidx.compose.animation.core.tween(200),
+                    targetValue = if (active) accent else Color(0xFFB0B3C0),
+                    animationSpec = androidx.compose.animation.core.tween(180),
                     label = "fg"
                 )
                 Column(
-                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
+                    Modifier.weight(1f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(bgColor)
+                        .clickable { onSelect(t) }
+                        .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
-                        Modifier.size(if (active) 36.dp else 28.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(bgColor)
-                            .then(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }),
+                        Modifier.size(32.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(t.icon, null, tint = fgColor,
-                            modifier = Modifier.size(if (active) 20.dp else 18.dp))
+                        Icon(t.icon, null, tint = fgColor, modifier = Modifier.size(20.dp))
                     }
-                    Spacer(Modifier.height(2.dp))
-                    Text(t.label,
-                        color = if (active) accent else Color(0xFFB0B3C0),
-                        fontSize = 8.5.sp,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                        maxLines = 1)
+                    // Label cuma muncul saat tab aktif
+                    if (active) {
+                        Text(t.label, color = fgColor, fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
                 }
             }
         }
