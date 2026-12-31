@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
         if (!checked) {
             androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Black) {
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    androidx.compose.material3.CircularProgressIndicator(color = androidx.compose.ui.graphics.Color(0xFF2196F3))
+                    androidx.compose.material3.CircularProgressIndicator(color = androidx.compose.ui.graphics.accent)
                 }
             }
             return@setContent
@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                     horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
                 ) {
-                    androidx.compose.material3.Text("MAINTENANCE", color = androidx.compose.ui.graphics.Color(0xFF2196F3), fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    androidx.compose.material3.Text("MAINTENANCE", color = androidx.compose.ui.graphics.accent, fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(12.dp))
                     androidx.compose.material3.Text(info.message.ifBlank { "Server sedang maintenance, coba lagi nanti." }, color = androidx.compose.ui.graphics.Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
@@ -114,7 +114,7 @@ class MainActivity : ComponentActivity() {
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                     horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
                 ) {
-                    androidx.compose.material3.Text("UPDATE TERSEDIA", color = androidx.compose.ui.graphics.Color(0xFF2196F3), fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    androidx.compose.material3.Text("UPDATE TERSEDIA", color = androidx.compose.ui.graphics.accent, fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(12.dp))
                     androidx.compose.material3.Text(info.message.ifBlank { "Versi baru tersedia." }, color = androidx.compose.ui.graphics.Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(20.dp))
@@ -212,6 +212,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
     val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
+    val accent = com.lipp.tools.ui.LocalAccent.current
 
     // Sinkronkan swipe pager → tab selection
     LaunchedEffect(pagerState.currentPage) {
@@ -251,7 +252,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
                 val bgColor by animateColorAsState(
-                    targetValue = if (active) Color(0xFF1DE9B6) else Color.Transparent,
+                    targetValue = if (active) accent else Color.Transparent,
                     animationSpec = tween(280), label = "tabBg"
                 )
                 val textColor by animateColorAsState(

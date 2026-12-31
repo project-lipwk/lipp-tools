@@ -1,13 +1,25 @@
 package com.lipp.tools.ui
 
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.rememberAsyncImagePainter
+import com.lipp.tools.util.Prefs
 
 val LippBlue = Color(0xFF2196F3)
 val LippBlueDark = Color(0xFF1565C0)
 val LippBlueAccent = Color(0xFF64B5F6)
-// alias biar file lain yang masih pakai LippRed ikut biru
 val LippRed = LippBlue
 val LippDark = Color(0xFF0B0B0D)
 val LippSurface = Color(0xFF15151A)
@@ -17,20 +29,52 @@ val LippGlassBorder = Color(0x44FFFFFF)
 val LippText = Color(0xFFEDEDED)
 val LippDim = Color(0xFF8A8A92)
 
-private val DarkScheme = darkColorScheme(
-    primary = LippBlue,
-    onPrimary = Color.White,
-    primaryContainer = LippBlueDark,
-    onPrimaryContainer = Color.White,
-    background = LippDark,
-    surface = LippCard,
-    onSurface = LippText,
-    onBackground = LippText,
-    surfaceVariant = Color(0xFF1F1F26),
-    onSurfaceVariant = LippDim,
+val LocalAccent = compositionLocalOf { LippBlue }
+
+val accentPresets = listOf(
+    Color(0xFF2196F3), // biru
+    Color(0xFF9C27B0), // ungu
+    Color(0xFF4CAF50), // hijau
+    Color(0xFFFF9800), // oranye
+    Color(0xFFE53935), // merah
+    Color(0xFFE91E63), // pink
 )
 
 @Composable
 fun LippTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = DarkScheme, typography = Typography(), content = content)
+    val ctx = LocalContext.current
+    val prefs = remember { Prefs(ctx) }
+    val accent = Color(prefs.uiAccentColor)
+    val bgUri = prefs.backgroundUri
+
+    val scheme = darkColorScheme(
+        primary = accent,
+        onPrimary = Color.White,
+        primaryContainer = LippBlueDark,
+        onPrimaryContainer = Color.White,
+        background = LippDark,
+        surface = LippCard,
+        onSurface = LippText,
+        onBackground = LippText,
+        surfaceVariant = Color(0xFF1F1F26),
+        onSurfaceVariant = LippDim,
+    )
+
+    CompositionLocalProvider(LocalAccent provides accent) {
+        MaterialTheme(colorScheme = scheme, typography = Typography()) {
+            Box(Modifier.fillMaxSize()) {
+                if (bgUri.isNotEmpty()) {
+                    Image(
+                        painter = rememberAsyncImagePainter(bgUri),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Box(Modifier.fillMaxSize().background(LippDark))
+                }
+                content()
+            }
+        }
+    }
 }

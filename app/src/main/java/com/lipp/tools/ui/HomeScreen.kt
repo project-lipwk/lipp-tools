@@ -30,6 +30,8 @@ import java.net.InetAddress
 
 @Composable
 fun HomeScreen() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { com.lipp.tools.util.Prefs(ctx) }
     var cpuPct by remember { mutableStateOf(0) }
     var cpuTemp by remember { mutableStateOf("N/A") }
     var ping by remember { mutableStateOf("—") }
@@ -92,6 +94,10 @@ fun HomeScreen() {
             Spacer(Modifier.height(10.dp))
             CpuGraph(cpuHistory, Modifier.fillMaxWidth().height(140.dp))
         }
+
+
+        Spacer(Modifier.height(16.dp))
+        TampilanPicker(ctx = ctx, prefs = prefs)
 
         Spacer(Modifier.height(16.dp))
         ConsoleShell()
@@ -327,6 +333,65 @@ private fun ConsoleShell() {
                     )
                 } else {
                     Icon(Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TampilanPicker(ctx: android.content.Context, prefs: com.lipp.tools.util.Prefs) {
+    var accent by remember { mutableStateOf(prefs.uiAccentColor) }
+    var bgUri by remember { mutableStateOf(prefs.backgroundUri) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            prefs.backgroundUri = uri.toString()
+            bgUri = uri.toString()
+        }
+    }
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+        .clip(RoundedCornerShape(16.dp)).background(Color(0xFF14161C))
+        .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(16.dp)).padding(14.dp)) {
+
+        Text("TAMPILAN", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Spacer(Modifier.height(10.dp))
+
+        Text("Warna aksen UI", color = LippDim, fontSize = 11.sp)
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            accentPresets.forEach { c ->
+                val sel = accent == c.value.toInt()
+                Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(c)
+                    .border(if (sel) 2.dp else 0.dp, Color.White, RoundedCornerShape(50))
+                    .clickable {
+                        prefs.uiAccentColor = c.value.toInt()
+                        accent = c.value.toInt()
+                    })
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Text("Background", color = LippDim, fontSize = 11.sp)
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFF232329))
+                .clickable { picker.launch("image/*") },
+                contentAlignment = Alignment.Center) {
+                Text("PILIH DARI GALERI", color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            if (bgUri.isNotEmpty()) {
+                Box(Modifier.height(44.dp).clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFF2A1414))
+                    .clickable {
+                        prefs.backgroundUri = ""
+                        bgUri = ""
+                    }.padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text("RESET", color = Color.Red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
