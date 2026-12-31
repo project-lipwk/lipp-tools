@@ -248,7 +248,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
-                // Animasi ringan: cuma scale + warna (bukan weight yang bikin recompose tiap frame)
+                // Animasi ringan: scale + warna (bukan weight)
                 val scale by androidx.compose.animation.core.animateFloatAsState(
                     targetValue = if (active) 1f else 0.85f,
                     animationSpec = androidx.compose.animation.core.tween(180),
@@ -264,27 +264,26 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                     animationSpec = androidx.compose.animation.core.tween(200),
                     label = "fg"
                 )
-                Box(
-                    Modifier.weight(1f)
-                        .clip(RoundedCornerShape(50))
-                        .background(bgColor)
-                        .clickable { onSelect(t) }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
+                Column(
+                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    androidx.compose.foundation.layout.Row(
-                        Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                    Box(
+                        Modifier.size(if (active) 42.dp else 34.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(bgColor)
+                            .then(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }),
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(t.icon, null, tint = fgColor,
-                            modifier = Modifier.size(if (active) 20.dp else 18.dp))
-                        if (active) {
-                            Spacer(Modifier.width(6.dp))
-                            Text(t.label, color = fgColor, fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold, maxLines = 1)
-                        }
+                            modifier = Modifier.size(if (active) 22.dp else 20.dp))
                     }
+                    Spacer(Modifier.height(2.dp))
+                    Text(t.label,
+                        color = if (active) accent else Color(0xFFB0B3C0),
+                        fontSize = 9.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = 1)
                 }
             }
         }
