@@ -203,7 +203,6 @@ class MainActivity : ComponentActivity() {
                             if (idx >= 0) scope.launch { pagerState.animateScrollToPage(idx) }
                         }
                     }
-                    }
                 }
             }
         }
