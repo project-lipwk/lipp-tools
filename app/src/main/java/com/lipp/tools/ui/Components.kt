@@ -70,7 +70,7 @@ fun TweakCard(
     checked: Boolean,
     onChecked: (Boolean) -> Unit
 ) {
-    val cardBg = if (checked) Color(0xCC18212D) else Color(0xFF14161C)
+    val cardBg = if (checked) Color(0xFF14161C) else Color(0xFF14161C)
     val borderCol = if (checked) LippBlue.copy(0.55f) else Color(0x22FFFFFF)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
@@ -98,16 +98,15 @@ fun TweakCard(
 @Composable
 fun InfoRow(label: String, value: String, icon: ImageVector) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
-            .glassSoft()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(14.dp)).background(Color(0xFF14161C))
+            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(label, color = LippBlue, fontSize = 10.sp)
-            Text(value, color = LippText, fontSize = 13.sp)
-        }
+        Text(label, color = LippDim, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(value, color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
     }
 }
 

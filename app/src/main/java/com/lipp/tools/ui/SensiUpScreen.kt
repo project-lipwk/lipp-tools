@@ -270,17 +270,15 @@ fun SensiUpScreen() {
 @Composable
 fun GlassInfo(label: String, value: String) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(Brush.verticalGradient(listOf(Color(0x18FFFFFF), Color(0x04FFFFFF))))
-            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(12.dp))
-            .background(Color(0xCC14161C))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(14.dp)).background(Color(0xFF14161C))
+            .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, color = LippBlue, fontSize = 10.sp)
-            Text(value, color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        }
+        Text(label, color = LippDim, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(value, color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
     }
 }
 

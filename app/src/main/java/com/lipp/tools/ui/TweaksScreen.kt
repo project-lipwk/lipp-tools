@@ -214,7 +214,7 @@ fun ExpandCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cardBg by animateColorAsState(
-        targetValue = if (checked) Color(0xCC18212D) else Color(0xFF14161C),
+        targetValue = if (checked) Color(0xFF14161C) else Color(0xFF14161C),
         animationSpec = tween(280), label = "cardBg"
     )
     val borderCol by animateColorAsState(
