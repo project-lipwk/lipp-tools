@@ -248,33 +248,37 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
-                val weight by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (active) 1.7f else 1f,
-                    animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 600f),
-                    label = "w"
+                // Animasi ringan: cuma scale + warna (bukan weight yang bikin recompose tiap frame)
+                val scale by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (active) 1f else 0.85f,
+                    animationSpec = androidx.compose.animation.core.tween(180),
+                    label = "s"
                 )
                 val bgColor by androidx.compose.animation.animateColorAsState(
                     targetValue = if (active) accent else Color.Transparent,
-                    animationSpec = androidx.compose.animation.core.tween(220), label = "bg"
+                    animationSpec = androidx.compose.animation.core.tween(200),
+                    label = "bg"
                 )
                 val fgColor by androidx.compose.animation.animateColorAsState(
                     targetValue = if (active) Color.White else Color(0xFFB0B3C0),
-                    animationSpec = androidx.compose.animation.core.tween(220), label = "fg"
+                    animationSpec = androidx.compose.animation.core.tween(200),
+                    label = "fg"
                 )
                 Box(
-                    Modifier.weight(weight)
+                    Modifier.weight(1f)
                         .clip(RoundedCornerShape(50))
                         .background(bgColor)
                         .clickable { onSelect(t) }
-                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                        .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Row(
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(t.icon, null, tint = fgColor,
-                            modifier = Modifier.size(if (active) 22.dp else 20.dp))
+                            modifier = Modifier.size(if (active) 20.dp else 18.dp))
                         if (active) {
                             Spacer(Modifier.width(6.dp))
                             Text(t.label, color = fgColor, fontSize = 11.sp,
