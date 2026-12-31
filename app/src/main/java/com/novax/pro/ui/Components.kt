@@ -196,12 +196,12 @@ fun BubbleAppear(modifier: Modifier = Modifier, content: @Composable () -> Unit)
         animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 500f),
         label = "bScale"
     )
-    val alpha by androidx.compose.animation.core.animateFloatAsState(
+    val bAlpha by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = androidx.compose.animation.core.tween(280),
         label = "bAlpha"
     )
-    Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale; alpha = alpha }) {
+    Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale; alpha = bAlpha }) {
         content()
     }
 }
