@@ -9,6 +9,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -219,11 +221,30 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
         if (pagerState.currentPage != currentIdx) pagerState.animateScrollToPage(currentIdx)
     }
 
+    var dragAccum by remember { mutableStateOf(0f) }
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(50))
             .background(Color(0xFF0E1016))
             .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
+            .pointerInput(tabs, current) {
+                detectHorizontalDragGestures(
+                    onDragStart = { dragAccum = 0f },
+                    onHorizontalDrag = { _, dragAmount ->
+                        dragAccum += dragAmount
+                        val threshold = 60f
+                        if (dragAccum > threshold) {
+                            val next = (currentIdx + 1).coerceAtMost(tabs.size - 1)
+                            if (next != currentIdx) onSelect(tabs[next])
+                            dragAccum = 0f
+                        } else if (dragAccum < -threshold) {
+                            val prev = (currentIdx - 1).coerceAtLeast(0)
+                            if (prev != currentIdx) onSelect(tabs[prev])
+                            dragAccum = 0f
+                        }
+                    }
+                )
+            }
             .padding(6.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
