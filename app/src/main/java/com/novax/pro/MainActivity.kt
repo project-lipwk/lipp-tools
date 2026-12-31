@@ -176,7 +176,7 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(tab) {
                         val idx = tabs.indexOf(tab)
                         if (idx >= 0 && pagerState.currentPage != idx) {
-                            pagerState.animateScrollToPage(idx)
+                            pagerState.animateScrollToPage(idx, animationSpec = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(pagerState).snapAnimationSpec)
                         }
                     }
                     fun goToTab(newTab: Tab) {
@@ -184,7 +184,7 @@ class MainActivity : ComponentActivity() {
                         if (idx < 0) return
                         tab = newTab
                         scope.launch {
-                            pagerState.animateScrollToPage(idx)
+                            pagerState.animateScrollToPage(idx, animationSpec = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(pagerState).snapAnimationSpec)
                         }
                     }
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
