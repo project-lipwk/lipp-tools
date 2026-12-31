@@ -242,23 +242,23 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
                 Column(
-                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 4.dp),
+                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
-                        Modifier.size(if (active) 40.dp else 32.dp)
+                        Modifier.size(if (active) 46.dp else 38.dp)
                             .clip(RoundedCornerShape(50))
                             .background(if (active) accent else Color.Transparent),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(t.icon, null,
                             tint = if (active) Color.White else Color(0xFFB0B3C0),
-                            modifier = Modifier.size(if (active) 22.dp else 20.dp))
+                            modifier = Modifier.size(if (active) 24.dp else 22.dp))
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(t.label,
                         color = if (active) accent else Color(0xFFB0B3C0),
-                        fontSize = 9.sp,
+                        fontSize = 10.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1)
                 }
