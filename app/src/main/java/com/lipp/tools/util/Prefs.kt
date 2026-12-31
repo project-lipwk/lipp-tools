@@ -209,4 +209,12 @@ class Prefs(ctx: Context) {
     var grafikMcLevel: Int
         get() = sp.getInt("grafikMcLevel", 1)
         set(v) = sp.edit().putInt("grafikMcLevel", v).apply()
+
+    var uiAccentColor: Int
+        get() = sp.getInt("uiAccentColor", 0xFF2196F3.toInt())
+        set(v) = sp.edit().putInt("uiAccentColor", v).apply()
+
+    var backgroundUri: String
+        get() = sp.getString("backgroundUri", "") ?: ""
+        set(v) = sp.edit().putString("backgroundUri", v).apply()
 }
