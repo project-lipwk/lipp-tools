@@ -131,9 +131,15 @@ private fun CpuGraph(history: List<Float>, mod: Modifier) {
     Canvas(mod) {
         val w = size.width
         val h = size.height
+        // grid horizontal
         for (i in 0..4) {
             val y = h * i / 4f
             drawLine(Color(0x22FFFFFF), Offset(0f, y), Offset(w, y), 1f)
+        }
+        // grid vertikal
+        for (i in 0..6) {
+            val x = w * i / 6f
+            drawLine(Color(0x22FFFFFF), Offset(x, 0f), Offset(x, h), 1f)
         }
         val path = Path()
         val fillPath = Path()
@@ -150,13 +156,29 @@ private fun CpuGraph(history: List<Float>, mod: Modifier) {
 }
 
 private fun readCpuStat(): Pair<Long, Long> {
+    // Coba /proc/stat (bisa gagal di Android 10+)
     try {
-        val first = File("/proc/stat").readLines().firstOrNull { it.startsWith("cpu ") } ?: return 0L to 0L
-        val nums = first.trim().split("\\s+".toRegex()).drop(1).mapNotNull { it.toLongOrNull() }
-        val idle = (nums.getOrNull(3) ?: 0L) + (nums.getOrNull(4) ?: 0L)
-        val total = nums.sum()
-        return total to idle
-    } catch (_: Throwable) { return 0L to 0L }
+        val lines = File("/proc/stat").readLines()
+        val first = lines.firstOrNull { it.startsWith("cpu ") }
+        if (first != null) {
+            val nums = first.trim().split("\\s+".toRegex()).drop(1).mapNotNull { it.toLongOrNull() }
+            val idle = (nums.getOrNull(3) ?: 0L) + (nums.getOrNull(4) ?: 0L)
+            val total = nums.sum()
+            if (total > 0) return total to idle
+        }
+    } catch (_: Throwable) {}
+    // Fallback: baca via Shizuku (kalau granted)
+    try {
+        val out = com.lipp.tools.shizuku.ShizukuManager.exec("cat /proc/stat")
+        val first = out.lines().firstOrNull { it.startsWith("cpu ") }
+        if (first != null) {
+            val nums = first.trim().split("\\s+".toRegex()).drop(1).mapNotNull { it.toLongOrNull() }
+            val idle = (nums.getOrNull(3) ?: 0L) + (nums.getOrNull(4) ?: 0L)
+            val total = nums.sum()
+            if (total > 0) return total to idle
+        }
+    } catch (_: Throwable) {}
+    return 0L to 0L
 }
 
 private fun readCpuTemp(): String {
