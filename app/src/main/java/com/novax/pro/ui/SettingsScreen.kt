@@ -111,7 +111,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             Divider2()
             InfoRow2("Expired", expiryText)
             Divider2()
-            InfoRow2("License", licenseLabel, valueColor = if (licenseLabel == "PERMANEN") Color(0xFF4CAF50) else LippBlue)
+            InfoRow2("License", licenseLabel, valueColor = if (licenseLabel == "PERMANEN") Color(0xFF4CAF50) else acc)
         }
 
         // ===== LOGOUT =====
@@ -151,7 +151,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
                 )
             }
             if (alive && !granted) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue)
+                Box(Modifier.clip(RoundedCornerShape(50)).background(acc)
                     .clickable { ShizukuManager.requestPermission() }
                     .padding(horizontal = 14.dp, vertical = 8.dp)) {
                     Text("GRANT", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -185,5 +185,6 @@ private fun InfoRow2(label: String, value: String, sub: String? = null, mono: Bo
 
 @Composable
 private fun Divider2() {
+    val acc = LocalAccent.current
     Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x22FFFFFF)))
 }

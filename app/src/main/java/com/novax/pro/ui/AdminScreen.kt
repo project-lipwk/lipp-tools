@@ -43,6 +43,7 @@ fun roleLabel(role: KeyRole): String =
 
 @Composable
 fun AdminScreen() {
+    val acc = LocalAccent.current
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val myKey = remember { prefs.licenseKey }
@@ -122,7 +123,7 @@ fun AdminScreen() {
 
     Column(Modifier.fillMaxSize().background(Color.Transparent).verticalScroll(rememberScrollState()).padding(16.dp)) {
         Column {
-            Text("ADMIN PANEL", color = LippBlue, fontSize = 12.sp, letterSpacing = 3.sp)
+            Text("ADMIN PANEL", color = acc, fontSize = 12.sp, letterSpacing = 3.sp)
             Text("License Generator", color = LippText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(16.dp))
@@ -135,7 +136,7 @@ fun AdminScreen() {
                     isAdmin -> "Admin: lihat key milik sendiri"
                     else -> "Member"
                 },
-                color = LippBlue, fontWeight = FontWeight.Bold
+                color = acc, fontWeight = FontWeight.Bold
             )
             Text("Total key terlihat: ${keys.size}", color = LippDim, fontSize = 12.sp)
             Text(
@@ -162,13 +163,13 @@ fun AdminScreen() {
                     val sel = role == r
                     Box(
                         Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (sel) LippBlue.copy(0.25f) else Color(0xFF14161C))
-                            .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(12.dp))
+                            .background(if (sel) acc.copy(0.25f) else Color(0xFF14161C))
+                            .border(1.5.dp, if (sel) acc else Color(0x22FFFFFF), RoundedCornerShape(12.dp))
                             .clickable { role = r },
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(r.name, color = if (sel) LippBlue else LippText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(r.name, color = if (sel) acc else LippText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(hint, color = LippDim, fontSize = 7.sp)
                         }
                     }
@@ -184,7 +185,7 @@ fun AdminScreen() {
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                 .background(Color(0xFF14161C))
-                .border(1.dp, LippBlue.copy(0.3f), RoundedCornerShape(10.dp))
+                .border(1.dp, acc.copy(0.3f), RoundedCornerShape(10.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             BasicTextField(
@@ -192,7 +193,7 @@ fun AdminScreen() {
                 onValueChange = { customKey = it.uppercase() },
                 singleLine = true,
                 textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                cursorBrush = SolidColor(LippBlue),
+                cursorBrush = SolidColor(acc),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 decorationBox = { inner ->
                     if (customKey.isEmpty()) Text("LIPPX-XXXX-XXXX-XXXX",
@@ -218,15 +219,15 @@ fun AdminScreen() {
                 val sel = duration == d && customDay.isEmpty()
                 Box(
                     Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(10.dp))
-                        .background(if (sel) LippBlue.copy(0.25f) else Color(0xFF14161C))
-                        .border(1.5.dp, if (sel) LippBlue else Color(0x22FFFFFF), RoundedCornerShape(10.dp))
+                        .background(if (sel) acc.copy(0.25f) else Color(0xFF14161C))
+                        .border(1.5.dp, if (sel) acc else Color(0x22FFFFFF), RoundedCornerShape(10.dp))
                         .clickable {
                             duration = d
                             customDay = ""
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(label, color = if (sel) LippBlue else LippText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(label, color = if (sel) acc else LippText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -239,7 +240,7 @@ fun AdminScreen() {
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                 .background(Color(0xFF14161C))
-                .border(1.dp, LippBlue.copy(0.3f), RoundedCornerShape(10.dp))
+                .border(1.dp, acc.copy(0.3f), RoundedCornerShape(10.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             BasicTextField(
@@ -248,7 +249,7 @@ fun AdminScreen() {
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                cursorBrush = SolidColor(LippBlue),
+                cursorBrush = SolidColor(acc),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 decorationBox = { inner ->
                     if (customDay.isEmpty()) Text("Kosongin = pakai preset durasi",
@@ -268,7 +269,7 @@ fun AdminScreen() {
         val canGen = allowedRoles.isNotEmpty()
         Box(
             Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50))
-                .background(if (canGen) LippBlue else Color(0xFF232329))
+                .background(if (canGen) acc else Color(0xFF232329))
                 .clickable(enabled = canGen) {
                     if (!License.canGenerate(selfRole, role)) {
                         Toast.makeText(ctx, "Role kamu nggak bisa generate role ${(if (role == KeyRole.ADMIN) "ADMIN" else role.name)}", Toast.LENGTH_SHORT).show()
@@ -322,11 +323,11 @@ fun AdminScreen() {
             Column(Modifier.fillMaxWidth().glassSoft().padding(14.dp)) {
                 Text("Key baru:", color = LippDim, fontSize = 11.sp)
                 Spacer(Modifier.height(4.dp))
-                Text(rawKey, color = LippBlue, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                Text(rawKey, color = acc, fontSize = 16.sp, fontWeight = FontWeight.Black)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("ID: ", color = LippDim, fontSize = 10.sp)
-                    Text(idStr, color = LippBlue, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text(idStr, color = acc, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                 }
                 if (data.size >= 3) {
                     val roleStr = data[1]
@@ -344,9 +345,9 @@ fun AdminScreen() {
                     }
                     Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF232329))
                         .clickable { copy(idStr) }.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                        Text("Copy ID", color = LippBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Copy ID", color = acc, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
-                    Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue)
+                    Box(Modifier.clip(RoundedCornerShape(50)).background(acc)
                         .clickable {
                             val share = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -364,7 +365,7 @@ fun AdminScreen() {
         
             // ===== SECTION_DEVICES =====
             Spacer(Modifier.height(16.dp))
-            Text("DEVICES & USERS", color = LippBlue, fontSize = 11.sp, letterSpacing = 2.sp)
+            Text("DEVICES & USERS", color = acc, fontSize = 11.sp, letterSpacing = 2.sp)
             Spacer(Modifier.height(10.dp))
             val allKeys = License.allGenerated(ctx)
             val devicesByKey = allKeys.groupBy { it.id.takeIf { id -> id.isNotEmpty() } ?: "—" }
@@ -374,13 +375,13 @@ fun AdminScreen() {
                 devicesByKey.forEach { (devId, list) ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)
                         .clip(RoundedCornerShape(12.dp)).background(Color(0xFF0E0E12))
-                        .border(1.dp, LippBlue.copy(0.3f), RoundedCornerShape(12.dp))
+                        .border(1.dp, acc.copy(0.3f), RoundedCornerShape(12.dp))
                         .padding(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.PhoneAndroid, null, tint = LippBlue, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.PhoneAndroid, null, tint = acc, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(6.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("Device: $devId", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Device: $devId", color = acc, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Text("${list.size} key aktif", color = LippDim, fontSize = 9.sp)
                             }
                         }
@@ -425,14 +426,14 @@ fun AdminScreen() {
                     Column(
                         Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             .clip(RoundedCornerShape(12.dp)).background(Color(0xFF0E0E12))
-                            .border(1.dp, LippBlue.copy(0.3f), RoundedCornerShape(12.dp))
+                            .border(1.dp, acc.copy(0.3f), RoundedCornerShape(12.dp))
                             .padding(10.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Person, null, tint = LippBlue, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Person, null, tint = acc, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(6.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("Generated by $ownerName", color = LippBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Generated by $ownerName", color = acc, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Text("${ownerKey.take(26)} · ${groupKeys.size} key", color = LippDim, fontSize = 9.sp)
                             }
                         }
@@ -480,7 +481,7 @@ fun AdminScreen() {
                             onValueChange = { editKeyText = it.uppercase() },
                             singleLine = true,
                             textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                            cursorBrush = SolidColor(LippBlue),
+                            cursorBrush = SolidColor(acc),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -497,7 +498,7 @@ fun AdminScreen() {
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             textStyle = TextStyle(color = LippText, fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                            cursorBrush = SolidColor(LippBlue),
+                            cursorBrush = SolidColor(acc),
                             modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                             decorationBox = { inner ->
                                 if (editDayText.isEmpty()) Text("0 = permanen / kosongin",
@@ -523,7 +524,7 @@ fun AdminScreen() {
                     replaceEntry(kd, newKey, kd.role, newExp, kd.id.ifEmpty { randomId() })
                     editingKd = null
                     Toast.makeText(ctx, "Key di-update", Toast.LENGTH_SHORT).show()
-                }) { Text("SAVE", color = LippBlue, fontWeight = FontWeight.Bold) }
+                }) { Text("SAVE", color = acc, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 TextButton(onClick = { editingKd = null }) { Text("CANCEL", color = LippDim) }
@@ -552,9 +553,9 @@ fun KeyListRow(
             Text(kd.key, color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text("ID: ${kd.id.ifEmpty { "—" }} · ${roleLabel(kd.role)} · $expLabel", color = LippDim, fontSize = 9.sp)
         }
-        Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue.copy(0.2f))
+        Box(Modifier.clip(RoundedCornerShape(50)).background(acc.copy(0.2f))
             .clickable { onEdit() }.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            Icon(Icons.Default.Edit, null, tint = LippBlue, modifier = Modifier.size(14.dp))
+            Icon(Icons.Default.Edit, null, tint = acc, modifier = Modifier.size(14.dp))
         }
         Spacer(Modifier.width(4.dp))
         Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0x33FF0000))

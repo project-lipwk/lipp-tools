@@ -37,6 +37,10 @@ fun TweaksScreen() {
 
     var chOn by remember { mutableStateOf(prefs.crosshairOn) }
     var mouse by remember { mutableStateOf(prefs.mouseTweaks) }
+    var showResDialog by remember { mutableStateOf(false) }
+    var resW by remember { mutableStateOf(prefs.resW.toString()) }
+    var resH by remember { mutableStateOf(prefs.resH.toString()) }
+    var resDen by remember { mutableStateOf(prefs.resDpi.toString()) }
     var sens by remember { mutableStateOf(prefs.sensitivityDef) }
     var gfx by remember { mutableStateOf(prefs.renderingGfx) }
     var touch by remember { mutableStateOf(prefs.touchManager) }
@@ -197,6 +201,21 @@ fun TweaksScreen() {
             Text("Reset semua fitur di tab Feature ke default", color = LippDim, fontSize = 11.sp)
         }
 
+
+        // Card Resolution
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFF14161C))
+                .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(16.dp))
+                .clickable { showResDialog = true }
+                .padding(14.dp)
+        ) {
+            Text("Resolution", color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text("Ubah resolusi & density layar", color = LippDim, fontSize = 11.sp)
+        }
+
         Spacer(Modifier.height(24.dp))
     }
 
@@ -205,6 +224,42 @@ fun TweaksScreen() {
         pendingAction?.invoke()
         pendingAction = null
     }
+
+    if (showResDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showResDialog = false },
+            title = { Text("Resolution", color = LippText) },
+            text = {
+                Column {
+                    OutlinedTextField(value = resW, onValueChange = { resW = it }, label = { Text("W") }, singleLine = true)
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(value = resH, onValueChange = { resH = it }, label = { Text("H") }, singleLine = true)
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(value = resDen, onValueChange = { resDen = it }, label = { Text("Density") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val iw = resW.toIntOrNull(); val ih = resH.toIntOrNull(); val id = resDen.toIntOrNull()
+                    if (iw != null && ih != null && id != null && iw > 0 && ih > 0 && id > 0) {
+                        if (requireShizuku()) AdbTweaks.applyResolution(iw, ih, id)
+                        prefs.resW = iw; prefs.resH = ih; prefs.resDpi = id
+                    }
+                    showResDialog = false
+                }) { Text("Apply", color = LocalAccent.current) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        if (requireShizuku()) AdbTweaks.resetResolution()
+                        showResDialog = false
+                    }) { Text("Reset", color = Color(0xFFE53935)) }
+                    TextButton(onClick = { showResDialog = false }) { Text("Batal", color = LippDim) }
+                }
+            }
+        )
+    }
+
 }
 
 @Composable
