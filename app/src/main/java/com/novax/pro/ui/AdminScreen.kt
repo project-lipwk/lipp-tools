@@ -44,7 +44,6 @@ fun roleLabel(role: KeyRole): String =
 @Composable
 fun AdminScreen() {
     val acc = com.novax.pro.ui.LocalAccent.current
-    val acc = LocalAccent.current
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val myKey = remember { prefs.licenseKey }
