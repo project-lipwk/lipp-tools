@@ -188,7 +188,7 @@ fun InfoRow(label: String, value: String, icon: ImageVector) {
 }
 
 @Composable
-fun BubbleAppear(content: @Composable () -> Unit) {
+fun BubbleAppear(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
     val scale by androidx.compose.animation.core.animateFloatAsState(
@@ -201,7 +201,7 @@ fun BubbleAppear(content: @Composable () -> Unit) {
         animationSpec = androidx.compose.animation.core.tween(280),
         label = "bAlpha"
     )
-    Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale; alpha = alpha }) {
+    Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale; alpha = alpha }) {
         content()
     }
 }
