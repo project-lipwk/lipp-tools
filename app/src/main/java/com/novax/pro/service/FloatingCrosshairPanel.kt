@@ -85,13 +85,30 @@ class FloatingCrosshairPanel(
             setPadding(d(2), d(2), d(2), d(2))
             minimumHeight = d(30)
         }
-        val btnCfg = TextView(ctx).apply {
-            text = "⚙"
-            setTextColor(Color.WHITE)
-            textSize = 18f
-            setPadding(d(8), 0, d(8), 0)
-        }
-        fpsText = TextView(ctx).apply {
+        val btnCfg = object : View(ctx) {
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                val cx = width / 2f; val cy = height / 2f
+                val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.parseColor("#E53935")
+                    style = Paint.Style.STROKE
+                    strokeWidth = 2.4f * dp
+                }
+                val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.parseColor("#E53935")
+                    style = Paint.Style.FILL
+                }
+                val r = 7f * dp
+                canvas.drawCircle(cx, cy, r, stroke)
+                canvas.drawCircle(cx, cy, r * 0.4f, fill)  // dot tengah
+                canvas.drawLine(cx - r - 3f * dp, cy, cx - r * 0.5f, cy, stroke)
+                canvas.drawLine(cx + r * 0.5f, cy, cx + r + 3f * dp, cy, stroke)
+                canvas.drawLine(cx, cy - r - 3f * dp, cx, cy - r * 0.5f, stroke)
+                canvas.drawLine(cx, cy + r * 0.5f, cx, cy + r + 3f * dp, stroke)
+            }
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(d(34), d(34)).apply { setPadding(d(4), 0, d(4), 0) }
+        }        fpsText = TextView(ctx).apply {
             text = "-- FPS"
             setTextColor(Color.parseColor("#2196F3"))
             textSize = 12f
@@ -116,13 +133,13 @@ class FloatingCrosshairPanel(
             setPadding(0, 0, 0, d(8))
         }
         val icon = TextView(ctx).apply {
-            text = "◎"
+            text = ""
             setTextColor(Color.parseColor("#2196F3"))
             textSize = 20f
             setPadding(0, 0, d(6), 0)
         }
         val title = TextView(ctx).apply {
-            text = "Crosshair Settings"
+            text = ""
             setTextColor(Color.WHITE)
             textSize = 15f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -302,7 +319,9 @@ class FloatingCrosshairPanel(
         lp.y = if (hasSaved) prefs.panelY else d(100)
 
         fun resize(expanded: Boolean) {
+            val oldW = lp.width
             lp.width = if (expanded) d(300) else d(130)
+            lp.x -= (lp.width - oldW) / 2
             wm.updateViewLayout(container, lp)
         }
 

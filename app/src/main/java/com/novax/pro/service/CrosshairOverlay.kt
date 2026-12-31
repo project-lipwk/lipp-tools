@@ -69,7 +69,7 @@ class CrosshairCanvas(
     private val a = alphaPct.coerceIn(0, 100) * 255 / 100
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
-        strokeWidth = 2f; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
+        strokeWidth = 2.8f; style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
