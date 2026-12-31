@@ -160,9 +160,31 @@ class MainActivity : ComponentActivity() {
                 } else {
                     var tab by remember { mutableStateOf(Tab.HOME) }
                     val tabs = if (isAdmin) Tab.values().toList() else Tab.values().filter { it != Tab.ADMIN }
+                    val pagerState = androidx.compose.foundation.pager.rememberPagerState(
+                        initialPage = tabs.indexOf(tab).coerceAtLeast(0),
+                        pageCount = { tabs.size }
+                    )
+                    val scope = rememberCoroutineScope()
+                    // Sinkronisasi: pager → tab (saat swipe di konten)
+                    LaunchedEffect(pagerState.currentPage) {
+                        val idx = pagerState.currentPage
+                        if (idx in tabs.indices && tabs[idx] != tab) {
+                            tab = tabs[idx]
+                        }
+                    }
+                    // Sinkronisasi: tab → pager (saat klik bottom nav)
+                    LaunchedEffect(tab) {
+                        val idx = tabs.indexOf(tab)
+                        if (idx >= 0 && pagerState.currentPage != idx) {
+                            pagerState.animateScrollToPage(idx)
+                        }
+                    }
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
-                        Box(Modifier.weight(1f)) {
-                            when (tab) {
+                        androidx.compose.foundation.pager.HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.weight(1f)
+                        ) { page ->
+                            when (tabs[page]) {
                                 Tab.HOME -> HomeScreen()
                                 Tab.TWEAKS -> TweaksScreen()
                                 Tab.LIBRARY -> GameLibraryScreen()
@@ -175,7 +197,12 @@ class MainActivity : ComponentActivity() {
                                 Tab.ADMIN -> AdminScreen()
                             }
                         }
-                        BottomBar(tab, tabs) { tab = it }
+                        BottomBar(tab, tabs) { newTab ->
+                            tab = newTab
+                            val idx = tabs.indexOf(newTab)
+                            if (idx >= 0) scope.launch { pagerState.animateScrollToPage(idx) }
+                        }
+                    }
                     }
                 }
             }
@@ -211,56 +238,50 @@ class MainActivity : ComponentActivity() {
 fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
     val accent = com.lipp.tools.ui.LocalAccent.current
-    var dragAccum by remember { mutableStateOf(0f) }
 
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(50))
             .background(Color(0xCC0E1016))
             .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
-            .pointerInput(tabs, current) {
-                detectHorizontalDragGestures(
-                    onDragStart = { dragAccum = 0f },
-                    onHorizontalDrag = { _, dragAmount ->
-                        dragAccum += dragAmount
-                        val threshold = 60f
-                        if (dragAccum > threshold) {
-                            val next = (currentIdx + 1).coerceAtMost(tabs.size - 1)
-                            if (next != currentIdx) onSelect(tabs[next])
-                            dragAccum = 0f
-                        } else if (dragAccum < -threshold) {
-                            val prev = (currentIdx - 1).coerceAtLeast(0)
-                            if (prev != currentIdx) onSelect(tabs[prev])
-                            dragAccum = 0f
-                        }
-                    }
-                )
-            }
             .padding(6.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
-                Column(
-                    Modifier.weight(1f).clickable { onSelect(t) }.padding(vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                val weight by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (active) 1.7f else 1f,
+                    animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 600f),
+                    label = "w"
+                )
+                val bgColor by androidx.compose.animation.animateColorAsState(
+                    targetValue = if (active) accent else Color.Transparent,
+                    animationSpec = androidx.compose.animation.core.tween(220), label = "bg"
+                )
+                val fgColor by androidx.compose.animation.animateColorAsState(
+                    targetValue = if (active) Color.White else Color(0xFFB0B3C0),
+                    animationSpec = androidx.compose.animation.core.tween(220), label = "fg"
+                )
+                Box(
+                    Modifier.weight(weight)
+                        .clip(RoundedCornerShape(50))
+                        .background(bgColor)
+                        .clickable { onSelect(t) }
+                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        Modifier.size(if (active) 46.dp else 38.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(if (active) accent else Color.Transparent),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
                     ) {
-                        Icon(t.icon, null,
-                            tint = if (active) Color.White else Color(0xFFB0B3C0),
-                            modifier = Modifier.size(if (active) 24.dp else 22.dp))
+                        Icon(t.icon, null, tint = fgColor,
+                            modifier = Modifier.size(if (active) 22.dp else 20.dp))
+                        if (active) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(t.label, color = fgColor, fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
                     }
-                    Spacer(Modifier.height(2.dp))
-                    Text(t.label,
-                        color = if (active) accent else Color(0xFFB0B3C0),
-                        fontSize = 10.sp,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                        maxLines = 1)
                 }
             }
         }
