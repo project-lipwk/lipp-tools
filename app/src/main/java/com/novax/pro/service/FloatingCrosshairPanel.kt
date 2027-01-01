@@ -88,7 +88,8 @@ class FloatingCrosshairPanel(
         val btnCfg = object : View(ctx) {
             override fun onDraw(canvas: Canvas) {
                 super.onDraw(canvas)
-                val cx = width / 2f; val cy = height / 2f
+                val cx = width / 2f
+                val cy = height / 2f
                 val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = Color.parseColor("#E53935")
                     style = Paint.Style.STROKE
@@ -98,13 +99,16 @@ class FloatingCrosshairPanel(
                     color = Color.parseColor("#E53935")
                     style = Paint.Style.FILL
                 }
-                val r = 5f * dp
+                val r = 6f * dp
+                // Lingkaran tipis
                 canvas.drawCircle(cx, cy, r, stroke)
-                canvas.drawCircle(cx, cy, r * 0.4f, fill)  // dot tengah
-                canvas.drawLine(cx - r - 3f * dp, cy, cx - r * 0.5f, cy, stroke)
-                canvas.drawLine(cx + r * 0.5f, cy, cx + r + 3f * dp, cy, stroke)
-                canvas.drawLine(cx, cy - r - 3f * dp, cx, cy - r * 0.5f, stroke)
-                canvas.drawLine(cx, cy + r * 0.5f, cx, cy + r + 3f * dp, stroke)
+                // Dot tengah
+                canvas.drawCircle(cx, cy, 1.6f * dp, fill)
+                // 4 garis silang menembus lingkaran
+                canvas.drawLine(cx - r - 3f * dp, cy, cx - r * 0.3f, cy, stroke)
+                canvas.drawLine(cx + r * 0.3f, cy, cx + r + 3f * dp, cy, stroke)
+                canvas.drawLine(cx, cy - r - 3f * dp, cx, cy - r * 0.3f, stroke)
+                canvas.drawLine(cx, cy + r * 0.3f, cx, cy + r + 3f * dp, stroke)
             }
         }.apply {
             layoutParams = LinearLayout.LayoutParams(d(26), d(26)).apply { setPadding(d(4), 0, d(4), 0) }
