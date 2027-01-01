@@ -98,7 +98,7 @@ class FloatingCrosshairPanel(
                     color = Color.parseColor("#E53935")
                     style = Paint.Style.FILL
                 }
-                val r = 7f * dp
+                val r = 5f * dp
                 canvas.drawCircle(cx, cy, r, stroke)
                 canvas.drawCircle(cx, cy, r * 0.4f, fill)  // dot tengah
                 canvas.drawLine(cx - r - 3f * dp, cy, cx - r * 0.5f, cy, stroke)
@@ -107,11 +107,11 @@ class FloatingCrosshairPanel(
                 canvas.drawLine(cx, cy + r * 0.5f, cx, cy + r + 3f * dp, stroke)
             }
         }.apply {
-            layoutParams = LinearLayout.LayoutParams(d(34), d(34)).apply { setPadding(d(4), 0, d(4), 0) }
+            layoutParams = LinearLayout.LayoutParams(d(26), d(26)).apply { setPadding(d(4), 0, d(4), 0) }
         }
         val fpsText = TextView(ctx).apply {
             text = "-- FPS"
-            setTextColor(Color.parseColor("#2196F3"))
+            setTextColor(Color.WHITE)
             textSize = 12f
             setPadding(d(8), d(2), d(8), d(2))
         }
@@ -135,7 +135,7 @@ class FloatingCrosshairPanel(
         }
         val icon = TextView(ctx).apply {
             text = ""
-            setTextColor(Color.parseColor("#2196F3"))
+            setTextColor(Color.WHITE)
             textSize = 20f
             setPadding(0, 0, d(6), 0)
         }
@@ -256,7 +256,7 @@ class FloatingCrosshairPanel(
                     }
                     val cx = width / 2f
                     val cy = height / 2f
-                    val r = 7f * dp
+                    val r = 5f * dp
                     when (i) {
                         0 -> { // Circle-Plus (debug-3 type 0)
                             canvas.drawCircle(cx, cy, r, paint)

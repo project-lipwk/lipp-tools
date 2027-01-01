@@ -305,10 +305,10 @@ fun ExpandCard(
 fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
     val bgColor by androidx.compose.animation.animateColorAsState(
         targetValue = if (checked) LocalAccent.current else Color(0xFF2A2A31),
-        animationSpec = androidx.compose.animation.core.tween(150), label = "bg"
+        animationSpec = androidx.compose.animation.core.tween(140), label = "bg"
     )
     val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (checked) 1.05f else 1f,
+        targetValue = if (checked) 1.03f else 1f,
         animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 600f), label = "sc"
     )
     Box(
@@ -317,7 +317,7 @@ fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
             .clip(RoundedCornerShape(8.dp))
             .background(bgColor)
             .clickable { onChecked(!checked) }
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .padding(horizontal = 18.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(if (checked) "ON" else "OFF",
