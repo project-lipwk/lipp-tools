@@ -46,21 +46,8 @@ val accentPresets = listOf(
 fun LippTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
-    var accent by remember { mutableStateOf(Color(prefs.uiAccentColor)) }
-    var bgUri by remember { mutableStateOf(prefs.backgroundUri) }
-
-    // Listener SharedPreferences → update state kalau accent/bgUri berubah
-    DisposableEffect(Unit) {
-        val sp = ctx.getSharedPreferences("lipp", Context.MODE_PRIVATE)
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            when (key) {
-                "uiAccentColor" -> accent = Color(prefs.uiAccentColor)
-                "backgroundUri" -> bgUri = prefs.backgroundUri
-            }
-        }
-        sp.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
+    val accent = Color(prefs.uiAccentColor)
+    val bgUri = prefs.backgroundUri
 
     val scheme = darkColorScheme(
         primary = accent,

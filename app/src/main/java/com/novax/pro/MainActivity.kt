@@ -282,7 +282,12 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                             Icon(t.icon, null, tint = fgColor,
                                 modifier = Modifier.size(if (active) 20.dp else 18.dp))
                         }
-                        Spacer(Modifier.width(6.dp))
+                        if (active) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(t.label, color = fgColor,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }                        Spacer(Modifier.width(6.dp))
                         Text(t.label, color = fgColor,
                             fontSize = if (active) 11.sp else 10.sp,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
