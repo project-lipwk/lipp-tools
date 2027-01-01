@@ -259,7 +259,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                     animationSpec = androidx.compose.animation.core.tween(220), label = "bg"
                 )
                 val fgColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0),
+                    targetValue = if (active) Color.White else Color(0xFFB0B3C0),
                     animationSpec = androidx.compose.animation.core.tween(220), label = "fg"
                 )
                 val scale by androidx.compose.animation.core.animateFloatAsState(
