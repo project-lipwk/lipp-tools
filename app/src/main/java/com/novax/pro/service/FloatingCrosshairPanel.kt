@@ -108,7 +108,8 @@ class FloatingCrosshairPanel(
             }
         }.apply {
             layoutParams = LinearLayout.LayoutParams(d(34), d(34)).apply { setPadding(d(4), 0, d(4), 0) }
-        }        fpsText = TextView(ctx).apply {
+        }
+        val fpsText = TextView(ctx).apply {
             text = "-- FPS"
             setTextColor(Color.parseColor("#2196F3"))
             textSize = 12f
