@@ -52,7 +52,8 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
 
     fun updateSize(sizePct: Int) {
         val v = view ?: return
-        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 30f
+        val s = if (sizePct < 10) 30 else sizePct.coerceIn(10, 100)
+        val base = if (s <= 30) 8f + (s / 30f) * 10f else 18f + ((s - 30) / 70f) * 42f
         v.setRadius(base)
     }
 

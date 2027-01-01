@@ -98,11 +98,7 @@ class OverlayService : Service() {
         var instance: OverlayService? = null
 
         fun updateCrosshairSize(ctx: Context, sizePct: Int) {
-            val p = Prefs(ctx)
-            val ow = p.origW; val oh = p.origH; val od = p.origDpi
-            val changed = ow > 0 && oh > 0 && od > 0 && (p.resW != ow || p.resH != oh || p.resDpi != od)
-            val use = if (changed) p.crosshairSizeAlt else sizePct
-            instance?.crosshair?.updateSize(use)
+            instance?.crosshair?.updateSize(sizePct)
         }
 
         fun refresh(ctx: Context, keepPanel: Boolean = false) {
