@@ -395,6 +395,7 @@ private fun TampilanPicker(ctx: android.content.Context, prefs: com.novax.pro.ut
                     .clickable {
                         prefs.uiAccentColor = c.value.toInt()
                         accent = c.value.toInt()
+                        (ctx as? android.app.Activity)?.recreate()
                     })
             }
         }
@@ -415,6 +416,7 @@ private fun TampilanPicker(ctx: android.content.Context, prefs: com.novax.pro.ut
                     .clickable {
                         prefs.backgroundUri = ""
                         bgUri = ""
+                        (ctx as? android.app.Activity)?.recreate()
                     }.padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center) {
                     Text("RESET", color = Color.Red, fontSize = 11.sp, fontWeight = FontWeight.Bold)

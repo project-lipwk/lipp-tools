@@ -264,7 +264,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                 )
                 val scale by androidx.compose.animation.core.animateFloatAsState(
                     targetValue = if (active) 1.03f else 0.94f,
-                    animationSpec = androidx.compose.animation.core.tween(200), label = "sc"
+                    animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 600f), label = "sc"
                 )
                 Box(
                     Modifier.weight(if (active) 1.35f else 1f)
