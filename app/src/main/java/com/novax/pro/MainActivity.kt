@@ -287,7 +287,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                             fontSize = if (active) 11.sp else 10.sp,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                             maxLines = 1)
-                    }                    }
+                    }
                 }
             }
         }
