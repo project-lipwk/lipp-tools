@@ -40,7 +40,7 @@ class CrosshairOverlay(private val ctx: Context, private val prefs: Prefs) {
         lp = params
         val s = sizePct.coerceIn(0, 100)
         // 0-30: kecil (base 8-18), 30-100: besar (base 18-60)
-        val base = 18f + (sizePct.coerceIn(10, 100) / 100f) * 12f
+        val base = if (s <= 30) {
             8f + (s / 30f) * 10f
         } else {
             18f + ((s - 30) / 70f) * 42f
