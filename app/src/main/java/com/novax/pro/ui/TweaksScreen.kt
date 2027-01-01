@@ -309,19 +309,19 @@ fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
     )
     val scale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (checked) 1.03f else 1f,
-        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 600f), label = "sc"
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 600f), label = "sc"
     )
     Box(
         Modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(bgColor)
             .clickable { onChecked(!checked) }
-            .padding(horizontal = 18.dp, vertical = 7.dp),
+            .padding(horizontal = 14.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(if (checked) "ON" else "OFF",
             color = if (checked) Color.White else Color(0xFFB0B3C0),
-            fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }
