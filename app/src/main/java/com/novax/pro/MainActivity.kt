@@ -259,7 +259,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                     animationSpec = androidx.compose.animation.core.tween(220), label = "bg"
                 )
                 val fgColor by androidx.compose.animation.animateColorAsState(
-                    targetValue = if (active) Color.White else Color(0xFFB0B3C0),
+                    targetValue = if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0),
                     animationSpec = androidx.compose.animation.core.tween(220), label = "fg"
                 )
                 val scale by androidx.compose.animation.core.animateFloatAsState(
@@ -275,18 +275,19 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
-                        Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        Icon(t.icon, null, tint = fgColor,
-                            modifier = Modifier.size(if (active) 20.dp else 18.dp))
-                        if (active) {
-                            Spacer(Modifier.width(6.dp))
-                            Text(t.label, color = fgColor, fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold, maxLines = 1)
+                        Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) {
+                            Icon(t.icon, null, tint = fgColor,
+                                modifier = Modifier.size(if (active) 20.dp else 18.dp))
                         }
-                    }
+                        Spacer(Modifier.width(6.dp))
+                        Text(t.label, color = fgColor,
+                            fontSize = if (active) 11.sp else 10.sp,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1)
+                    }                    }
                 }
             }
         }
