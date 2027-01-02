@@ -328,7 +328,6 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
             }
         }
     }
-}
 
 @Composable
 fun ConsoleFab(onClick: () -> Unit) {
