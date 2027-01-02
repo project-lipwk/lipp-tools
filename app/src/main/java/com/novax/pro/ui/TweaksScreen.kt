@@ -315,10 +315,10 @@ fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
     Box(
         Modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(bgColor)
             .clickable { onChecked(!checked) }
-            .padding(horizontal = 14.dp, vertical = 5.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(if (checked) "ON" else "OFF",

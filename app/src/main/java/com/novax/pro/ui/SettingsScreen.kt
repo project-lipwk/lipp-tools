@@ -129,16 +129,6 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
                 Text("LOGOUT / GANTI KEY", color = Color.Red, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
-
-        // ===== SHIZUKU =====
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp)).background(Color(0xFF14161C)).padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
-                .background(if (granted) Color(0xFF1B5E20) else if (alive) Color(0xFF3F51B5) else Color(0xFFB71C1C)),
-                contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Android, null, tint = Color.White, modifier = Modifier.size(22.dp))
-            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(

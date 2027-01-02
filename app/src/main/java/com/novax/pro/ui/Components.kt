@@ -42,8 +42,7 @@ fun Modifier.glassSoft(shape: RoundedCornerShape = RoundedCornerShape(12.dp)): M
 fun TopHeader() {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
-    val licenseId = prefs.licenseId.ifEmpty { "—" }
-
+    
     var shizukuOn by remember { mutableStateOf(com.novax.pro.shizuku.ShizukuManager.isGranted()) }
     var rootOk by remember { mutableStateOf(com.novax.pro.util.RootManager.isRootAvailable()) }
     var accessMode by remember { mutableStateOf(prefs.accessMode) }

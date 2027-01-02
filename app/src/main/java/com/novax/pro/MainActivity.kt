@@ -11,6 +11,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -193,10 +195,20 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { idx, t ->
                 val active = idx == currentIdx
+                var pressed by remember { mutableStateOf(false) }
+                val squish by animateFloatAsState(if (pressed) 0.88f else 1f, spring(dampingRatio = 0.5f, stiffness = 800f), label = "squish")
                 val bg by animateColorAsState(if (active) accent else Color.Transparent, tween(220), label = "bg")
                 val fg by animateColorAsState(if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0), tween(220), label = "fg")
-                Box(Modifier.weight(if (active) 1.35f else 1f).clip(RoundedCornerShape(50))
-                    .background(bg).clickable { onSelect(t) }.padding(vertical = 10.dp),
+                Box(Modifier.weight(if (active) 1.35f else 1f)
+                    .graphicsLayer { scaleX = squish; scaleY = squish }
+                    .clip(RoundedCornerShape(50))
+                    .background(bg)
+                    .pointerInput(t) {
+                        androidx.compose.foundation.gestures.detectTapGestures(
+                            onPress = { pressed = true; tryAwaitRelease(); pressed = false },
+                            onTap = { onSelect(t) }
+                        )
+                    }.padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(t.icon, null, tint = fg, modifier = Modifier.size(if (active) 20.dp else 18.dp))
