@@ -135,7 +135,7 @@ object License {
     }
 
     fun makeCustomKey(body: String, role: KeyRole, expiresAt: Long): String {
-        // buang prefix LIPPX-... kalau user nempel format lama
+        // buang prefix NOVAX-... kalau user nempel format lama
         var b = body.trim().uppercase()
         b = b.removePrefix("NOVAX-")
         b = b.replace("PERMN-", "").replace("OWN-", "").replace("OWNER-", "")
@@ -156,7 +156,7 @@ object License {
     fun verifyCustomKey(key: String): KeyData? {
         val k = key.trim().uppercase()
         val p = k.split("-")
-        if (p.size < 3 || p[0] != "LIPPX") return null
+        if (p.size < 3 || p[0] != "NOVAX") return null
         val role: KeyRole
         val startIdx: Int
         when (p[1]) {
@@ -202,10 +202,10 @@ object License {
 
     fun parseBoundDevice(key: String): String? {
         val p = key.trim().uppercase().split("-")
-        // format: LIPPX-<TAG>-<DEV8>-<EXP>-<SIG> atau LIPPX-<DEV8>-<EXP>-<SIG>
+        // format: NOVAX-<TAG>-<DEV8>-<EXP>-<SIG> atau NOVAX-<DEV8>-<EXP>-<SIG>
         return when {
-            p.size >= 5 && p[0] == "LIPPX" && p[1] in listOf("ADMIN","OWNER","DEV") -> p[2]
-            p.size >= 4 && p[0] == "LIPPX" -> p[1]
+            p.size >= 5 && p[0] == "NOVAX" && p[1] in listOf("ADMIN","OWNER","DEV") -> p[2]
+            p.size >= 4 && p[0] == "NOVAX" -> p[1]
             else -> null
         }
     }
@@ -218,10 +218,10 @@ object License {
         val expStr: String
         val sig: String
         when {
-            p.size >= 5 && p[0] == "LIPPX" && p[1] == "ADMIN" -> { role = KeyRole.ADMIN; dev = p[2]; expStr = p[3]; sig = p[4] }
-            p.size >= 5 && p[0] == "LIPPX" && p[1] == "OWNER" -> { role = KeyRole.OWNER; dev = p[2]; expStr = p[3]; sig = p[4] }
-            p.size >= 5 && p[0] == "LIPPX" && p[1] == "DEV" -> { role = KeyRole.DEVELOPER; dev = p[2]; expStr = p[3]; sig = p[4] }
-            p.size >= 4 && p[0] == "LIPPX" -> { role = KeyRole.MEMBER; dev = p[1]; expStr = p[2]; sig = p[3] }
+            p.size >= 5 && p[0] == "NOVAX" && p[1] == "ADMIN" -> { role = KeyRole.ADMIN; dev = p[2]; expStr = p[3]; sig = p[4] }
+            p.size >= 5 && p[0] == "NOVAX" && p[1] == "OWNER" -> { role = KeyRole.OWNER; dev = p[2]; expStr = p[3]; sig = p[4] }
+            p.size >= 5 && p[0] == "NOVAX" && p[1] == "DEV" -> { role = KeyRole.DEVELOPER; dev = p[2]; expStr = p[3]; sig = p[4] }
+            p.size >= 4 && p[0] == "NOVAX" -> { role = KeyRole.MEMBER; dev = p[1]; expStr = p[2]; sig = p[3] }
             else -> return null
         }
         if (dev != currentDeviceId.trim().uppercase()) return null
@@ -251,7 +251,7 @@ object License {
     fun verifyBoundKeyLegacy(key: String, currentDeviceId: String): KeyData? {
         val k = key.trim().uppercase()
         val parts = k.split("-")
-        if (parts.size != 4 || parts[0] != "RESELLER" || parts[1] != "NOVAX" || parts[2] != "LIPPX") return null
+        if (parts.size != 4 || parts[0] != "RESELLER" || parts[1] != "NOVAX" || parts[2] != "NOVAX") return null
         val dev = currentDeviceId.trim().uppercase()
         if (parts[3] != resellerDev4(dev)) return null
         return KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE, "RESELLER", "")

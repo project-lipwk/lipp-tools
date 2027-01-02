@@ -98,7 +98,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             Divider2()
             InfoRow2("Paket", "com.novax.pro", mono = true)
             Divider2()
-            InfoRow2("Developer", "LIPPX", sub = "Pembuat NovaX")
+            InfoRow2("Developer", "NOVAX", sub = "Pembuat NovaX")
         }
 
         // ===== AKUN =====

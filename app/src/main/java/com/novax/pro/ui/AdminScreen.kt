@@ -56,10 +56,10 @@ fun AdminScreen() {
         KeyRole.values().filter { License.canGenerate(selfRole, it) }
             .map { r ->
                 r to when (r) {
-                    KeyRole.MEMBER -> "LIPPX-XXXX-XXXX-XXXX"
-                    KeyRole.ADMIN -> "LIPPX-ADMIN-XXXX-XXXX"
-                    KeyRole.OWNER -> "LIPPX-OWNER-XXXX-XXXX"
-                    KeyRole.DEVELOPER -> "LIPPX-DEV-XXXX-XXXX"
+                    KeyRole.MEMBER -> "NOVAX-XXXX-XXXX-XXXX"
+                    KeyRole.ADMIN -> "NOVAX-ADMIN-XXXX-XXXX"
+                    KeyRole.OWNER -> "NOVAX-OWN-XXXX-XXXX"
+                    KeyRole.DEVELOPER -> "NOVAX-DEV-XXXX-XXXX"
                 }
             }
     }
@@ -189,7 +189,7 @@ fun AdminScreen() {
                 cursorBrush = SolidColor(acc),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 decorationBox = { inner ->
-                    if (customKey.isEmpty()) Text("LIPPX-XXXX-XXXX-XXXX",
+                    if (customKey.isEmpty()) Text("NOVAX-XXXX-XXXX-XXXX",
                         color = LippDim, fontSize = 12.sp)
                     inner()
                 }
