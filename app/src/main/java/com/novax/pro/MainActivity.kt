@@ -247,7 +247,6 @@ class MainActivity : ComponentActivity() {
             }
         }
         }   // tutup setContent
-        Permissions.requestNotification(this)
     }
 
     override fun onResume() {
