@@ -304,7 +304,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val accent = com.novax.pro.ui.LocalAccent.current
 
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(50))
             .background(Color(0xCC0E1016))
             .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(50))
@@ -331,7 +331,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                         .clip(RoundedCornerShape(50))
                         .background(bgColor)
                         .clickable { onSelect(t) }
-                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                        .padding(horizontal = 2.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
@@ -343,7 +343,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                                 modifier = Modifier.size(if (active) 20.dp else 18.dp))
                         }
                         if (active) {
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(4.dp))
                             Text(t.label, color = fgColor,
                                 fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
