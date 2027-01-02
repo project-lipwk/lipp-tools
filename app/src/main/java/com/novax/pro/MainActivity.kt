@@ -188,6 +188,7 @@ class MainActivity : ComponentActivity() {
                             )
                         )
                         }
+                    }
                     val goToTab: (Tab) -> Unit = { newTab ->
                         val idx = tabs.indexOf(newTab)
                         if (idx >= 0) {
