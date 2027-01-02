@@ -318,7 +318,6 @@ fun ExpandCard(
         )
     }
 }
-}
 
 @Composable
 fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
