@@ -1,8 +1,6 @@
 package com.novax.pro.ui
 
 import android.os.Build
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,50 +14,30 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.novax.pro.shizuku.ShizukuManager
-import com.novax.pro.util.KeyRole
 import com.novax.pro.util.License
 import com.novax.pro.util.Prefs
-import kotlinx.coroutines.delay
-import androidx.compose.foundation.layout.ColumnScope
 
 @Composable
 fun SettingsScreen(onLogout: () -> Unit = {}) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
-    var alive by remember { mutableStateOf(ShizukuManager.isAlive()) }
-    var granted by remember { mutableStateOf(ShizukuManager.isGranted()) }
-    var tick by remember { mutableStateOf(0) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            alive = ShizukuManager.isAlive()
-            granted = ShizukuManager.isGranted()
-            tick++
-            delay(1000)
-        }
-    }
-
-    val keyData = remember(tick, prefs.licenseKey) {
+    val keyData = remember(prefs.licenseKey) {
         if (prefs.licenseKey.isNotEmpty()) License.lookup(ctx, prefs.licenseKey) else null
     }
     val keyStr = prefs.licenseKey.ifEmpty { "—" }
     val idStr = keyData?.id?.ifEmpty { "—" } ?: "—"
-    val roleStr = (keyData?.role?.name ?: prefs.licenseRole.ifEmpty { "MEMBER" })
-    val expiryText = remember(tick, prefs.licenseExpiry, prefs.licenseKey) {
-        when {
-            prefs.licenseKey.isEmpty() -> "—"
-            prefs.licenseExpiry == Long.MAX_VALUE -> "Lifetime"
-            else -> License.formatRemaining(prefs.licenseExpiry)
-        }
+    val expiryText = when {
+        prefs.licenseKey.isEmpty() -> "—"
+        prefs.licenseExpiry == Long.MAX_VALUE -> "Lifetime"
+        else -> License.formatRemaining(prefs.licenseExpiry)
     }
     val licenseLabel = when {
         prefs.licenseKey.isEmpty() -> "—"
@@ -69,27 +47,8 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        TopHeader()
 
-                // Header ala Nova X (logo + nama + versi + chip ID)
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(
-                painter = painterResource(id = com.novax.pro.R.drawable.ic_lipp),
-                contentDescription = "Logo",
-                modifier = Modifier.size(48.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Nova X", color = LippText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("V.1.1", color = LippDim, fontSize = 11.sp)
-            }
-            val idStr = (keyData?.id?.ifEmpty { "—" } ?: "—")
-            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF1E2028))
-                .padding(horizontal = 12.dp, vertical = 6.dp)) {
-                Text("ID: $idStr", color = LippText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-
-        // ===== APLIKASI =====
         Text("Aplikasi", color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         ProfileBox {
@@ -102,7 +61,6 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             InfoRow2("Developer", "NOVAX", sub = "Pembuat NovaX")
         }
 
-        // ===== AKUN =====
         Text("Akun", color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         ProfileBox {
@@ -115,7 +73,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             InfoRow2("License", licenseLabel, valueColor = if (licenseLabel == "PERMANEN") Color(0xFF4CAF50) else LippBlue)
         }
 
-        // ===== LOGOUT =====
+        // Logout
         Box(Modifier.fillMaxWidth().padding(16.dp, 12.dp)
             .clip(RoundedCornerShape(14.dp)).background(Color(0xFF2A1414))
             .clickable {
@@ -130,31 +88,11 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
                 Text("LOGOUT / GANTI KEY", color = Color.Red, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    when { granted -> "Shizuku is working"; alive -> "Shizuku permission not granted"; else -> "Shizuku is not running" },
-                    color = LippText, fontSize = 14.sp, fontWeight = FontWeight.Bold
-                )
-                Text(
-                    when { granted -> "All ADB features active"; alive -> "Tap GRANT"; else -> "Start Shizuku first" },
-                    color = LippDim, fontSize = 11.sp
-                )
-            }
-            if (alive && !granted) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(LippBlue)
-                    .clickable { ShizukuManager.requestPermission() }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)) {
-                    Text("GRANT", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
 
         Text("NOVAX PRO 1.1", color = LippDim, fontSize = 11.sp, letterSpacing = 2.sp,
-            modifier = Modifier.fillMaxWidth().padding(16.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            modifier = Modifier.fillMaxWidth().padding(16.dp), textAlign = TextAlign.Center)
     }
 }
-
 
 @Composable
 private fun ProfileBox(content: @Composable ColumnScope.() -> Unit) {
@@ -173,7 +111,6 @@ private fun InfoRow2(label: String, value: String, sub: String? = null, mono: Bo
             if (sub != null) Text(sub, color = LippDim, fontSize = 10.sp)
         }
     }
-}
 }
 
 @Composable
