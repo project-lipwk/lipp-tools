@@ -189,7 +189,6 @@ class MainActivity : ComponentActivity() {
                             )
                         )
                         }
-                    }
                     val goToTab: (Tab) -> Unit = { newTab ->
                         val idx = tabs.indexOf(newTab)
                         if (idx < 0) return@goToTab
@@ -204,8 +203,6 @@ class MainActivity : ComponentActivity() {
                                 )
                             )
                         }
-                    }
-                    }
                     }
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
                         androidx.compose.foundation.pager.HorizontalPager(
