@@ -162,7 +162,6 @@ class MainActivity : ComponentActivity() {
                     })
                 } else {
                     var tab by remember { mutableStateOf(Tab.HOME) }
-                    var showConsole by remember { mutableStateOf(false) }
                     val tabs = if (isAdmin) Tab.values().toList() else Tab.values().filter { it != Tab.ADMIN }
                     val pagerState = androidx.compose.foundation.pager.rememberPagerState(
                         initialPage = tabs.indexOf(tab).coerceAtLeast(0),
@@ -242,27 +241,6 @@ class MainActivity : ComponentActivity() {
                         BottomBar(tab, tabs) { newTab ->
                             goToTab(newTab)
                         }
-                    }
-                    // FAB Console Shell — bulat, pojok kanan bawah
-                    if (true) {
-                        Box(
-                            Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.BottomEnd
-                        ) {
-                            Box(
-                                Modifier.padding(end = 16.dp, bottom = 100.dp)
-                                    .size(52.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(LocalAccent.current)
-                                    .clickable { showConsole = true },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.Keyboard, null, tint = Color.White, modifier = Modifier.size(26.dp))
-                            }
-                        }
-                    }
-                    if (showConsole) {
-                        com.novax.pro.ui.ConsoleDialog(onDismiss = { showConsole = false })
                     }
                 }
             }
@@ -347,6 +325,25 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun ConsoleFab(onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize(),
+        contentAlignment = Alignment.BottomEnd
+    ) {
+        Box(
+            Modifier.padding(end = 16.dp, bottom = 100.dp)
+                .size(52.dp)
+                .clip(RoundedCornerShape(50))
+                .background(com.novax.pro.ui.LocalAccent.current)
+                .clickable { onClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Default.Keyboard, null, tint = Color.White, modifier = Modifier.size(26.dp))
         }
     }
 }
