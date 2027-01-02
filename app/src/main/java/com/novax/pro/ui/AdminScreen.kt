@@ -65,7 +65,6 @@ fun AdminScreen() {
     }
 
     var keys by remember { mutableStateOf(License.allGeneratedByOwner(ctx, myKey)) }
-    var currentId by remember { mutableStateOf(License.randomId()) }
     var latest by remember { mutableStateOf<Pair<String, String>?>(null) }
     var role by remember { mutableStateOf(allowedRoles.firstOrNull()?.first ?: KeyRole.MEMBER) }
     var duration by remember { mutableStateOf<Int?>(null) }
@@ -88,13 +87,6 @@ fun AdminScreen() {
     }
 
     fun refresh() { keys = License.allGeneratedByOwner(ctx, myKey) }
-
-    fun randomId(): String {
-        val rnd = SecureRandom()
-        val sb = StringBuilder()
-        for (i in 1..8) sb.append(rnd.nextInt(10))
-        return sb.toString()
-    }
 
     // Entry key = KEY|ROLE|EXPIRES|OWNER|ID
     fun buildEntry(keyStr: String, roleStr: String, expires: Long, owner: String, idStr: String): String {
@@ -289,7 +281,7 @@ fun AdminScreen() {
                     } else {
                         License.makeShortKey(role)
                     }
-                    val idStr = currentId; currentId = License.randomId()
+                    val idStr = License.randomId()
                     val devIndex = if (role == KeyRole.DEVELOPER) {
                         License.allGenerated(ctx).count { it.role == KeyRole.DEVELOPER } + 1
                     } else 0
@@ -522,7 +514,7 @@ fun AdminScreen() {
                     }
                     val newExp: Long = if (editDayText.isEmpty()) Long.MAX_VALUE
                         else System.currentTimeMillis() + (editDayText.toLongOrNull() ?: 0L) * 86400_000L
-                    replaceEntry(kd, newKey, kd.role, newExp, kd.id.ifEmpty { randomId() })
+                    replaceEntry(kd, newKey, kd.role, newExp, kd.id.ifEmpty { License.randomId() })
                     editingKd = null
                     Toast.makeText(ctx, "Key di-update", Toast.LENGTH_SHORT).show()
                 }) { Text("SAVE", color = acc, fontWeight = FontWeight.Bold) }
