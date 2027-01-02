@@ -19,7 +19,7 @@ data class KeyData(
 )
 
 object License {
-    private val DEVELOPER_KEYS = listOf("NOVAX-DEV-NOVAX")
+    private val DEVELOPER_KEYS = listOf("LIPPX-DEV-NOVAX", "NOVAX-DEV-NOVAX")
     private val encoded = listOf(
         "TElQUC1URVNULTEyMzQtQUJDRA==",
         "TElQUC1QUk8tMjAyNi05OTk5",
