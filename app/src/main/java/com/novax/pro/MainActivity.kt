@@ -206,6 +206,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     }
+                    }
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
                         androidx.compose.foundation.pager.HorizontalPager(
                             state = pagerState,
