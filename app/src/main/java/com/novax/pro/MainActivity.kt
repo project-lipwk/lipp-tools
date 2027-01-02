@@ -183,8 +183,8 @@ class MainActivity : ComponentActivity() {
                             pagerState.animateScrollToPage(
                             page = idx,
                             animationSpec = androidx.compose.animation.core.spring(
-                                dampingRatio = 0.85f,
-                                stiffness = 250f,
+                                dampingRatio = 0.92f,
+                                stiffness = 180f,
                                 visibilityThreshold = null
                             )
                         )
@@ -199,8 +199,8 @@ class MainActivity : ComponentActivity() {
                             pagerState.animateScrollToPage(
                                 page = idx,
                                 animationSpec = androidx.compose.animation.core.spring(
-                                    dampingRatio = 0.85f,
-                                    stiffness = 250f
+                                    dampingRatio = 0.92f,
+                                    stiffness = 180f
                                 )
                             )
                         }
@@ -223,8 +223,23 @@ class MainActivity : ComponentActivity() {
                                 animationSpec = androidx.compose.animation.core.tween(280), label = "pageAlpha"
                             )
                             androidx.compose.foundation.layout.Box(
+                                Modifier.fillMaxSize()
+                            ) {
+                            // Slide dari kanan ke kiri
+                            val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).absoluteValue
+                            val slideX by androidx.compose.animation.core.animateFloatAsState(
+                                targetValue = pageOffset * 100f * (if (pagerState.currentPage > page) 1f else -1f),
+                                animationSpec = androidx.compose.animation.core.tween(260),
+                                label = "slideX"
+                            )
+                            val pageAlpha by androidx.compose.animation.core.animateFloatAsState(
+                                targetValue = (1f - pageOffset * 0.5f).coerceIn(0.4f, 1f),
+                                animationSpec = androidx.compose.animation.core.tween(260), label = "pageAlpha"
+                            )
+                            androidx.compose.foundation.layout.Box(
                                 Modifier.fillMaxSize().graphicsLayer {
-                                    scaleX = pageScale; scaleY = pageScale; alpha = pageAlpha
+                                    translationX = slideX.dp.toPx()
+                                    alpha = pageAlpha
                                 }
                             ) {
                             when (tabs[page]) {
@@ -312,15 +327,15 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                 // Animasi smooth: scale + warna (weight tetap 1f biar gak lag)
                 val bgColor by androidx.compose.animation.animateColorAsState(
                     targetValue = if (active) accent else Color.Transparent,
-                    animationSpec = androidx.compose.animation.core.tween(300), label = "bg"
+                    animationSpec = androidx.compose.animation.core.tween(320), label = "bg"
                 )
                 val fgColor by androidx.compose.animation.animateColorAsState(
                     targetValue = if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0),
-                    animationSpec = androidx.compose.animation.core.tween(300), label = "fg"
+                    animationSpec = androidx.compose.animation.core.tween(320), label = "fg"
                 )
                 val scale by androidx.compose.animation.core.animateFloatAsState(
                     targetValue = if (active) 1.02f else 0.97f,
-                    animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 300f), label = "sc"
+                    animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.95f, stiffness = 200f), label = "sc"
                 )
                 Box(
                     Modifier.weight(if (active) 1.35f else 1f)
