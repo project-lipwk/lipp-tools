@@ -267,6 +267,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        }
         Permissions.requestNotification(this)
     }
 
