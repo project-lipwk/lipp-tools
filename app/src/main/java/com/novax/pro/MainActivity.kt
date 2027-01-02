@@ -190,9 +190,9 @@ class MainActivity : ComponentActivity() {
                         )
                         }
                     }
-                    fun goToTab(newTab: Tab) {
+                    val goToTab: (Tab) -> Unit = { newTab ->
                         val idx = tabs.indexOf(newTab)
-                        if (idx < 0) return
+                        if (idx < 0) return@goToTab
                         tab = newTab
                         scope.launch {
                             // Paksa animasi selalu jalan (bukan skip kalau page sama)
