@@ -15,6 +15,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -287,11 +288,6 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                             Text(t.label, color = fgColor,
                                 fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
-                    }                        Spacer(Modifier.width(6.dp))
-                        Text(t.label, color = fgColor,
-                            fontSize = if (active) 11.sp else 10.sp,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                            maxLines = 1)
                     }
                 }
             }
