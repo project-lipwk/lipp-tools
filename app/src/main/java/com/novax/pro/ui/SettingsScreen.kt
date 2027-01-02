@@ -1,6 +1,5 @@
 package com.novax.pro.ui
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -28,7 +27,6 @@ import com.novax.pro.util.Prefs
 fun SettingsScreen(onLogout: () -> Unit = {}) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
-
     val keyData = remember(prefs.licenseKey) {
         if (prefs.licenseKey.isNotEmpty()) License.lookup(ctx, prefs.licenseKey) else null
     }
@@ -73,7 +71,6 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
             InfoRow2("License", licenseLabel, valueColor = if (licenseLabel == "PERMANEN") Color(0xFF4CAF50) else LippBlue)
         }
 
-        // Logout
         Box(Modifier.fillMaxWidth().padding(16.dp, 12.dp)
             .clip(RoundedCornerShape(14.dp)).background(Color(0xFF2A1414))
             .clickable {
