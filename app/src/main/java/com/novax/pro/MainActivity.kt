@@ -267,6 +267,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        }   // tutup setContent
         Permissions.requestNotification(this)
     }
 
