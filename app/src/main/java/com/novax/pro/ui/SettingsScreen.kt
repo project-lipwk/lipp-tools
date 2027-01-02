@@ -173,7 +173,6 @@ private fun InfoRow2(label: String, value: String, sub: String? = null, mono: Bo
         }
     }
 }
-}
 
 @Composable
 private fun Divider2() {

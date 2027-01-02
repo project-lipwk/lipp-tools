@@ -342,3 +342,4 @@ fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
             color = if (checked) Color.White else Color(0xFFB0B3C0),
             fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
+}
