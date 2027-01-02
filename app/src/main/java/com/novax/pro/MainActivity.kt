@@ -191,17 +191,17 @@ class MainActivity : ComponentActivity() {
                         }
                     val goToTab: (Tab) -> Unit = { newTab ->
                         val idx = tabs.indexOf(newTab)
-                        if (idx < 0) return@goToTab
-                        tab = newTab
-                        scope.launch {
-                            // Paksa animasi selalu jalan (bukan skip kalau page sama)
-                            pagerState.animateScrollToPage(
-                                page = idx,
-                                animationSpec = androidx.compose.animation.core.spring(
-                                    dampingRatio = 0.92f,
-                                    stiffness = 180f
+                        if (idx >= 0) {
+                            tab = newTab
+                            scope.launch {
+                                pagerState.animateScrollToPage(
+                                    page = idx,
+                                    animationSpec = androidx.compose.animation.core.spring(
+                                        dampingRatio = 0.92f,
+                                        stiffness = 180f
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
