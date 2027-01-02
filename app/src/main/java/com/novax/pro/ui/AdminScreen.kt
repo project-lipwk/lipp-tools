@@ -281,7 +281,7 @@ fun AdminScreen() {
                     } else {
                         License.makeShortKey(role)
                     }
-                    val idStr = License.randomId()
+                    val idStr = License.License.randomId()
                     val devIndex = if (role == KeyRole.DEVELOPER) {
                         License.allGenerated(ctx).count { it.role == KeyRole.DEVELOPER } + 1
                     } else 0
@@ -514,7 +514,7 @@ fun AdminScreen() {
                     }
                     val newExp: Long = if (editDayText.isEmpty()) Long.MAX_VALUE
                         else System.currentTimeMillis() + (editDayText.toLongOrNull() ?: 0L) * 86400_000L
-                    replaceEntry(kd, newKey, kd.role, newExp, kd.id.ifEmpty { License.randomId() })
+                    replaceEntry(kd, newKey, kd.role, newExp, kd.id.ifEmpty { License.License.randomId() })
                     editingKd = null
                     Toast.makeText(ctx, "Key di-update", Toast.LENGTH_SHORT).show()
                 }) { Text("SAVE", color = acc, fontWeight = FontWeight.Bold) }

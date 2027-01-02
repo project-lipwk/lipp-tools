@@ -19,7 +19,7 @@ data class KeyData(
 )
 
 object License {
-    private val DEVELOPER_KEYS = listOf("LIPPX-DEV-NOVAX")
+    private val DEVELOPER_KEYS = listOf("NOVAX-DEV-NOVAX")
     private val encoded = listOf(
         "TElQUC1URVNULTEyMzQtQUJDRA==",
         "TElQUC1QUk8tMjAyNi05OTk5",
@@ -90,10 +90,10 @@ object License {
         val s12 = randomAlphaNum(12)
         val s8 = randomAlphaNum(8)
         return when (role) {
-            KeyRole.ADMIN -> "LIPPX-ADMIN-${s8.substring(0,4)}-${s8.substring(4,8)}"
-            KeyRole.OWNER -> "LIPPX-OWN-${s8.substring(0,4)}-${s8.substring(4,8)}"
-            KeyRole.DEVELOPER -> "LIPPX-DEV-${s8.substring(0,4)}-${s8.substring(4,8)}"
-            KeyRole.MEMBER -> "LIPPX-${s12.substring(0,4)}-${s12.substring(4,8)}-${s12.substring(8,12)}"
+            KeyRole.ADMIN -> "NOVAX-ADMIN-${s8.substring(0,4)}-${s8.substring(4,8)}"
+            KeyRole.OWNER -> "NOVAX-OWN-${s8.substring(0,4)}-${s8.substring(4,8)}"
+            KeyRole.DEVELOPER -> "NOVAX-DEV-${s8.substring(0,4)}-${s8.substring(4,8)}"
+            KeyRole.MEMBER -> "NOVAX-${s12.substring(0,4)}-${s12.substring(4,8)}-${s12.substring(8,12)}"
         }
     }
 
@@ -106,20 +106,19 @@ object License {
         return sb.toString()
     }
 
-    fun randomId(): String = randomAlphaNum(8)
+    fun randomId(): String = "NOVA-" + randomAlphaNum(8)
 
     fun verifyShortKey(key: String): KeyData? {
         val k = key.uppercase()
-        // Format baru: LIPPX-ADMIN-XXXX-XXXX / OWN / DEV / LIPPX-XXXX-XXXX-XXXX
         val parts = k.split("-")
         when {
-            k.startsWith("LIPPX-ADMIN-") && parts.size == 4 ->
+            k.startsWith("NOVAX-ADMIN-") && parts.size == 4 ->
                 return KeyData(k, KeyRole.ADMIN, Long.MAX_VALUE, "HMAC", randomId())
-            k.startsWith("LIPPX-OWN-") && parts.size == 4 ->
+            k.startsWith("NOVAX-OWN-") && parts.size == 4 ->
                 return KeyData(k, KeyRole.OWNER, Long.MAX_VALUE, "HMAC", randomId())
-            k.startsWith("LIPPX-DEV-") && parts.size == 4 ->
+            k.startsWith("NOVAX-DEV-") && parts.size == 4 ->
                 return KeyData(k, KeyRole.DEVELOPER, Long.MAX_VALUE, "HMAC", randomId())
-            k.startsWith("LIPPX-") && parts.size == 4 ->
+            k.startsWith("NOVAX-") && parts.size == 4 ->
                 return KeyData(k, KeyRole.MEMBER, Long.MAX_VALUE, "HMAC", randomId())
         }
         return null
@@ -138,7 +137,7 @@ object License {
     fun makeCustomKey(body: String, role: KeyRole, expiresAt: Long): String {
         // buang prefix LIPPX-... kalau user nempel format lama
         var b = body.trim().uppercase()
-        b = b.removePrefix("LIPPX-")
+        b = b.removePrefix("NOVAX-")
         b = b.replace("PERMN-", "").replace("OWN-", "").replace("OWNER-", "")
              .replace("ADM-", "").replace("ADMIN-", "").replace("DEV-", "")
              .replace("MEM-", "").replace("MEMBER-", "")
@@ -147,10 +146,10 @@ object License {
         val expStr = if (expiresAt == Long.MAX_VALUE) "PERMN" else (expiresAt / 1000).toString()
         val sig = customSig(role, expiresAt, b)
         return when (role) {
-            KeyRole.ADMIN -> "LIPPX-ADMIN-$b-$sig"
-            KeyRole.OWNER -> "LIPPX-OWNER-$b-$sig"
-            KeyRole.DEVELOPER -> "LIPPX-DEV-$b-$sig"
-            KeyRole.MEMBER -> "LIPPX-$b-$sig"
+            KeyRole.ADMIN -> "NOVAX-ADMIN-$b-$sig"
+            KeyRole.OWNER -> "NOVAX-OWN-$b-$sig"
+            KeyRole.DEVELOPER -> "NOVAX-DEV-$b-$sig"
+            KeyRole.MEMBER -> "NOVAX-$b-$sig"
         }
     }
 
@@ -189,7 +188,7 @@ object License {
     fun makeBoundKey(role: KeyRole, expiresAt: Long, customBody: String, deviceId: String): String {
         val expStr = if (expiresAt == Long.MAX_VALUE) "PERMN" else (expiresAt / 1000).toString()
         val dev = deviceId.trim().uppercase()
-        val body = customBody.trim().uppercase().removePrefix("LIPPX-").trim('-')
+        val body = customBody.trim().uppercase().removePrefix("NOVAX-").trim('-')
         val sig = deviceSig(role, expiresAt, body.ifEmpty { "KEY" }, dev)
         val tag = when (role) {
             KeyRole.ADMIN -> "ADMIN"
@@ -197,7 +196,7 @@ object License {
             KeyRole.DEVELOPER -> "DEV"
             KeyRole.MEMBER -> ""
         }
-        val core = if (tag.isEmpty()) "LIPPX-$dev-$expStr-$sig" else "LIPPX-$tag-$dev-$expStr-$sig"
+        val core = if (tag.isEmpty()) "NOVAX-$dev-$expStr-$sig" else "NOVAX-$tag-$dev-$expStr-$sig"
         return core
     }
 
@@ -246,7 +245,7 @@ object License {
 
     fun makeBoundKeyLegacy(deviceId: String): String {
         val dev = deviceId.trim().uppercase()
-        return "LIPPX-ADMIN-${resellerDev4(dev)}"
+        return "NOVAX-ADMIN-${resellerDev4(dev)}"
     }
 
     fun verifyBoundKeyLegacy(key: String, currentDeviceId: String): KeyData? {
