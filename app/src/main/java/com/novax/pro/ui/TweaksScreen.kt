@@ -272,15 +272,19 @@ fun ExpandCard(
     onChecked: (Boolean) -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val cardBg by animateColorAsState(
-        targetValue = if (checked) Color(0xFF14161C) else Color(0xFF14161C),
-        animationSpec = tween(280), label = "cardBg"
+    // Toggle dengan loading overlay (dipanggil balik dari state)
+    var loading by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val cardBg by androidx.compose.animation.animateColorAsState(
+        targetValue = if (checked) Color(0xCC18212D) else Color(0xFF14161C),
+        animationSpec = androidx.compose.animation.core.tween(280), label = "cardBg"
     )
-    val borderCol by animateColorAsState(
+    val borderCol by androidx.compose.animation.animateColorAsState(
         targetValue = if (checked) LocalAccent.current.copy(0.55f) else Color(0x22FFFFFF),
-        animationSpec = tween(280), label = "borderCol"
+        animationSpec = androidx.compose.animation.core.tween(280), label = "borderCol"
     )
-    com.novax.pro.ui.BubbleAppear {
+
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -292,12 +296,26 @@ fun ExpandCard(
             Text(title, color = LippText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f))
             Spacer(Modifier.width(10.dp))
-            AnimatedToggle(checked = checked, onChecked = onChecked)
+            AnimatedToggle(checked = checked, onChecked = { newVal ->
+                loading = true
+                pending = { onChecked(newVal) }
+            })
         }
         if (checked) {
             Spacer(Modifier.height(14.dp))
             content()
         }
+    }
+
+    if (loading) {
+        com.novax.pro.ui.LoadingOverlay(
+            visible = true,
+            onComplete = {
+                loading = false
+                pending?.invoke()
+                pending = null
+            }
+        )
     }
 }
 }

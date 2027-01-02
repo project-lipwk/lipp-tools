@@ -14,6 +14,8 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -189,32 +191,63 @@ class MainActivity : ComponentActivity() {
 fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
     val accent = LocalAccent.current
-    Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-        .clip(RoundedCornerShape(20.dp)).background(Color(0xCC0E1016))
-        .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp)).padding(6.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            tabs.forEachIndexed { idx, t ->
-                val active = idx == currentIdx
-                var pressed by remember { mutableStateOf(false) }
-                val squish by animateFloatAsState(if (pressed) 0.88f else 1f, spring(dampingRatio = 0.5f, stiffness = 800f), label = "squish")
-                val bg by animateColorAsState(if (active) accent else Color.Transparent, tween(220), label = "bg")
-                val fg by animateColorAsState(if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0), tween(220), label = "fg")
-                Box(Modifier.weight(if (active) 1.35f else 1f)
-                    .graphicsLayer { scaleX = squish; scaleY = squish }
+
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+    ) {
+        val tabWidth = maxWidth / tabs.size
+        val pillX by androidx.compose.animation.core.animateDpAsState(
+            targetValue = tabWidth * currentIdx,
+            animationSpec = androidx.compose.animation.core.spring(
+                dampingRatio = 0.85f, stiffness = 320f
+            ),
+            label = "pillX"
+        )
+
+        Box(
+            Modifier.fillMaxWidth().height(56.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(Color(0xCC0E1016))
+                .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp))
+        ) {
+            // Pill indikator (glide)
+            Box(
+                Modifier.offset(x = pillX).width(tabWidth).height(56.dp)
+                    .padding(6.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(bg)
-                    .pointerInput(t) {
-                        androidx.compose.foundation.gestures.detectTapGestures(
-                            onPress = { pressed = true; tryAwaitRelease(); pressed = false },
-                            onTap = { onSelect(t) }
-                        )
-                    }.padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(t.icon, null, tint = fg, modifier = Modifier.size(if (active) 20.dp else 18.dp))
-                        if (active) {
-                            Spacer(Modifier.width(4.dp))
-                            Text(t.label, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    .background(accent)
+            )
+            // Tab items
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                tabs.forEachIndexed { idx, t ->
+                    val active = idx == currentIdx
+                    val fg by animateColorAsState(
+                        targetValue = if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0),
+                        animationSpec = tween(220), label = "fg"
+                    )
+                    var pressed by remember { mutableStateOf(false) }
+                    val squish by animateFloatAsState(
+                        targetValue = if (pressed) 0.88f else 1f,
+                        animationSpec = spring(dampingRatio = 0.5f, stiffness = 800f),
+                        label = "squish"
+                    )
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight()
+                            .graphicsLayer { scaleX = squish; scaleY = squish }
+                            .pointerInput(t) {
+                                androidx.compose.foundation.gestures.detectTapGestures(
+                                    onPress = { pressed = true; tryAwaitRelease(); pressed = false },
+                                    onTap = { onSelect(t) }
+                                )
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(t.icon, null, tint = fg, modifier = Modifier.size(20.dp))
+                            if (active) {
+                                Spacer(Modifier.width(4.dp))
+                                Text(t.label, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            }
                         }
                     }
                 }
@@ -222,7 +255,6 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
         }
     }
 }
-
 @Composable
 fun ConsoleFab(onClick: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
