@@ -177,4 +177,4 @@ private fun InfoRow2(label: String, value: String, sub: String? = null, mono: Bo
 @Composable
 private fun Divider2() {
     Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x22FFFFFF)))
-})
+}
