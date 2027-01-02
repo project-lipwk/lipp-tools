@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import kotlin.math.absoluteValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -179,7 +180,14 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(tab) {
                         val idx = tabs.indexOf(tab)
                         if (idx >= 0 && pagerState.currentPage != idx) {
-                            pagerState.animateScrollToPage(idx)
+                            pagerState.animateScrollToPage(
+                            page = idx,
+                            animationSpec = androidx.compose.animation.core.spring(
+                                dampingRatio = 0.85f,
+                                stiffness = 250f,
+                                visibilityThreshold = null
+                            )
+                        )
                         }
                     }
                     fun goToTab(newTab: Tab) {
@@ -187,8 +195,16 @@ class MainActivity : ComponentActivity() {
                         if (idx < 0) return
                         tab = newTab
                         scope.launch {
-                            pagerState.animateScrollToPage(idx)
+                            // Paksa animasi selalu jalan (bukan skip kalau page sama)
+                            pagerState.animateScrollToPage(
+                                page = idx,
+                                animationSpec = androidx.compose.animation.core.spring(
+                                    dampingRatio = 0.85f,
+                                    stiffness = 250f
+                                )
+                            )
                         }
+                    }
                     }
                     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
                         androidx.compose.foundation.pager.HorizontalPager(
@@ -196,6 +212,20 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.weight(1f),
                             userScrollEnabled = false
                         ) { page ->
+                            val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).absoluteValue
+                            val pageScale by androidx.compose.animation.core.animateFloatAsState(
+                                targetValue = (1f - pageOffset * 0.08f).coerceIn(0.92f, 1f),
+                                animationSpec = androidx.compose.animation.core.tween(280), label = "pageScale"
+                            )
+                            val pageAlpha by androidx.compose.animation.core.animateFloatAsState(
+                                targetValue = (1f - pageOffset * 0.5f).coerceIn(0.5f, 1f),
+                                animationSpec = androidx.compose.animation.core.tween(280), label = "pageAlpha"
+                            )
+                            androidx.compose.foundation.layout.Box(
+                                Modifier.fillMaxSize().graphicsLayer {
+                                    scaleX = pageScale; scaleY = pageScale; alpha = pageAlpha
+                                }
+                            ) {
                             when (tabs[page]) {
                                 Tab.HOME -> HomeScreen()
                                 Tab.TWEAKS -> TweaksScreen()
@@ -281,15 +311,15 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                 // Animasi smooth: scale + warna (weight tetap 1f biar gak lag)
                 val bgColor by androidx.compose.animation.animateColorAsState(
                     targetValue = if (active) accent else Color.Transparent,
-                    animationSpec = androidx.compose.animation.core.tween(220), label = "bg"
+                    animationSpec = androidx.compose.animation.core.tween(300), label = "bg"
                 )
                 val fgColor by androidx.compose.animation.animateColorAsState(
                     targetValue = if (active) Color(0xFF0E1016) else Color(0xFFB0B3C0),
-                    animationSpec = androidx.compose.animation.core.tween(220), label = "fg"
+                    animationSpec = androidx.compose.animation.core.tween(300), label = "fg"
                 )
                 val scale by androidx.compose.animation.core.animateFloatAsState(
                     targetValue = if (active) 1.02f else 0.97f,
-                    animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 500f), label = "sc"
+                    animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 300f), label = "sc"
                 )
                 Box(
                     Modifier.weight(if (active) 1.35f else 1f)
