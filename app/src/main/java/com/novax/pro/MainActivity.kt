@@ -238,7 +238,6 @@ class MainActivity : ComponentActivity() {
                                     Tab.ADMIN -> AdminScreen()
                                 }
                             }
-                            }
                         }
                         BottomBar(tab, tabs) { newTab ->
                             goToTab(newTab)
