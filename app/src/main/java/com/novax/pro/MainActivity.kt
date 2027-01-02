@@ -250,6 +250,7 @@ class MainActivity : ComponentActivity() {
         Permissions.requestNotification(this)
     }
 
+}
     override fun onResume() {
         super.onResume()
         resetFeatureFlagsIfNoShizuku()
