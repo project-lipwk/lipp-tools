@@ -248,7 +248,6 @@ class MainActivity : ComponentActivity() {
         }
         }   // tutup setContent
     }
-}
 
     override fun onResume() {
         super.onResume()
@@ -272,6 +271,7 @@ class MainActivity : ComponentActivity() {
             prefs.surfaceFlinger = false
         }
     }
+}
 
 @Composable
 fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
