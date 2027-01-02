@@ -101,7 +101,6 @@ fun HomeScreen() {
         TampilanPicker(ctx = ctx, prefs = prefs)
 
         Spacer(Modifier.height(16.dp))
-        ConsoleShell()
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -226,7 +225,7 @@ private fun readPing(): String {
 }
 
 @Composable
-private fun ConsoleShell() {
+fun ConsoleShellContent() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var cmd by remember { mutableStateOf("") }
     var output by remember { mutableStateOf(listOf<String>()) }

@@ -90,6 +90,7 @@ fun TweaksScreen() {
                     chOn = false; prefs.crosshairOn = false; return@ExpandCard
                 }
                 chOn = enabled; prefs.crosshairOn = enabled
+                if (enabled && prefs.crosshairSize == 0) prefs.crosshairSize = 30
                 if (enabled) OverlayService.toggle(ctx, true)
                 OverlayService.refresh(ctx)
                 if (!enabled && !prefs.rogMonitor) OverlayService.toggle(ctx, false)

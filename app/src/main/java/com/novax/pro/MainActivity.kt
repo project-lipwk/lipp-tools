@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material3.Icon
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.LaunchedEffect
@@ -159,6 +161,7 @@ class MainActivity : ComponentActivity() {
                     })
                 } else {
                     var tab by remember { mutableStateOf(Tab.HOME) }
+                    var showConsole by remember { mutableStateOf(false) }
                     val tabs = if (isAdmin) Tab.values().toList() else Tab.values().filter { it != Tab.ADMIN }
                     val pagerState = androidx.compose.foundation.pager.rememberPagerState(
                         initialPage = tabs.indexOf(tab).coerceAtLeast(0),
@@ -208,6 +211,27 @@ class MainActivity : ComponentActivity() {
                         BottomBar(tab, tabs) { newTab ->
                             goToTab(newTab)
                         }
+                    }
+                    // FAB Console Shell — bulat, pojok kanan bawah
+                    if (true) {
+                        Box(
+                            Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.BottomEnd
+                        ) {
+                            Box(
+                                Modifier.padding(end = 16.dp, bottom = 100.dp)
+                                    .size(52.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(LocalAccent.current)
+                                    .clickable { showConsole = true },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.Keyboard, null, tint = Color.White, modifier = Modifier.size(26.dp))
+                            }
+                        }
+                    }
+                    if (showConsole) {
+                        com.novax.pro.ui.ConsoleDialog(onDismiss = { showConsole = false })
                     }
                 }
             }

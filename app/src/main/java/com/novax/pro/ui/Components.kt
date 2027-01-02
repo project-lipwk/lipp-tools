@@ -205,3 +205,19 @@ fun BubbleAppear(modifier: Modifier = Modifier, content: @Composable () -> Unit)
         content()
     }
 }
+
+@Composable
+fun ConsoleDialog(onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text("Close", color = LippText)
+            }
+        },
+        text = {
+            // Panggil ConsoleShell yang ada di HomeScreen (private — pake versi reusable)
+            com.novax.pro.ui.ConsoleShellContent()
+        }
+    )
+}
