@@ -29,6 +29,7 @@ import com.novax.pro.util.KeyRole
 import com.novax.pro.util.License
 import com.novax.pro.util.Prefs
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.ColumnScope
 
 @Composable
 fun SettingsScreen(onLogout: () -> Unit = {}) {
@@ -154,6 +155,7 @@ fun SettingsScreen(onLogout: () -> Unit = {}) {
     }
 }
 
+
 @Composable
 private fun ProfileBox(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp)
@@ -163,7 +165,6 @@ private fun ProfileBox(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun InfoRow2(label: String, value: String, sub: String? = null, mono: Boolean = false, valueColor: Color = LippText) {
-    com.novax.pro.ui.BubbleAppear {
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = LippDim, fontSize = 13.sp, modifier = Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
