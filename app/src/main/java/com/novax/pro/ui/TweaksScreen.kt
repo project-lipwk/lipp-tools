@@ -326,7 +326,7 @@ fun AnimatedToggle(checked: Boolean, onChecked: (Boolean) -> Unit) {
         animationSpec = androidx.compose.animation.core.tween(140), label = "bg"
     )
     val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (checked) 1.03f else 1f,
+        targetValue = if (checked) 1.0f else 1f,
         animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.75f, stiffness = 600f), label = "sc"
     )
     Box(

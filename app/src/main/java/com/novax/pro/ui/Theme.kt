@@ -1,17 +1,13 @@
 package com.novax.pro.ui
 
-import android.net.Uri
+import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import android.content.Context
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -34,20 +30,33 @@ val LippDim = Color(0xFF8A8A92)
 val LocalAccent = compositionLocalOf { LippBlue }
 
 val accentPresets = listOf(
-    Color(0xFF2196F3), // biru
-    Color(0xFF9C27B0), // ungu
-    Color(0xFF4CAF50), // hijau
-    Color(0xFFFF9800), // oranye
-    Color(0xFFE53935), // merah
-    Color(0xFFE91E63), // pink
+    Color(0xFF2196F3),
+    Color(0xFF9C27B0),
+    Color(0xFF4CAF50),
+    Color(0xFFFF9800),
+    Color(0xFFE53935),
+    Color(0xFFE91E63),
 )
 
 @Composable
 fun LippTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
-    val accent = Color(prefs.uiAccentColor)
-    val bgUri = prefs.backgroundUri
+    var accent by remember { mutableStateOf(Color(prefs.uiAccentColor)) }
+    var bgUri by remember { mutableStateOf(prefs.backgroundUri) }
+
+    // Listener SharedPreferences → reactive
+    DisposableEffect(Unit) {
+        val sp: SharedPreferences = ctx.getSharedPreferences("lipp_prefs", Context.MODE_PRIVATE)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            when (key) {
+                "uiAccentColor" -> accent = Color(prefs.uiAccentColor)
+                "backgroundUri" -> bgUri = prefs.backgroundUri
+            }
+        }
+        sp.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     val scheme = darkColorScheme(
         primary = accent,
