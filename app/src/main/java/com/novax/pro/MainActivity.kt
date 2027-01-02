@@ -235,7 +235,7 @@ fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
                         Modifier.weight(1f).fillMaxHeight()
                             .graphicsLayer { scaleX = squish; scaleY = squish }
                             .pointerInput(t) {
-                                androidx.compose.foundation.gestures.detectTapGestures(
+                                detectTapGestures(
                                     onPress = { pressed = true; tryAwaitRelease(); pressed = false },
                                     onTap = { onSelect(t) }
                                 )
