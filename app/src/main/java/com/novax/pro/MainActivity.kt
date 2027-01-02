@@ -214,19 +214,6 @@ class MainActivity : ComponentActivity() {
                             userScrollEnabled = false
                         ) { page ->
                             val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).absoluteValue
-                            val pageScale by androidx.compose.animation.core.animateFloatAsState(
-                                targetValue = (1f - pageOffset * 0.08f).coerceIn(0.92f, 1f),
-                                animationSpec = androidx.compose.animation.core.tween(280), label = "pageScale"
-                            )
-                            val pageAlpha by androidx.compose.animation.core.animateFloatAsState(
-                                targetValue = (1f - pageOffset * 0.5f).coerceIn(0.5f, 1f),
-                                animationSpec = androidx.compose.animation.core.tween(280), label = "pageAlpha"
-                            )
-                            androidx.compose.foundation.layout.Box(
-                                Modifier.fillMaxSize()
-                            ) {
-                            // Slide dari kanan ke kiri
-                            val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).absoluteValue
                             val slideX by androidx.compose.animation.core.animateFloatAsState(
                                 targetValue = pageOffset * 100f * (if (pagerState.currentPage > page) 1f else -1f),
                                 animationSpec = androidx.compose.animation.core.tween(260),
@@ -242,16 +229,18 @@ class MainActivity : ComponentActivity() {
                                     alpha = pageAlpha
                                 }
                             ) {
-                            when (tabs[page]) {
-                                Tab.HOME -> HomeScreen()
-                                Tab.TWEAKS -> TweaksScreen()
-                                Tab.LIBRARY -> GameLibraryScreen()
-                                Tab.SETTINGS -> SettingsScreen(onLogout = {
-                                    licensed = false
-                                    isAdmin = false
-                                    tab = Tab.TWEAKS
-                                })
-                                Tab.ADMIN -> AdminScreen()
+                                when (tabs[page]) {
+                                    Tab.HOME -> HomeScreen()
+                                    Tab.TWEAKS -> TweaksScreen()
+                                    Tab.LIBRARY -> GameLibraryScreen()
+                                    Tab.SETTINGS -> SettingsScreen(onLogout = {
+                                        licensed = false
+                                        isAdmin = false
+                                        tab = Tab.TWEAKS
+                                    })
+                                    Tab.ADMIN -> AdminScreen()
+                                }
+                            }
                             }
                         }
                         BottomBar(tab, tabs) { newTab ->
