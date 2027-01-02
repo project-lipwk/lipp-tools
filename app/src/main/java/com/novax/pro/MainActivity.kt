@@ -272,6 +272,9 @@ class MainActivity : ComponentActivity() {
             prefs.surfaceFlinger = false
         }
     }
+}
+
+@Composable
 fun BottomBar(current: Tab, tabs: List<Tab>, onSelect: (Tab) -> Unit) {
     val currentIdx = tabs.indexOf(current).coerceAtLeast(0)
     val accent = com.novax.pro.ui.LocalAccent.current
